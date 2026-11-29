@@ -183,12 +183,23 @@ export function mapRefund(row: {
 
 export function mapRefundWithPaymentContext(
   row: Parameters<typeof mapRefund>[0],
-  context: { listingTitle?: string; buyerEmail?: string },
+  context: {
+    listingId?: string;
+    listingTitle?: string;
+    buyerEmail?: string;
+    receiptNumber?: string;
+    paymentStatus?: Payment['status'];
+    currency?: string;
+  },
 ): PaymentRefund {
   return {
     ...mapRefund(row),
+    listingId: context.listingId,
     listingTitle: context.listingTitle,
     buyerEmail: context.buyerEmail,
+    receiptNumber: context.receiptNumber,
+    paymentStatus: context.paymentStatus,
+    currency: context.currency,
   };
 }
 

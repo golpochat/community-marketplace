@@ -33,6 +33,26 @@ const DEFAULT_TEMPLATES: NotificationTemplateInput[] = [
     channel: 'in_app',
   },
   {
+    key: 'payment_received',
+    titleTemplate: 'Payment received',
+    bodyTemplate: 'You received a payment for your listing. Check Earnings for the sales record.',
+    channel: 'email',
+  },
+  {
+    key: 'payment_completed',
+    titleTemplate: 'Payment successful',
+    bodyTemplate:
+      'Your purchase is confirmed. Your receipt is in Purchases and was emailed to you when mail delivery is enabled.',
+    channel: 'in_app',
+  },
+  {
+    key: 'payment_completed',
+    titleTemplate: 'Payment successful',
+    bodyTemplate:
+      'Your purchase on SellNearby is confirmed. Open Purchases to download your receipt. A PDF receipt is also emailed when mail delivery is enabled.',
+    channel: 'email',
+  },
+  {
     key: 'payment_failed',
     titleTemplate: 'Payment failed',
     bodyTemplate: 'Your payment could not be processed.',
@@ -201,8 +221,28 @@ const DEFAULT_TEMPLATES: NotificationTemplateInput[] = [
   {
     key: 'refund_requested',
     titleTemplate: 'Refund requested',
-    bodyTemplate: 'A buyer requested a refund.',
+    bodyTemplate: 'A buyer requested a refund on one of your sales. We will review it shortly.',
     channel: 'in_app',
+  },
+  {
+    key: 'refund_requested',
+    titleTemplate: 'Refund requested',
+    bodyTemplate: 'A buyer requested a refund on one of your sales. We will review it within 48 hours.',
+    channel: 'email',
+  },
+  {
+    key: 'refund_request_received',
+    titleTemplate: 'Refund request received',
+    bodyTemplate:
+      'We received your refund request. An admin will review it within 48 hours. Track it under Purchases.',
+    channel: 'in_app',
+  },
+  {
+    key: 'refund_request_received',
+    titleTemplate: 'Refund request received',
+    bodyTemplate:
+      'We received your refund request. An admin will review it within 48 hours. You can track status under Purchases on SellNearby.',
+    channel: 'email',
   },
   {
     key: 'admin_broadcast',

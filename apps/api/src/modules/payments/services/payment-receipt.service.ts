@@ -84,10 +84,28 @@ export class PaymentReceiptService {
       `/account/earnings`,
     );
 
-    await Promise.allSettled([
+    const emailResults = await Promise.allSettled([
       this.receiptEmail.sendReceiptEmail(payment.buyer.email, buyerEmailContent, buyerPdf),
       this.receiptEmail.sendReceiptEmail(payment.seller.email, sellerEmailContent, sellerPdf),
     ]);
+
+    emailResults.forEach((result, index) => {
+      const role = index === 0 ? 'buyer' : 'seller';
+      if (result.status === 'rejected') {
+        this.logger.error(
+          'PaymentReceiptService',
+          `Failed to send ${role} receipt email for payment ${payment.id}`,
+          result.reason instanceof Error ? result.reason.stack : undefined,
+        );
+        return;
+      }
+      if (!result.value.sent) {
+        this.logger.log(
+          'PaymentReceiptService',
+          `${role} receipt email for payment ${payment.id} not delivered live (mode=${result.value.mode}, provider=${result.value.provider})`,
+        );
+      }
+    });
   }
 
   async getBuyerReceiptFile(paymentId: string, userId: string) {

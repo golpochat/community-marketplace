@@ -69,7 +69,15 @@ export class PaymentsRefundsService {
 
     this.eventBus.publish({
       type: 'payment.refund_requested',
-      payload: { refundId: row.id, paymentId: payment.id, sellerId: payment.sellerId },
+      payload: {
+        refundId: row.id,
+        paymentId: payment.id,
+        sellerId: payment.sellerId,
+        buyerId: payment.buyerId,
+        amount: Number(payment.amount),
+        currency: payment.currency,
+        listingId: payment.listingId,
+      },
       timestamp: new Date(),
     });
 
@@ -240,7 +248,7 @@ export class PaymentsRefundsService {
         include: {
           payment: {
             include: {
-              listing: { select: { title: true } },
+              listing: { select: { id: true, title: true } },
               buyer: { select: { email: true } },
             },
           },
@@ -252,8 +260,12 @@ export class PaymentsRefundsService {
     return {
       data: rows.map((row) =>
         mapRefundWithPaymentContext(row, {
+          listingId: row.payment.listing.id,
           listingTitle: row.payment.listing.title,
           buyerEmail: row.payment.buyer.email,
+          receiptNumber: row.payment.receiptNumber ?? undefined,
+          paymentStatus: row.payment.status as PaymentRefund['paymentStatus'],
+          currency: row.payment.currency,
         }),
       ),
       meta: { page, limit, total, totalPages: Math.ceil(total / limit) },

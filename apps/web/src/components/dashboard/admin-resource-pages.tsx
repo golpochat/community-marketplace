@@ -13,7 +13,7 @@ import {
   TruncatedText,
 } from '@community-marketplace/ui-dashboard';
 
-import { useAppFeedback } from '@community-marketplace/ui';
+import { Dialog, useAppFeedback } from '@community-marketplace/ui';
 
 import { ReasonPromptDialog } from '@/components/shared/reason-prompt-dialog';
 import {
@@ -734,6 +734,7 @@ export function AdminPaymentsPage({ role }: { role: AdminServiceRole }) {
   const [activeTab, setActiveTab] = useState<'payments' | 'refunds'>('payments');
   const [actingRefundId, setActingRefundId] = useState<string | null>(null);
   const [rejectRefundTarget, setRejectRefundTarget] = useState<PaymentRefund | null>(null);
+  const [refundDetail, setRefundDetail] = useState<PaymentRefund | null>(null);
 
   const fetchRows = useCallback(
     (page: number, limit: number) =>
@@ -792,12 +793,17 @@ export function AdminPaymentsPage({ role }: { role: AdminServiceRole }) {
           return [
             formatAdminRecordRef(refund.id),
             <TruncatedText key={`${refund.id}-listing`} text={refund.listingTitle ?? '—'} className="max-w-[10rem]" />,
-            refund.buyerEmail ?? '—',
-            formatCurrency(refund.amount),
+            <TruncatedText key={`${refund.id}-buyer`} text={refund.buyerEmail ?? '—'} className="max-w-[10rem]" />,
+            formatCurrency(refund.amount, refund.currency),
             <TruncatedText key={`${refund.id}-reason`} text={refund.reason ?? '—'} className="max-w-[10rem]" />,
             capitalize(refund.status.replace(/_/g, ' ')),
             <div key={refund.id} className="flex flex-wrap gap-2">
               <IconActionGroup>
+                <IconActionButton
+                  icon="eye"
+                  label="View refund details"
+                  onClick={() => setRefundDetail(refund)}
+                />
                 <IconActionButton
                   icon="check"
                   label={isActing ? 'Working…' : 'Approve refund'}
@@ -860,13 +866,110 @@ export function AdminPaymentsPage({ role }: { role: AdminServiceRole }) {
           />
         </DashboardTableBody>
       </Card>
+      <Dialog
+        open={refundDetail !== null}
+        elevated
+        onOpenChange={(next) => {
+          if (!next) setRefundDetail(null);
+        }}
+        title="Refund request details"
+        description="Review the full request before approving or rejecting."
+        footer={
+          refundDetail ? (
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                className="rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground"
+                onClick={() => setRefundDetail(null)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="rounded-lg border border-destructive px-3 py-2 text-sm font-medium text-destructive disabled:opacity-50"
+                disabled={actingRefundId === refundDetail.id}
+                onClick={() => {
+                  const target = refundDetail;
+                  setRefundDetail(null);
+                  setRejectRefundTarget(target);
+                }}
+              >
+                Reject…
+              </button>
+              <button
+                type="button"
+                className="rounded-lg bg-[hsl(var(--dashboard-accent))] px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+                disabled={actingRefundId === refundDetail.id}
+                onClick={() => {
+                  const target = refundDetail;
+                  setRefundDetail(null);
+                  void handleRefundAction(target, true);
+                }}
+              >
+                {actingRefundId === refundDetail.id ? 'Working…' : 'Approve refund'}
+              </button>
+            </div>
+          ) : undefined
+        }
+      >
+        {refundDetail ? (
+          <dl className="space-y-3 text-sm">
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Listing</dt>
+              <dd className="mt-1 text-foreground">
+                {refundDetail.listingTitle ?? '—'}
+                {refundDetail.listingId ? (
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {refundDetail.listingId}
+                  </span>
+                ) : null}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Buyer</dt>
+              <dd className="mt-1 text-foreground">{refundDetail.buyerEmail ?? '—'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Amount</dt>
+              <dd className="mt-1 font-medium text-foreground">
+                {formatCurrency(refundDetail.amount, refundDetail.currency)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Reason</dt>
+              <dd className="mt-1 whitespace-pre-wrap text-foreground">
+                {refundDetail.reason?.trim() || 'No reason provided'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Payment</dt>
+              <dd className="mt-1 text-foreground">
+                {refundDetail.receiptNumber ?? formatAdminRecordRef(refundDetail.paymentId)}
+                {refundDetail.paymentStatus ? (
+                  <span className="mt-0.5 block capitalize text-xs text-muted-foreground">
+                    Status: {refundDetail.paymentStatus.replace(/_/g, ' ')}
+                  </span>
+                ) : null}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Requested</dt>
+              <dd className="mt-1 text-foreground">{formatDateTime(refundDetail.createdAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Refund ID</dt>
+              <dd className="mt-1 font-mono text-xs text-muted-foreground">{refundDetail.id}</dd>
+            </div>
+          </dl>
+        ) : null}
+      </Dialog>
       <ReasonPromptDialog
         open={rejectRefundTarget !== null}
         elevated
         title="Reject refund request"
         description={
           rejectRefundTarget
-            ? `Reject the refund for ${rejectRefundTarget.listingTitle ?? 'this listing'} (${formatCurrency(rejectRefundTarget.amount)}).`
+            ? `Reject the refund for ${rejectRefundTarget.listingTitle ?? 'this listing'} (${formatCurrency(rejectRefundTarget.amount, rejectRefundTarget.currency)}).`
             : undefined
         }
         label="Rejection reason (optional)"

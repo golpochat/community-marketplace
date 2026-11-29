@@ -145,17 +145,18 @@ export class NotificationEventsListener implements OnModuleInit {
         templateKey: 'payment_completed',
         variables: {
           title: 'Payment successful',
-          message: 'Your purchase is confirmed. Your receipt is in Purchases and was emailed to you.',
+          message:
+            'Your purchase is confirmed. Your receipt is in Purchases and was emailed to you when mail delivery is enabled.',
         },
         actionUrl: '/account/purchases',
-        channels: ['in_app', 'push'],
+        channels: ['in_app', 'push', 'email'],
       }),
       this.dispatcher.dispatch({
         userId: payment.sellerId,
         type: 'payment_received',
         templateKey: 'payment_received',
         actionUrl: '/account/earnings',
-        channels: ['in_app', 'push'],
+        channels: ['in_app', 'push', 'email'],
       }),
     ]);
   }
@@ -223,13 +224,43 @@ export class NotificationEventsListener implements OnModuleInit {
 
   private async onRefundRequested(payload: Record<string, unknown>) {
     const sellerId = payload.sellerId as string;
-    if (!sellerId) return;
-    await this.dispatcher.dispatch({
-      userId: sellerId,
-      type: 'system',
-      templateKey: 'refund_requested',
-      channels: ['in_app', 'push'],
-    });
+    const buyerId = payload.buyerId as string | undefined;
+    const tasks: Promise<unknown>[] = [];
+
+    if (sellerId) {
+      tasks.push(
+        this.dispatcher.dispatch({
+          userId: sellerId,
+          type: 'system',
+          templateKey: 'refund_requested',
+          variables: {
+            title: 'Refund requested',
+            message: 'A buyer requested a refund on one of your sales. We will review it shortly.',
+          },
+          actionUrl: '/account/earnings',
+          channels: ['in_app', 'push', 'email'],
+        }),
+      );
+    }
+
+    if (buyerId) {
+      tasks.push(
+        this.dispatcher.dispatch({
+          userId: buyerId,
+          type: 'system',
+          templateKey: 'refund_request_received',
+          variables: {
+            title: 'Refund request received',
+            message:
+              'We received your refund request. An admin will review it within 48 hours. You can track it under Purchases.',
+          },
+          actionUrl: '/account/purchases',
+          channels: ['in_app', 'push', 'email'],
+        }),
+      );
+    }
+
+    if (tasks.length) await Promise.all(tasks);
   }
 
   private async onPaymentDisputed(payload: Record<string, unknown>) {

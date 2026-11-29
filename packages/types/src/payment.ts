@@ -143,9 +143,17 @@ export interface PaymentRefund {
   status: RefundStatus;
   providerRefundId?: string;
   /** Populated on admin pending-refund listings. */
+  listingId?: string;
+  /** Populated on admin pending-refund listings. */
   listingTitle?: string;
   /** Populated on admin pending-refund listings. */
   buyerEmail?: string;
+  /** Populated on admin pending-refund listings. */
+  receiptNumber?: string;
+  /** Populated on admin pending-refund listings. */
+  paymentStatus?: PaymentStatus;
+  /** Populated on admin pending-refund listings. */
+  currency?: string;
   createdAt: string;
   updatedAt: string;
 }
