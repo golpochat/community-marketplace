@@ -1,60 +1,83 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { Button, Input, Label } from '@community-marketplace/ui';
+import { Dialog, Input, Label } from '@community-marketplace/ui';
 import { Star } from 'lucide-react';
 
 import { buyerService } from '@/services/marketplace.service';
 
 interface ReviewPromptDialogProps {
+  open: boolean;
   listingId: string;
   sellerName?: string;
   onSubmitted?: () => void;
-  onDismiss?: () => void;
+  onClose: () => void;
 }
 
 export function ReviewPromptDialog({
+  open,
   listingId,
   sellerName,
   onSubmitted,
-  onDismiss,
+  onClose,
 }: ReviewPromptDialogProps) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit() {
-    if (rating < 1) {
-      setError('Please select a star rating.');
-      return;
+  useEffect(() => {
+    if (open) {
+      setRating(0);
+      setComment('');
+      setError(null);
     }
-    setSubmitting(true);
-    setError(null);
-    try {
-      await buyerService.createReview({ listingId, rating, comment: comment.trim() || undefined });
-      onSubmitted?.();
-    } catch {
-      setError('Could not submit your review. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  }, [open, listingId]);
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-brand-sm">
-      <h3 className="text-base font-semibold text-foreground">Rate your experience</h3>
-      <p className="mt-1 text-sm text-muted-foreground">
-        How was your experience{sellerName ? ` with ${sellerName}` : ''}?
-      </p>
-
-      <div className="mt-4 flex gap-1" role="group" aria-label="Star rating">
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !submitting) onClose();
+      }}
+      title="Rate your experience"
+      description={`How was your experience${sellerName ? ` with ${sellerName}` : ''}?`}
+      confirmLabel={submitting ? 'Submitting…' : 'Submit review'}
+      cancelLabel="Later"
+      confirmLoading={submitting}
+      confirmDisabled={rating < 1}
+      closeOnConfirm={false}
+      onConfirm={() => {
+        if (rating < 1) {
+          setError('Please select a star rating.');
+          return;
+        }
+        setSubmitting(true);
+        setError(null);
+        void buyerService
+          .createReview({ listingId, rating, comment: comment.trim() || undefined })
+          .then(() => {
+            onSubmitted?.();
+            onClose();
+          })
+          .catch(() => {
+            setError('Could not submit your review. Please try again.');
+          })
+          .finally(() => {
+            setSubmitting(false);
+          });
+      }}
+    >
+      <div className="flex gap-1" role="group" aria-label="Star rating">
         {[1, 2, 3, 4, 5].map((value) => (
           <button
             key={value}
             type="button"
-            onClick={() => setRating(value)}
+            onClick={() => {
+              setRating(value);
+              setError(null);
+            }}
             className="rounded p-1 transition-colors hover:bg-muted/50"
             aria-label={`${value} star${value === 1 ? '' : 's'}`}
           >
@@ -77,18 +100,7 @@ export function ReviewPromptDialog({
         />
       </div>
 
-      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
-
-      <div className="mt-4 flex gap-2">
-        <Button type="button" onClick={handleSubmit} disabled={submitting} className="flex-1">
-          {submitting ? 'Submitting…' : 'Submit review'}
-        </Button>
-        {onDismiss && (
-          <Button type="button" variant="outline" onClick={onDismiss}>
-            Later
-          </Button>
-        )}
-      </div>
-    </div>
+      {error ? <p className="mt-2 text-sm text-destructive">{error}</p> : null}
+    </Dialog>
   );
 }

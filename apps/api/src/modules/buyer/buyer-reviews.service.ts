@@ -5,6 +5,25 @@ import type { CreateListingReviewInput } from '@community-marketplace/validation
 
 import { PrismaService } from '../../database/prisma.service';
 
+const OPEN_DISPUTE_STATUSES = ['open', 'awaiting_evidence', 'under_review'] as const;
+const ACTIVE_REFUND_STATUSES = ['pending', 'approved', 'processed'] as const;
+
+/** Succeeded sale with no active refund request and no open marketplace dispute. */
+function settledSaleWhere() {
+  return {
+    NOT: {
+      OR: [
+        { refunds: { some: { status: { in: [...ACTIVE_REFUND_STATUSES] } } } },
+        {
+          marketplaceDisputes: {
+            some: { disputeStatus: { in: [...OPEN_DISPUTE_STATUSES] } },
+          },
+        },
+      ],
+    },
+  };
+}
+
 export interface ReviewRecord {
   id: string;
   userId: string;
@@ -36,10 +55,13 @@ export class BuyerReviewsService {
         buyerId: userId,
         listingId: dto.listingId,
         status: 'succeeded',
+        ...settledSaleWhere(),
       },
     });
     if (!hasCompletedPurchase) {
-      throw new BadRequestException('You can only review sellers after a completed purchase');
+      throw new BadRequestException(
+        'You can only review sellers after a completed purchase with no open refund or dispute',
+      );
     }
 
     const row = await this.prisma.sellerReview.upsert({
@@ -91,7 +113,11 @@ export class BuyerReviewsService {
 
   async findPendingForBuyer(userId: string): Promise<PendingReviewItem[]> {
     const payments = await this.prisma.payment.findMany({
-      where: { buyerId: userId, status: 'succeeded' },
+      where: {
+        buyerId: userId,
+        status: 'succeeded',
+        ...settledSaleWhere(),
+      },
       include: {
         listing: { select: { id: true, title: true } },
         seller: { select: { id: true, displayName: true, email: true } },

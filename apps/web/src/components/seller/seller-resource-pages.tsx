@@ -679,6 +679,7 @@ export function SellerSalesPage() {
   const [error, setError] = useState<string | null>(null);
   const [pendingReviews, setPendingReviews] = useState<PendingReviewItem[]>([]);
   const [dismissedReviewIds, setDismissedReviewIds] = useState<Set<string>>(new Set());
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
 
   const loadPendingReviews = useCallback(async () => {
     try {
@@ -727,23 +728,54 @@ export function SellerSalesPage() {
       empty={!loading && !error && rows.length === 0}
       emptyTitle="No sales yet"
     >
-      {visiblePendingReview && (
-        <div className="mb-6">
-          <ReviewBuyerPromptDialog
-            listingId={visiblePendingReview.listingId}
-            buyerId={visiblePendingReview.counterpartyId}
-            buyerName={visiblePendingReview.counterpartyName}
-            onSubmitted={() => {
-              void loadPendingReviews();
-            }}
-            onDismiss={() => {
-              setDismissedReviewIds((current) =>
-                new Set(current).add(visiblePendingReview.listingId),
-              );
-            }}
-          />
+      {visiblePendingReview ? (
+        <div className="mb-6 flex flex-col gap-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
+              Rate this buyer
+              {visiblePendingReview.counterpartyName
+                ? ` (${visiblePendingReview.counterpartyName})`
+                : ''}
+            </p>
+            <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+              Optional — only shown after a settled sale.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setReviewModalOpen(true)}
+              className="rounded-lg bg-[hsl(var(--dashboard-accent))] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+            >
+              Leave a review
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setReviewModalOpen(false);
+                setDismissedReviewIds((current) =>
+                  new Set(current).add(visiblePendingReview.listingId),
+                );
+              }}
+              className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-1.5 text-xs font-medium text-[hsl(var(--dashboard-main-fg))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)]"
+            >
+              Later
+            </button>
+          </div>
         </div>
-      )}
+      ) : null}
+      {visiblePendingReview ? (
+        <ReviewBuyerPromptDialog
+          open={reviewModalOpen}
+          listingId={visiblePendingReview.listingId}
+          buyerId={visiblePendingReview.counterpartyId}
+          buyerName={visiblePendingReview.counterpartyName}
+          onSubmitted={() => {
+            void loadPendingReviews();
+          }}
+          onClose={() => setReviewModalOpen(false)}
+        />
+      ) : null}
       <Card>
         <DataTable columns={["Title", "Price", "Sold"]} rows={rows} />
       </Card>

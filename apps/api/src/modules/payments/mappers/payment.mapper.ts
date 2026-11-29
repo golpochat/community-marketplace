@@ -13,6 +13,11 @@ export const paymentInclude = {
   buyer: true,
   seller: true,
   listing: { include: { images: { take: 1, orderBy: { sortOrder: 'asc' as const } } } },
+  refunds: {
+    where: { status: { in: ['pending', 'approved', 'processed'] } },
+    orderBy: { createdAt: 'desc' as const },
+    take: 1,
+  },
 } satisfies Prisma.PaymentInclude;
 
 export function mapPayment(row: {
@@ -36,7 +41,11 @@ export function mapPayment(row: {
   receiptGeneratedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
+  listing?: { title: string } | null;
+  refunds?: Array<{ status: string }> | null;
 }): Payment {
+  const activeRefundStatus = row.refunds?.[0]?.status as Payment['activeRefundStatus'] | undefined;
+
   return {
     id: row.id,
     orderId: row.orderId ?? undefined,
@@ -54,6 +63,8 @@ export function mapPayment(row: {
     clientSecret: row.clientSecret ?? undefined,
     receiptNumber: row.receiptNumber ?? undefined,
     receiptAvailable: Boolean(row.receiptGeneratedAt && row.buyerReceiptKey),
+    listingTitle: row.listing?.title,
+    activeRefundStatus,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

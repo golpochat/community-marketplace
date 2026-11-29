@@ -491,12 +491,31 @@ function SellerEarningsContent() {
               <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">No payments yet.</p>
             ) : (
               <ul className="space-y-2">
-                {sellerPayments.map((payment) => (
+                {sellerPayments.map((payment) => {
+                  const fee = Number(payment.platformFee ?? 0);
+                  const net = Number(payment.amount) - fee;
+                  const feeLabel =
+                    payment.feePercentApplied != null
+                      ? `${payment.feePercentApplied}%`
+                      : fee > 0
+                        ? 'fee'
+                        : '0%';
+
+                  return (
                   <li
                     key={payment.id}
                     className="flex flex-col gap-2 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <span>{formatCurrency(payment.amount, payment.currency)}</span>
+                    <div>
+                      <p className="font-semibold text-[hsl(var(--dashboard-main-fg))]">
+                        You get {formatCurrency(net, payment.currency)}
+                      </p>
+                      <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                        Buyer paid {formatCurrency(payment.amount, payment.currency)}
+                        {' · '}
+                        Fee {formatCurrency(fee, payment.currency)} ({feeLabel})
+                      </p>
+                    </div>
                     <div className="flex items-center gap-2">
                       <span className="capitalize text-[hsl(var(--dashboard-sidebar-muted))]">
                         {payment.status}
@@ -513,7 +532,8 @@ function SellerEarningsContent() {
                       )}
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </DashboardCard>

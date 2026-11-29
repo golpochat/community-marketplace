@@ -61,6 +61,12 @@ export interface Payment {
   receiptNumber?: string;
   receiptAvailable?: boolean;
   listingTitle?: string;
+  /**
+   * Active buyer refund request on this payment, if any.
+   * Present when status is pending / approved / processed.
+   * Omitted when none or the only requests were rejected.
+   */
+  activeRefundStatus?: RefundStatus;
   createdAt: string;
   updatedAt: string;
 }

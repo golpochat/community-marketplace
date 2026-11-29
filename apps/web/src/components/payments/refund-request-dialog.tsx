@@ -6,6 +6,24 @@ import type { Payment } from '@community-marketplace/types';
 import { formatCurrency } from '@community-marketplace/utils';
 import { Dialog } from '@community-marketplace/ui';
 
+const REFUND_REASON_PRESETS = [
+  'Item not received',
+  'Item not as described',
+  'Item arrived damaged',
+  'Wrong item received',
+  'Seller cancelled or no-show',
+  'Changed my mind',
+  'Other',
+] as const;
+
+type RefundReasonPreset = (typeof REFUND_REASON_PRESETS)[number];
+
+function composeRefundReason(preset: RefundReasonPreset, detail: string): string {
+  const trimmed = detail.trim();
+  if (!trimmed) return preset;
+  return `${preset}: ${trimmed}`;
+}
+
 interface RefundRequestDialogProps {
   open: boolean;
   payment: Payment | null;
@@ -21,18 +39,23 @@ export function RefundRequestDialog({
   onConfirm,
   onClose,
 }: RefundRequestDialogProps) {
-  const [reason, setReason] = useState('');
+  const [preset, setPreset] = useState<RefundReasonPreset | ''>('');
+  const [detail, setDetail] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setReason('');
+      setPreset('');
+      setDetail('');
       setError(null);
     }
   }, [open, payment?.id]);
 
-  const trimmed = reason.trim();
-  const reasonValid = trimmed.length === 0 || trimmed.length >= 3;
+  const isOther = preset === 'Other';
+  const trimmedDetail = detail.trim();
+  const detailValid = !isOther || trimmedDetail.length >= 3;
+  const canSubmit = Boolean(payment && preset && detailValid);
+  const composed = preset ? composeRefundReason(preset, trimmedDetail) : '';
 
   return (
     <Dialog
@@ -48,36 +71,73 @@ export function RefundRequestDialog({
       }
       confirmLabel="Submit request"
       confirmLoading={loading}
-      confirmDisabled={!payment || !reasonValid}
+      confirmDisabled={!canSubmit}
       closeOnConfirm={false}
       onConfirm={() => {
-        if (!payment || !reasonValid) {
-          setError('Please enter at least 3 characters or leave the reason blank.');
+        if (!canSubmit || !preset) {
+          setError(
+            isOther
+              ? 'Please select a reason and add at least 3 characters of detail.'
+              : 'Please select a reason for your refund request.',
+          );
           return;
         }
         setError(null);
-        onConfirm(trimmed || undefined);
+        onConfirm(composed);
       }}
     >
-      <label className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
-        Reason (optional)
-        <textarea
-          value={reason}
-          onChange={(e) => {
-            setReason(e.target.value);
-            setError(null);
-          }}
-          rows={4}
-          maxLength={500}
-          placeholder="Tell us why you are requesting a refund…"
-          className="mt-2 w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
-        />
-      </label>
-      <p className="mt-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-        {trimmed.length}/500 characters
-        {trimmed.length > 0 && trimmed.length < 3 ? ' · at least 3 characters if provided' : ''}
-      </p>
-      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+      <div className="space-y-4">
+        <label className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
+          Reason
+          <span className="text-destructive"> *</span>
+          <select
+            value={preset}
+            onChange={(e) => {
+              setPreset(e.target.value as RefundReasonPreset | '');
+              setError(null);
+            }}
+            className="mt-2 w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+          >
+            <option value="" disabled>
+              Select a reason…
+            </option>
+            {REFUND_REASON_PRESETS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
+          More detail
+          {isOther ? <span className="text-destructive"> *</span> : null}
+          <textarea
+            value={detail}
+            onChange={(e) => {
+              setDetail(e.target.value);
+              setError(null);
+            }}
+            rows={4}
+            maxLength={500}
+            placeholder={
+              isOther
+                ? 'Describe why you need a refund…'
+                : 'Optional — add anything that helps us review this faster…'
+            }
+            className="mt-2 w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+          />
+        </label>
+
+        <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+          {trimmedDetail.length}/500 characters
+          {isOther && trimmedDetail.length > 0 && trimmedDetail.length < 3
+            ? ' · at least 3 characters required for Other'
+            : ''}
+        </p>
+
+        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      </div>
     </Dialog>
   );
 }
