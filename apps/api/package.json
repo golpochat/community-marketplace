@@ -26,6 +26,7 @@
     "clean:pilot-listings": "ts-node -P tsconfig.scripts.json scripts/clean-pilot-listing-titles.ts",
     "clean:pilot-delivery": "ts-node -P tsconfig.scripts.json scripts/clean-listing-delivery-conflicts.ts",
     "clean:pilot-images": "ts-node -P tsconfig.scripts.json scripts/clean-pilot-listing-images.ts",
+    "clean:marketplace-commerce": "ts-node -P tsconfig.scripts.json scripts/clean-marketplace-commerce.ts",
     "revalidate:pilot-listings": "ts-node -P tsconfig.scripts.json scripts/revalidate-pilot-listing-caches.ts",
     "seed": "pnpm run seed:rbac",
     "test": "vitest run",
