@@ -28,9 +28,15 @@ export class CashbackJobsService implements OnModuleInit, OnModuleDestroy {
       );
     });
 
-    void this.jobQueue.enqueue({ name: 'monetization.cashback_unlock' });
+    void this.jobQueue.enqueue({
+      name: 'monetization.cashback_unlock',
+      jobId: 'monetization.cashback_unlock',
+    });
     this.intervalTimer = setInterval(() => {
-      void this.jobQueue.enqueue({ name: 'monetization.cashback_unlock' });
+      void this.jobQueue.enqueue({
+        name: 'monetization.cashback_unlock',
+        jobId: 'monetization.cashback_unlock',
+      });
     }, CASHBACK_JOB_INTERVAL_MS);
   }
 

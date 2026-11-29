@@ -174,6 +174,9 @@ export class PaymentReceiptService {
     payment: {
       id: string;
       amount: { toString(): string };
+      itemAmount?: { toString(): string } | null;
+      deliveryAmount?: { toString(): string } | null;
+      deliveryLabel?: string | null;
       platformFee: { toString(): string } | null;
       feePercentApplied: { toString(): string } | null;
       currency: string;
@@ -188,6 +191,10 @@ export class PaymentReceiptService {
     issuedAt: string,
   ): PaymentReceiptDocumentData {
     const grossAmount = Number(payment.amount);
+    const itemAmount =
+      payment.itemAmount != null ? Number(payment.itemAmount) : grossAmount;
+    const deliveryAmount =
+      payment.deliveryAmount != null ? Number(payment.deliveryAmount) : 0;
     const platformFee = Number(payment.platformFee ?? 0);
     return {
       receiptNumber,
@@ -195,6 +202,9 @@ export class PaymentReceiptService {
       issuedAt,
       currency: payment.currency,
       grossAmount,
+      itemAmount,
+      deliveryAmount,
+      deliveryLabel: payment.deliveryLabel ?? undefined,
       platformFee,
       netAmount: grossAmount - platformFee,
       feePercentApplied: payment.feePercentApplied ? Number(payment.feePercentApplied) : undefined,

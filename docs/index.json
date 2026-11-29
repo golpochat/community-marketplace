@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-11-25T08:03:57.296Z",
+  "generatedAt": "2026-11-25T21:12:50.874Z",
   "docCount": 103,
   "categories": {
     "abbreviations.md": {
@@ -248,8 +248,8 @@
         },
         {
           "path": "features/README.md",
-          "title": "Feature Specifications",
-          "updatedAt": "2026-07-22"
+          "title": "Feature catalog",
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "features/search.md",
@@ -393,8 +393,8 @@
         },
         {
           "path": "product/functional-requirements.md",
-          "title": "Functional Requirements",
-          "updatedAt": "2026-07-24"
+          "title": "Functional requirements",
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "product/haram-enforcement-roadmap.md",
@@ -404,7 +404,7 @@
         {
           "path": "product/launch-checklist.md",
           "title": "Launch Readiness Checklist",
-          "updatedAt": "2026-11-24"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "product/listing-reserve.md",
@@ -419,7 +419,7 @@
         {
           "path": "product/monetization.md",
           "title": "Monetization",
-          "updatedAt": "2026-07-24"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "product/non-functional-requirements.md",
@@ -429,7 +429,7 @@
         {
           "path": "product/README.md",
           "title": "Product Documentation",
-          "updatedAt": "2026-09-19"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "product/revenue-stream-competitive-report.md",
@@ -439,12 +439,12 @@
         {
           "path": "product/roadmap.md",
           "title": "Product Roadmap",
-          "updatedAt": "2026-08-19"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "product/seo-audit.md",
           "title": "SellNearby.ie — Comprehensive SEO Audit & Enterprise Roadmap",
-          "updatedAt": "2026-09-20"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "product/seo-operations.md",
@@ -494,7 +494,7 @@
         {
           "path": "runbooks/dispute-refund-playbook.md",
           "title": "Dispute and refund playbook (internal)",
-          "updatedAt": "2026-09-20"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "runbooks/ovh-vps-deploy.md",
@@ -504,12 +504,12 @@
         {
           "path": "runbooks/path-a-bep-checklist.md",
           "title": "Path A → ops cash BEP checklist",
-          "updatedAt": "2026-11-24"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "runbooks/pilot-concierge-gtm.md",
           "title": "Concierge GTM — Dublin wedge (internal)",
-          "updatedAt": "2026-11-24"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "runbooks/pilot-feedback.md",
@@ -534,7 +534,7 @@
         {
           "path": "runbooks/README.md",
           "title": "Operational Runbooks",
-          "updatedAt": "2026-11-24"
+          "updatedAt": "2026-11-25"
         },
         {
           "path": "runbooks/restore-backup.md",
@@ -909,10 +909,10 @@
     },
     {
       "path": "features/README.md",
-      "title": "Feature Specifications",
+      "title": "Feature catalog",
       "category": "Feature Specifications",
       "categoryId": "features",
-      "updatedAt": "2026-07-22"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "features/search.md",
@@ -1077,10 +1077,10 @@
     },
     {
       "path": "product/functional-requirements.md",
-      "title": "Functional Requirements",
+      "title": "Functional requirements",
       "category": "Product",
       "categoryId": "product",
-      "updatedAt": "2026-07-24"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "product/haram-enforcement-roadmap.md",
@@ -1094,7 +1094,7 @@
       "title": "Launch Readiness Checklist",
       "category": "Product",
       "categoryId": "product",
-      "updatedAt": "2026-11-24"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "product/listing-reserve.md",
@@ -1115,7 +1115,7 @@
       "title": "Monetization",
       "category": "Product",
       "categoryId": "product",
-      "updatedAt": "2026-07-24"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "product/non-functional-requirements.md",
@@ -1129,7 +1129,7 @@
       "title": "Product Documentation",
       "category": "Product",
       "categoryId": "product",
-      "updatedAt": "2026-09-19"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "product/revenue-stream-competitive-report.md",
@@ -1143,14 +1143,14 @@
       "title": "Product Roadmap",
       "category": "Product",
       "categoryId": "product",
-      "updatedAt": "2026-08-19"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "product/seo-audit.md",
       "title": "SellNearby.ie — Comprehensive SEO Audit & Enterprise Roadmap",
       "category": "Product",
       "categoryId": "product",
-      "updatedAt": "2026-09-20"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "product/seo-operations.md",
@@ -1199,7 +1199,7 @@
       "title": "Dispute and refund playbook (internal)",
       "category": "Runbooks",
       "categoryId": "runbooks",
-      "updatedAt": "2026-09-20"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "runbooks/ovh-vps-deploy.md",
@@ -1213,14 +1213,14 @@
       "title": "Path A → ops cash BEP checklist",
       "category": "Runbooks",
       "categoryId": "runbooks",
-      "updatedAt": "2026-11-24"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "runbooks/pilot-concierge-gtm.md",
       "title": "Concierge GTM — Dublin wedge (internal)",
       "category": "Runbooks",
       "categoryId": "runbooks",
-      "updatedAt": "2026-11-24"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "runbooks/pilot-feedback.md",
@@ -1255,7 +1255,7 @@
       "title": "Operational Runbooks",
       "category": "Runbooks",
       "categoryId": "runbooks",
-      "updatedAt": "2026-11-24"
+      "updatedAt": "2026-11-25"
     },
     {
       "path": "runbooks/restore-backup.md",

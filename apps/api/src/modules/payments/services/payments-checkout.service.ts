@@ -13,6 +13,7 @@ import { LoggerLib } from '../../../libs/logger.lib';
 import { mapPayment } from '../mappers/payment.mapper';
 import { PlatformFeeService } from '../../monetization/services/platform-fee.service';
 import { ListingReserveService } from '../../listings/services/listing-reserve.service';
+import { resolveCheckoutDelivery } from '../lib/checkout-delivery.lib';
 import { buildCheckoutPaymentIntentData } from '../lib/stripe-charge.lib';
 import { PaymentsAuditService } from './payments-audit.service';
 import { PaymentsFraudService } from './payments-fraud.service';
@@ -54,14 +55,26 @@ export class PaymentsCheckoutService {
       listing.sellerId,
     );
 
-    const amount = Number(listing.price);
+    const pricing = await resolveCheckoutDelivery({
+      prisma: this.prisma,
+      listingId: listing.id,
+      itemAmount: Number(listing.price),
+      deliveryOptionId: dto.deliveryOptionId,
+    });
+
     const currency = listing.currency.toUpperCase();
     const { feePercent, platformFee } = await this.platformFee.calculatePlatformFee(
-      amount,
+      pricing.itemAmount,
       listing.sellerId,
     );
-    const amountCents = Math.round(amount * 100);
+    const amountCents = Math.round(pricing.totalAmount * 100);
+    const itemCents = Math.round(pricing.itemAmount * 100);
+    const deliveryCents = Math.round(pricing.deliveryAmount * 100);
     const platformFeeCents = Math.round(platformFee * 100);
+    if (amountCents <= 0) {
+      throw new BadRequestException('Checkout total must be greater than zero');
+    }
+
     const webAppUrl = process.env.WEB_APP_URL ?? 'http://localhost:3000';
     const successUrl =
       dto.successUrl ??
@@ -73,7 +86,11 @@ export class PaymentsCheckoutService {
         listingId: listing.id,
         buyerId,
         sellerId: listing.sellerId,
-        amount,
+        amount: pricing.totalAmount,
+        itemAmount: pricing.itemAmount,
+        deliveryAmount: pricing.deliveryAmount,
+        deliveryOptionId: pricing.deliveryOptionId,
+        deliveryLabel: pricing.deliveryLabel,
         platformFee,
         feePercentApplied: feePercent,
         currency,
@@ -89,18 +106,41 @@ export class PaymentsCheckoutService {
 
     if (stripe) {
       try {
+        const lineItems: Array<{
+          price_data: {
+            currency: string;
+            unit_amount: number;
+            product_data: { name: string };
+          };
+          quantity: number;
+        }> = [
+          {
+            price_data: {
+              currency: currency.toLowerCase(),
+              unit_amount: itemCents,
+              product_data: { name: listing.title },
+            },
+            quantity: 1,
+          },
+        ];
+        if (deliveryCents > 0) {
+          lineItems.push({
+            price_data: {
+              currency: currency.toLowerCase(),
+              unit_amount: deliveryCents,
+              product_data: {
+                name: pricing.deliveryLabel
+                  ? `Delivery — ${pricing.deliveryLabel}`
+                  : 'Delivery',
+              },
+            },
+            quantity: 1,
+          });
+        }
+
         const session = await stripe.checkout.sessions.create({
           mode: 'payment',
-          line_items: [
-            {
-              price_data: {
-                currency: currency.toLowerCase(),
-                unit_amount: amountCents,
-                product_data: { name: listing.title },
-              },
-              quantity: 1,
-            },
-          ],
+          line_items: lineItems,
           payment_intent_data: buildCheckoutPaymentIntentData({
             amountCents,
             currency,
@@ -120,6 +160,9 @@ export class PaymentsCheckoutService {
             listingId: listing.id,
             buyerId,
             sellerId: listing.sellerId,
+            ...(pricing.deliveryOptionId
+              ? { deliveryOptionId: pricing.deliveryOptionId }
+              : {}),
           },
         });
         sessionId = session.id;
@@ -133,6 +176,8 @@ export class PaymentsCheckoutService {
           sessionId,
           paymentId: row.id,
           listingId: listing.id,
+          itemAmount: pricing.itemAmount,
+          deliveryAmount: pricing.deliveryAmount,
         });
       } catch (error) {
         await this.prisma.payment.delete({ where: { id: row.id } });
@@ -154,7 +199,10 @@ export class PaymentsCheckoutService {
 
     await this.audit.record('payment_created', buyerId, row.id, {
       listingId: listing.id,
-      amount,
+      amount: pricing.totalAmount,
+      itemAmount: pricing.itemAmount,
+      deliveryAmount: pricing.deliveryAmount,
+      deliveryOptionId: pricing.deliveryOptionId,
       checkoutSessionId: sessionId,
       flow: 'checkout_session',
     });

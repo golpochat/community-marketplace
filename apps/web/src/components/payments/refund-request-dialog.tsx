@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 import type { Payment } from '@community-marketplace/types';
 import { formatCurrency } from '@community-marketplace/utils';
-import { Dialog } from '@community-marketplace/ui';
+import { Dialog, Select } from '@community-marketplace/ui';
 
 const REFUND_REASON_PRESETS = [
   'Item not received',
@@ -90,13 +90,13 @@ export function RefundRequestDialog({
         <label className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
           Reason
           <span className="text-destructive"> *</span>
-          <select
+          <Select
             value={preset}
             onChange={(e) => {
               setPreset(e.target.value as RefundReasonPreset | '');
               setError(null);
             }}
-            className="mt-2 w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+            className="mt-2"
           >
             <option value="" disabled>
               Select a reason…
@@ -106,7 +106,7 @@ export function RefundRequestDialog({
                 {option}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
 
         <label className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">

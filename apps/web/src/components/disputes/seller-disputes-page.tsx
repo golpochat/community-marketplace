@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 
 import type { MarketplaceDispute } from '@community-marketplace/types';
 import { DISPUTE_REASON_LABELS } from '@community-marketplace/types';
-import { formatListedAgo } from '@community-marketplace/utils';
+import { formatListedAgo, compactUuid } from '@community-marketplace/utils';
 import { Card, TruncatedText } from '@community-marketplace/ui-dashboard';
 
 import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
@@ -26,7 +26,7 @@ export function SellerDisputesPage() {
 
   const rows = data.map((dispute: MarketplaceDispute) => [
     <TruncatedText key={`title-${dispute.id}`} text={dispute.listing?.title ?? dispute.listingId} />,
-    dispute.buyer?.displayName ?? dispute.buyerId.slice(0, 8),
+    dispute.buyer?.displayName ?? compactUuid(dispute.buyerId),
     DISPUTE_REASON_LABELS[dispute.reason],
     <DisputeStatusBadge key={`status-${dispute.id}`} status={dispute.disputeStatus} />,
     formatListedAgo(dispute.createdAt),

@@ -6,6 +6,7 @@ import { listingRobotsMetadata } from '@/lib/seo/listing-indexability';
 import { getOptimizedOgImageUrl } from '@/lib/og-image';
 import { fetchShortLinkForListing } from '@/lib/server-share';
 import { getListingPageUrl } from '@/lib/site-url';
+import { getListingUnavailableStatusLabel } from '@/lib/listing-availability';
 
 const OG_DESCRIPTION_MAX = 120;
 
@@ -37,6 +38,11 @@ function getFinalPrice(listing: Listing): number {
 }
 
 export function buildListingOgTitle(listing: Listing): string {
+  const unavailableLabel = getListingUnavailableStatusLabel(listing.status);
+  if (unavailableLabel) {
+    return `${unavailableLabel}: ${listing.title} (${formatEuro(getFinalPrice(listing))})`;
+  }
+
   const hasSale = listingHasSale(listing);
   const finalPrice = getFinalPrice(listing);
 

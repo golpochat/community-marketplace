@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 
 import type { AdminMessageFlagItem } from '@community-marketplace/types';
+import { compactUuid } from '@community-marketplace/utils';
 import { useAppFeedback } from '@community-marketplace/ui';
 
 import {
@@ -70,7 +71,7 @@ export function AdminMessageModerationPage({
       });
       feedback.success(
         status === 'resolved' ? 'Report resolved' : 'Report dismissed',
-        `Flag ${flag.id.slice(0, 8)} updated.`,
+        `Flag ${compactUuid(flag.id)} updated.`,
       );
       setMessagePrompt(null);
       await reload();
@@ -91,7 +92,7 @@ export function AdminMessageModerationPage({
     setActingId(flag.id);
     try {
       await adminChatModerationService.suspendSeller(role, flag.sellerId, reason);
-      feedback.success('Seller suspended', flag.sellerDisplayName ?? flag.sellerId.slice(0, 8));
+      feedback.success('Seller suspended', flag.sellerDisplayName ?? compactUuid(flag.sellerId));
       setMessagePrompt(null);
       await reload();
     } catch (err) {
@@ -122,11 +123,11 @@ export function AdminMessageModerationPage({
   const rows = flags.map((flag) => {
     const isActing = actingId === flag.id;
     return [
-      flag.id.slice(0, 8),
+      compactUuid(flag.id),
       flag.reason,
       flag.messageContent.slice(0, 60) + (flag.messageContent.length > 60 ? '…' : ''),
       flag.listingTitle,
-      flag.reporterDisplayName ?? flag.reporterId?.slice(0, 8) ?? '—',
+      flag.reporterDisplayName ?? (flag.reporterId ? compactUuid(flag.reporterId) : '—'),
       <div key={flag.id} className="flex flex-wrap gap-2">
         <IconActionGroup>
           <IconActionButton
@@ -214,7 +215,7 @@ export function AdminMessageModerationPage({
         }
         description={
           resolvePrompt
-            ? `Add notes for flag ${resolvePrompt.flag.id.slice(0, 8)}.`
+            ? `Add notes for flag ${compactUuid(resolvePrompt.flag.id)}.`
             : undefined
         }
         label="Moderation notes"
@@ -235,7 +236,7 @@ export function AdminMessageModerationPage({
         title="Suspend seller"
         description={
           suspendPrompt
-            ? `Suspend ${suspendPrompt.flag.sellerDisplayName ?? suspendPrompt.flag.sellerId.slice(0, 8)} for policy violations.`
+            ? `Suspend ${suspendPrompt.flag.sellerDisplayName ?? compactUuid(suspendPrompt.flag.sellerId)} for policy violations.`
             : undefined
         }
         label="Suspension reason"
@@ -277,7 +278,7 @@ export function AdminMessageModerationPage({
                 threadDetail.messages?.map((msg: { id: string; content: string; createdAt: string; senderId: string }) => (
                   <div key={msg.id} className="rounded-lg bg-[hsl(var(--dashboard-sidebar-active)/0.35)] px-3 py-2 text-sm">
                     <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                      {new Date(msg.createdAt).toLocaleString()} · {msg.senderId.slice(0, 8)}
+                      {new Date(msg.createdAt).toLocaleString()} · {compactUuid(msg.senderId)}
                     </p>
                     <p className="mt-1 text-[hsl(var(--dashboard-main-fg))]">{msg.content}</p>
                   </div>

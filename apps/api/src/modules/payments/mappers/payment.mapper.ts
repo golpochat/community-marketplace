@@ -27,6 +27,10 @@ export function mapPayment(row: {
   buyerId: string;
   sellerId: string;
   amount: Prisma.Decimal;
+  itemAmount?: Prisma.Decimal | null;
+  deliveryAmount?: Prisma.Decimal | null;
+  deliveryOptionId?: string | null;
+  deliveryLabel?: string | null;
   platformFee: Prisma.Decimal | null;
   feePercentApplied: Prisma.Decimal | null;
   currency: string;
@@ -45,6 +49,11 @@ export function mapPayment(row: {
   refunds?: Array<{ status: string }> | null;
 }): Payment {
   const activeRefundStatus = row.refunds?.[0]?.status as Payment['activeRefundStatus'] | undefined;
+  const amount = Number(row.amount);
+  const itemAmount =
+    row.itemAmount != null ? Number(row.itemAmount) : amount;
+  const deliveryAmount =
+    row.deliveryAmount != null ? Number(row.deliveryAmount) : 0;
 
   return {
     id: row.id,
@@ -52,7 +61,11 @@ export function mapPayment(row: {
     listingId: row.listingId,
     buyerId: row.buyerId,
     sellerId: row.sellerId,
-    amount: Number(row.amount),
+    amount,
+    itemAmount,
+    deliveryAmount,
+    deliveryOptionId: row.deliveryOptionId ?? undefined,
+    deliveryLabel: row.deliveryLabel ?? undefined,
     platformFee: row.platformFee ? Number(row.platformFee) : undefined,
     feePercentApplied: row.feePercentApplied ? Number(row.feePercentApplied) : undefined,
     currency: row.currency,

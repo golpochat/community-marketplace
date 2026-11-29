@@ -15,7 +15,11 @@ import {
   paymentAdminFiltersSchema,
 } from '@community-marketplace/validation';
 
-import { RequirePermissions, RequireRole } from '../../common/decorators/rbac.decorator';
+import {
+  RequireAnyPermission,
+  RequirePermissions,
+  RequireRole,
+} from '../../common/decorators/rbac.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../../common/decorators/current-user.decorator';
 import { PaymentsService } from '../payments/payments.service';
@@ -57,7 +61,7 @@ export class AdminPaymentsController {
     );
   }
 
-  @RequirePermissions(PERMISSIONS.REFUND_PAYMENT)
+  @RequireAnyPermission(PERMISSIONS.REFUND_PAYMENT, PERMISSIONS.MANAGE_PAYMENTS)
   @Post('refunds/approve')
   approveRefund(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
     const dto = approveRefundSchema.parse(body);

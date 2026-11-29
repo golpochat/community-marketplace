@@ -8,7 +8,7 @@ import type { Prisma, SellerStatus } from '@prisma/client';
 
 import type { SellerStore, SellerStoreLimits, SellerStoresOverview } from '@community-marketplace/types';
 import { STORE_PLATFORM_MAX } from '@community-marketplace/types';
-import { DEFAULT_STORE_OPENING_HOURS, DEFAULT_STORE_POLICIES } from '@community-marketplace/utils';
+import { DEFAULT_STORE_OPENING_HOURS, DEFAULT_STORE_POLICIES, compactUuid } from '@community-marketplace/utils';
 import {
   createStoreSchema,
   updateStoreSchema,
@@ -189,7 +189,7 @@ export class SellerStoresService {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const existing = await this.prisma.store.findUnique({ where: { slug: candidate } });
       if (!existing || existing.id === storeId) return candidate;
-      candidate = buildStoreSlugFromName(normalized, `${storeId.slice(0, 8)}${attempt}`);
+      candidate = buildStoreSlugFromName(normalized, `${compactUuid(storeId)}${attempt}`);
     }
     throw new BadRequestException('Could not generate a unique store URL. Try a different name.');
   }

@@ -49,7 +49,14 @@ export interface Payment {
   listingId: string;
   buyerId: string;
   sellerId: string;
+  /** Total charged (item + delivery). */
   amount: number;
+  /** Listing price portion. Falls back to amount for older payments. */
+  itemAmount?: number;
+  /** Delivery / postage portion (0 when collection or none). */
+  deliveryAmount?: number;
+  deliveryOptionId?: string;
+  deliveryLabel?: string;
   platformFee?: number;
   feePercentApplied?: number;
   currency: string;

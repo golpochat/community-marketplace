@@ -2,6 +2,11 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Queue, Worker, type Job as BullJob } from 'bullmq';
 
 import {
+  attachBullmqWorkerLogs,
+  BULLMQ_WORKER_OPTIONS,
+  createBullmqConnection,
+} from '../libs/bullmq.lib';
+import {
   assertRedisConfiguredForProduction,
   assertRedisReachableForProduction,
   probeRedisUrl,
@@ -58,7 +63,7 @@ export class EventBusService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    const connection = { url: redisUrl };
+    const connection = createBullmqConnection(redisUrl);
     this.queue = new Queue(DOMAIN_EVENTS_QUEUE, { connection });
 
     const mode = process.env.BULLMQ_MODE ?? 'both';
@@ -72,8 +77,9 @@ export class EventBusService implements OnModuleInit, OnModuleDestroy {
       async (job: BullJob) => {
         await this.dispatchDurable(deserializeEvent(job.data as DurableEventPayload));
       },
-      { connection },
+      { connection, ...BULLMQ_WORKER_OPTIONS },
     );
+    attachBullmqWorkerLogs(this.worker, this.logger, 'EventBusService');
     this.logger.log('EventBusService', `Domain-events worker started (mode=${mode})`);
   }
 

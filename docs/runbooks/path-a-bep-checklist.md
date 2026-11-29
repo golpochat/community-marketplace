@@ -24,8 +24,8 @@ cd /opt/sellnearby
 
 Confirm commit includes Card pay unavailable / commerce-trust work.
 
-- [ ] Deploy finished without compose errors
-- [ ] `https://sellnearby.ie` and `https://api.sellnearby.ie/health` (or project health route) respond
+- [x] Deploy finished without compose errors (host live; re-run `vps-update.sh` when pulling new `main`)
+- [x] `https://sellnearby.ie` responds `200`; `https://api.sellnearby.ie/api/health/ready` and `/api/health/live` OK (checked 2026-11-29)
 
 ---
 
@@ -41,10 +41,12 @@ In `infra/docker/.env.prod` (or compose env):
 
 ---
 
-## 3. SendGrid + domain
+## 3. Transactional email
 
-- [ ] `SENDGRID_API_KEY` set in prod
-- [ ] Domain auth (SPF/DKIM) for transactional From address
+The API defaults to **Brevo**. SendGrid and SES are adapters if `emailProvider` is switched.
+
+- [ ] Provider API key set in prod (`BREVO_API_KEY`, or `SENDGRID_API_KEY` when SendGrid is selected)
+- [ ] Domain auth (SPF/DKIM) for the transactional From address
 - [ ] Test: register or resend activation → inbox (not spam)
 - [ ] Test: payment success email after smoke purchase (if wired)
 

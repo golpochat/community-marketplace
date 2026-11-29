@@ -29,9 +29,15 @@ export class FeaturedExpiryJobService implements OnModuleInit, OnModuleDestroy {
       );
     });
 
-    void this.jobQueue.enqueue({ name: 'monetization.featured_expiry' });
+    void this.jobQueue.enqueue({
+      name: 'monetization.featured_expiry',
+      jobId: 'monetization.featured_expiry',
+    });
     this.intervalTimer = setInterval(() => {
-      void this.jobQueue.enqueue({ name: 'monetization.featured_expiry' });
+      void this.jobQueue.enqueue({
+        name: 'monetization.featured_expiry',
+        jobId: 'monetization.featured_expiry',
+      });
     }, FEATURED_EXPIRY_INTERVAL_MS);
   }
 

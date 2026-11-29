@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@community-marketplace/ui';
+import { compactUuid } from '@community-marketplace/utils';
 
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { adminService } from '@/services/admin.service';
@@ -50,9 +51,9 @@ export function AuditPanel() {
               <TableRow key={e.id}>
                 <TableCell>{e.action ?? '—'}</TableCell>
                 <TableCell>
-                  {e.targetType}/{e.targetId?.slice(0, 8)}
+                  {e.targetType}/{e.targetId ? compactUuid(e.targetId) : '—'}
                 </TableCell>
-                <TableCell>{e.adminId?.slice(0, 8) ?? '—'}</TableCell>
+                <TableCell>{e.adminId ? compactUuid(e.adminId) : '—'}</TableCell>
                 <TableCell>
                   {e.createdAt ? new Date(e.createdAt).toLocaleString() : '—'}
                 </TableCell>

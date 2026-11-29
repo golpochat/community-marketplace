@@ -261,6 +261,9 @@ export function ChatWindow({
                   id: listing.id,
                   status: listing.status as ListingStatus,
                   sellerId: listing.sellerId,
+                  price: listing.price,
+                  currency: listing.currency,
+                  deliveryOptions: listing.deliveryOptions,
                   cardCheckoutReady: listing.cardCheckoutReady,
                 }}
               />

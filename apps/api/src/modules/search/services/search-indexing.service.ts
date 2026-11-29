@@ -56,7 +56,7 @@ export class SearchIndexingService implements OnModuleInit, OnModuleDestroy {
       if (next <= now) next.setDate(next.getDate() + 1);
 
       this.nightlyTimer = setTimeout(() => {
-        void this.jobs.enqueue({ name: 'search.nightly_sync' });
+        void this.jobs.enqueue({ name: 'search.nightly_sync', jobId: 'search.nightly_sync' });
         scheduleNext();
       }, next.getTime() - now.getTime());
     };

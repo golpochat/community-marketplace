@@ -32,9 +32,15 @@ export class ListingReserveExpiryJobService implements OnModuleInit, OnModuleDes
       }
     });
 
-    void this.jobQueue.enqueue({ name: 'listings.expire_reserves' });
+    void this.jobQueue.enqueue({
+      name: 'listings.expire_reserves',
+      jobId: 'listings.expire_reserves',
+    });
     this.intervalTimer = setInterval(() => {
-      void this.jobQueue.enqueue({ name: 'listings.expire_reserves' });
+      void this.jobQueue.enqueue({
+        name: 'listings.expire_reserves',
+        jobId: 'listings.expire_reserves',
+      });
     }, INTERVAL_MS);
   }
 

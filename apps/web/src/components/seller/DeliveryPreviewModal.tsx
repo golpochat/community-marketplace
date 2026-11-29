@@ -2,7 +2,8 @@
 
 import type { DeliveryPreview } from '@community-marketplace/types';
 import { Button } from '@community-marketplace/ui';
-import { formatCurrency } from '@community-marketplace/utils';
+
+import { formatDeliveryOptionSummary } from '@/lib/delivery-display';
 
 interface DeliveryPreviewModalProps {
   open: boolean;
@@ -10,11 +11,6 @@ interface DeliveryPreviewModalProps {
   loading?: boolean;
   onConfirm: () => void;
   onClose: () => void;
-}
-
-function formatFee(price?: number) {
-  if (price == null) return '—';
-  return formatCurrency(price, 'EUR');
 }
 
 export function DeliveryPreviewModal({
@@ -62,7 +58,7 @@ export function DeliveryPreviewModal({
               {preview.current.length === 0 && <li className="text-[hsl(var(--dashboard-sidebar-muted))]">None set</li>}
               {preview.current.map((item) => (
                 <li key={`${item.deliveryOptionId}-${item.customLabel ?? item.label}`}>
-                  {item.label} — {formatFee(item.price)}
+                  {formatDeliveryOptionSummary(item)}
                 </li>
               ))}
             </ul>
@@ -72,7 +68,7 @@ export function DeliveryPreviewModal({
             <ul className="mt-2 space-y-2 text-sm text-[hsl(var(--dashboard-main-fg))]">
               {preview.proposed.map((item) => (
                 <li key={`${item.deliveryOptionId}-${item.customLabel ?? item.label}`}>
-                  {item.label} — {formatFee(item.price)}
+                  {formatDeliveryOptionSummary(item)}
                 </li>
               ))}
             </ul>

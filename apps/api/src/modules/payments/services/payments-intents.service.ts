@@ -17,6 +17,7 @@ import { EventBusService } from '../../../events/event-bus.service';
 import { PrismaService } from '../../../database/prisma.service';
 import { mapPayment } from '../mappers/payment.mapper';
 import { PlatformFeeService } from '../../monetization/services/platform-fee.service';
+import { resolveCheckoutDelivery } from '../lib/checkout-delivery.lib';
 import { buildPaymentIntentParams } from '../lib/stripe-charge.lib';
 import { PaymentsAuditService } from './payments-audit.service';
 import { PaymentCompletionService } from './payment-completion.service';
@@ -50,21 +51,50 @@ export class PaymentsIntentsService {
       listing.sellerId,
     );
 
-    const amount = Number(listing.price);
+    const pricing = await resolveCheckoutDelivery({
+      prisma: this.prisma,
+      listingId: listing.id,
+      itemAmount: Number(listing.price),
+      deliveryOptionId: dto.deliveryOptionId,
+    });
+
     const currency = listing.currency.toUpperCase();
     const { feePercent, platformFee } = await this.platformFee.calculatePlatformFee(
-      amount,
+      pricing.itemAmount,
       listing.sellerId,
     );
+    const amountCents = Math.round(pricing.totalAmount * 100);
+    if (amountCents <= 0) {
+      throw new BadRequestException('Payment total must be greater than zero');
+    }
+
     const stripe = this.stripeConnect.getStripeClient();
 
     let providerPaymentId: string;
     let clientSecret: string;
 
+    const row = await this.prisma.payment.create({
+      data: {
+        listingId: listing.id,
+        buyerId,
+        sellerId: listing.sellerId,
+        amount: pricing.totalAmount,
+        itemAmount: pricing.itemAmount,
+        deliveryAmount: pricing.deliveryAmount,
+        deliveryOptionId: pricing.deliveryOptionId,
+        deliveryLabel: pricing.deliveryLabel,
+        platformFee,
+        feePercentApplied: feePercent,
+        currency,
+        method: dto.method,
+        status: 'pending',
+      },
+    });
+
     if (stripe) {
       const intent = await stripe.paymentIntents.create(
         buildPaymentIntentParams({
-          amountCents: Math.round(amount * 100),
+          amountCents,
           currency,
           platformFeeCents: Math.round(platformFee * 100),
           connectAccountId: connectAccount.stripeAccountId,
@@ -72,6 +102,7 @@ export class PaymentsIntentsService {
             listingId: listing.id,
             buyerId,
             sellerId: listing.sellerId,
+            paymentId: row.id,
           },
         }),
       );
@@ -82,17 +113,9 @@ export class PaymentsIntentsService {
       clientSecret = `pi_dev_secret_${Date.now()}`;
     }
 
-    const row = await this.prisma.payment.create({
+    const updated = await this.prisma.payment.update({
+      where: { id: row.id },
       data: {
-        listingId: listing.id,
-        buyerId,
-        sellerId: listing.sellerId,
-        amount,
-        platformFee,
-        feePercentApplied: feePercent,
-        currency,
-        method: dto.method,
-        status: 'pending',
         providerPaymentId,
         clientSecret,
       },
@@ -100,7 +123,10 @@ export class PaymentsIntentsService {
 
     await this.audit.record('payment_created', buyerId, row.id, {
       listingId: listing.id,
-      amount,
+      amount: pricing.totalAmount,
+      itemAmount: pricing.itemAmount,
+      deliveryAmount: pricing.deliveryAmount,
+      deliveryOptionId: pricing.deliveryOptionId,
     });
 
     this.eventBus.publish({
@@ -109,8 +135,7 @@ export class PaymentsIntentsService {
       timestamp: new Date(),
     });
 
-    const payment = mapPayment(row);
-    return { payment, clientSecret };
+    return { payment: mapPayment(updated), clientSecret };
   }
 
   async confirmPayment(

@@ -55,10 +55,14 @@ export const paymentSchema = z.object({
 export const createPaymentIntentSchema = z.object({
   listingId: uuidSchema,
   method: paymentMethodSchema.default('card'),
+  /** Catalog delivery option id from the listing’s delivery selections. */
+  deliveryOptionId: uuidSchema.optional(),
 });
 
 export const createCheckoutSessionSchema = z.object({
   listingId: uuidSchema,
+  /** Catalog delivery option id from the listing’s delivery selections. */
+  deliveryOptionId: uuidSchema.optional(),
   successUrl: z.string().url().optional(),
   cancelUrl: z.string().url().optional(),
 });

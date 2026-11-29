@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import type { SellerStatusHistoryEntry } from '@community-marketplace/types';
-import { formatDateTime } from '@community-marketplace/utils';
+import { compactUuid, formatDateTime } from '@community-marketplace/utils';
 
 import { SellerStatusBadge } from '@/components/admin/seller-verification/seller-status-badge';
 import {
@@ -94,7 +94,7 @@ export function StatusHistoryModal({
                         <SellerStatusBadge status={row.newStatus} />
                       </td>
                       <td className="px-3 py-3 text-[hsl(var(--dashboard-main-fg))]">
-                        {row.changedByName ?? (row.changedBy ? row.changedBy.slice(0, 8) : 'System')}
+                        {row.changedByName ?? (row.changedBy ? compactUuid(row.changedBy) : 'System')}
                       </td>
                       <td className="px-3 py-3 text-[hsl(var(--dashboard-main-fg))]">{row.reason ?? '—'}</td>
                       <td className="px-3 py-3 text-[hsl(var(--dashboard-main-fg))]">{formatDateTime(row.createdAt)}</td>

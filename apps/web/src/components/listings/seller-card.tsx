@@ -53,6 +53,8 @@ export function SellerCard({
   const listingsHref = storeHref ?? (seller?.id ? `/listings?seller=${seller.id}` : undefined);
   const communityLabel = resolveCommunityLabel(location);
   const isVerified = verified ?? seller?.verified;
+  const hasLiveListings = typeof activeCount !== 'number' || activeCount > 0;
+  const showStoreButton = Boolean(storeHref && hasLiveListings);
 
   return (
     <div className={className}>
@@ -94,15 +96,20 @@ export function SellerCard({
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {joined && <span>Member since {joined}</span>}
-            {typeof activeCount === 'number' && listingsHref && (
-              <Link
-                href={listingsHref}
-                className="font-medium text-primary hover:underline"
-                {...(listingId ? { 'aria-label': `View ${activeCount} active listings from ${name}` } : {})}
-              >
-                {activeCount} active listing{activeCount === 1 ? '' : 's'}
-              </Link>
-            )}
+            {typeof activeCount === 'number' &&
+              (activeCount > 0 && listingsHref ? (
+                <Link
+                  href={listingsHref}
+                  className="font-medium text-primary hover:underline"
+                  {...(listingId ? { 'aria-label': `View ${activeCount} active listings from ${name}` } : {})}
+                >
+                  {activeCount} active listing{activeCount === 1 ? '' : 's'}
+                </Link>
+              ) : (
+                <span>
+                  {activeCount} active listing{activeCount === 1 ? '' : 's'}
+                </span>
+              ))}
             {typeof soldCount === 'number' && soldCount > 0 && (
               <span>{soldCount} sold</span>
             )}
@@ -110,18 +117,18 @@ export function SellerCard({
         </div>
       </div>
 
-      {(showCallButton && phone) || storeHref ? (
-        <div className={`grid gap-2 ${compact ? 'mt-3' : 'mt-4'} ${showCallButton && phone && storeHref ? 'sm:grid-cols-2' : ''}`}>
+      {(showCallButton && phone) || showStoreButton ? (
+        <div className={`grid gap-2 ${compact ? 'mt-3' : 'mt-4'} ${showCallButton && phone && showStoreButton ? 'sm:grid-cols-2' : ''}`}>
           {showCallButton && phone && (
-            <a href={`tel:${phone}`} className={storeHref ? '' : 'block'}>
+            <a href={`tel:${phone}`} className={showStoreButton ? '' : 'block'}>
               <Button type="button" variant="outline" className="w-full" size={compact ? 'sm' : 'default'}>
                 <Phone className="mr-2 h-4 w-4" aria-hidden />
                 Call seller
               </Button>
             </a>
           )}
-          {storeHref && (
-            <Link href={storeHref} className={storeHref ? '' : 'block'}>
+          {showStoreButton && storeHref && (
+            <Link href={storeHref} className="block">
               <Button type="button" variant="outline" className="w-full" size={compact ? 'sm' : 'default'}>
                 Visit store
               </Button>

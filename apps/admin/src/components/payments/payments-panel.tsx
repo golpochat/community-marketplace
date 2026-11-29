@@ -14,7 +14,7 @@ import {
   TableRow,
   useToast,
 } from '@community-marketplace/ui';
-import { formatCurrency } from '@community-marketplace/utils';
+import { formatCurrency, compactUuid } from '@community-marketplace/utils';
 
 import { adminService } from '@/services/admin.service';
 
@@ -104,7 +104,7 @@ export function PaymentsPanel() {
             {tab === 'payments' &&
               payments.map((row) => (
                 <TableRow key={String(row.id)}>
-                  <TableCell className="font-mono text-xs">{String(row.id).slice(0, 8)}…</TableCell>
+                  <TableCell className="font-mono text-xs">{compactUuid(String(row.id))}</TableCell>
                   <TableCell>{formatCurrency(Number(row.amount ?? 0))}</TableCell>
                   <TableCell>
                     <Badge>{String(row.status ?? 'unknown')}</Badge>
@@ -114,8 +114,8 @@ export function PaymentsPanel() {
             {tab === 'refunds' &&
               refunds.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="font-mono text-xs">{row.id.slice(0, 8)}…</TableCell>
-                  <TableCell className="font-mono text-xs">{row.paymentId.slice(0, 8)}…</TableCell>
+                  <TableCell className="font-mono text-xs">{compactUuid(row.id)}</TableCell>
+                  <TableCell className="font-mono text-xs">{compactUuid(row.paymentId)}</TableCell>
                   <TableCell>{formatCurrency(row.amount)}</TableCell>
                   <TableCell className="max-w-[12rem] truncate text-sm text-muted-foreground">
                     {row.reason ?? '—'}

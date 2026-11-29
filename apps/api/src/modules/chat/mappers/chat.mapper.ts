@@ -8,6 +8,10 @@ import type {
 } from '@community-marketplace/types';
 
 import { mapListingImage } from '../../listings/mappers/listing.mapper';
+import {
+  listingDeliveryInclude,
+  mapListingDeliverySelection,
+} from '../../listings/mappers/delivery.mapper';
 import { resolveOptionalAssetPublicUrl } from '../../../libs/asset-url.lib';
 
 export const threadInclude = {
@@ -32,6 +36,10 @@ export const threadInclude = {
   listing: {
     include: {
       images: { orderBy: { sortOrder: 'asc' as const }, take: 1 },
+      deliveryOptions: {
+        include: listingDeliveryInclude,
+        orderBy: { createdAt: 'asc' as const },
+      },
       seller: {
         select: {
           sellerStatus: true,
@@ -134,6 +142,10 @@ function isListingSellerCardCheckoutReady(
 export function mapChatListingPreview(
   listing: ThreadWithRelations['listing'],
 ): ChatListingPreview {
+  const deliveryOptions =
+    listing.deliveryOptions?.length > 0
+      ? listing.deliveryOptions.map(mapListingDeliverySelection)
+      : undefined;
   return {
     id: listing.id,
     sellerId: listing.sellerId,
@@ -143,6 +155,7 @@ export function mapChatListingPreview(
     imageUrl: chatListingImageUrl(listing.images[0]),
     status: listing.status,
     cardCheckoutReady: isListingSellerCardCheckoutReady(listing.seller),
+    deliveryOptions,
   };
 }
 

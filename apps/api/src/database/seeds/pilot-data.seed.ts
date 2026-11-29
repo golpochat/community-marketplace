@@ -16,6 +16,7 @@ import {
   type PilotLocation,
   type PilotUserSeed,
 } from '../pilot-data.seed.data';
+import { compactUuid } from '@community-marketplace/utils';
 import { runDevCategoriesSeed } from './dev-categories.seed';
 import { hashPassword } from './password-hash';
 import { assertRbacSeedAllowed } from './seed-environment';
@@ -452,7 +453,7 @@ async function seedPilotStores(
     }
 
     const slugBase = slugify(seller.displayName || seller.email.split('@')[0] || `seller-${index + 1}`);
-    const slug = `${slugBase}-${seller.id.slice(0, 8)}`;
+    const slug = `${slugBase}-${compactUuid(seller.id)}`;
     await prisma.store.create({
       data: {
         userId: seller.id,

@@ -1,11 +1,14 @@
 # Launch Readiness Checklist
 
-> **As of:** 2026-07-22 · **App version:** 0.1.0 (pre-1.0)  
-> **Related:** [functional-requirements.md](./functional-requirements.md) · [non-functional-requirements.md](./non-functional-requirements.md) · [master-blueprint-v1.md](./master-blueprint-v1.md) · [deployment runbook](../runbooks/deploy.md) · [ovh-vps-deploy.md](../runbooks/ovh-vps-deploy.md)
+> **As of:** 2026-11-29 · **App version:** 0.1.0 (pre-1.0)  
+> **Live host:** `https://sellnearby.ie` and `https://api.sellnearby.ie` (Docker Compose on OVH). Update with `./infra/scripts/vps-update.sh`. Kubernetes is optional, not this host.  
+> **Host check (2026-11-29):** web `200`, `GET /api/health/ready` and `/api/health/live` OK (Postgres, Redis, Meilisearch up).  
+> **Feature catalog:** [features/README.md](../features/README.md) · **Path A pipes:** [path-a-bep-checklist.md](../runbooks/path-a-bep-checklist.md)  
+> **Related:** [functional-requirements.md](./functional-requirements.md) · [non-functional-requirements.md](./non-functional-requirements.md) · [master-blueprint-v1.md](./master-blueprint-v1.md) · [ovh-vps-deploy.md](../runbooks/ovh-vps-deploy.md)
 
 Single canonical checklist for **closed pilot** vs **public Ireland launch**. Tick items as you complete them.
 
-> **Ready to start?** Follow the step-by-step runbook: [pilot-kickoff.md](../runbooks/pilot-kickoff.md) · Smoke test: `.\scripts\smoke-pilot.ps1`
+> **Ready to start?** Follow the step-by-step runbook: [pilot-kickoff.md](../runbooks/pilot-kickoff.md) · Smoke test: `.\scripts\smoke-pilot.ps1 -BaseUrl "https://api.sellnearby.ie"`
 
 ---
 
@@ -29,11 +32,11 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 
 ### Executive verdict
 
-| Launch type | Ready this month? | What's missing |
-|-------------|-------------------|----------------|
+| Launch type | Ready? | What's missing |
+|-------------|---------|----------------|
 | **Local / demo** | ✅ Yes | — |
-| **Closed pilot** (50–500 users) | ⚠️ ~75% | Stripe **live**, solicitor sign-off, deploy stale public copy, concierge sellers |
-| **Public launch** | ❌ ~45% | Lawyer-reviewed legal pack, safety automation, observability hardening |
+| **Closed pilot on the live VPS** | ⚠️ Code is in `main`. Host is up (health checked 2026-11-29). | Confirm Stripe **live** keys and webhooks, Brevo (or SendGrid) delivery, R2 listing photo (no 403), `RBAC_SEED_ENABLED=false` + secrets rotated, and one €1–€5 card purchase (expect **0%** fee on that seller’s first card sale). Solicitor sign-off can wait for invite-only if the published drafts are accepted for known sellers. |
+| **Public Ireland** (open registration) | ❌ Not yet | Signed legal pack, Sentry and alerting, status page, load test, accessibility pass. December 2026 is the target window, not a finished launch. |
 
 ---
 
@@ -43,9 +46,9 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 
 | ID | Feature | Sub-features | Pilot | Public | Status |
 |----|---------|--------------|-------|--------|--------|
-| FR-1.1 | Registration | Email + password, profile fields | Must | Must | ✅ |
+| FR-1.1 | Registration | Phone OTP, then name and email. Password is for provisioned operators. | Must | Must | ✅ |
 | FR-1.2 | Login | Password + OTP | Must | Must | ✅ |
-| FR-1.3 | Email activation | Activation link, resend | Should | Must | ⚠️ Code ✅; needs **SendGrid + domain** in prod |
+| FR-1.3 | Email activation | Activation link, resend | Should | Must | ⚠️ Code ✅; needs **Brevo** (default) or SendGrid **and domain auth** in prod |
 | FR-1.4 | Profile | Name, avatar, bio, location, phone | Must | Must | ✅ (+ R2 uploads) |
 | FR-1.5 | Identity verification | ID docs, selfie, admin review | Should | Must | ✅ Seller verification flow |
 | FR-1.6 | Account status | Suspend / activate / ban | Must | Must | ✅ Admin + moderation |
@@ -56,7 +59,7 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 **Pilot checklist**
 
 - [ ] Registration + login smoke-tested on prod
-- [ ] SendGrid configured; activation emails deliver
+- [ ] Brevo (or the selected email provider) configured; activation emails deliver
 - [ ] Seller verification flow tested end-to-end
 
 **Public checklist**
@@ -80,11 +83,16 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | — | Featured / boosted | Paid visibility | Nice | Should | ✅ Monetization live |
 | — | Share links | Short URLs, share analytics | Nice | Nice | ✅ |
 | — | Seller storefront | Public `/store/[slug]` | Should | Must | ✅ |
+| — | Shop shelf | 5 free live listings on primary store, 3 on an extra store | Should | Must | ✅ |
+| — | Keep Live | Paid stay-live above free shelf (7d €1.99 / 30d €4.99) | Nice | Should | ✅ |
+| — | Listing reserve | Free hold after seller approval (4 / 12 / 24h) | Nice | Should | ✅ |
 | — | Favorites / saved | Buyer saved listings | Nice | Should | ✅ |
 | — | Reviews | Buyer ↔ seller reviews | Nice | Should | ✅ |
-| — | Full category tree | Blueprint v1 hierarchy | Nice | Must | ⚠️ Dev 8-category seed only |
-| — | Prohibited category blocklist | Haram / restricted categories | Nice | Must | ❌ Blueprint only |
-| — | Keyword filter (hard/soft) | Auto-flag on create | Nice | Must | ❌ Not in API |
+| — | Pilot categories | Ten categories, including Mum & Baby and Freebies | Must | Must | ✅ Perfumes and Supplements removed from the seed |
+| — | Full category tree | Blueprint v1 hierarchy | Nice | Must | ❌ Not migrated |
+| — | Prohibited category flags | `requiresReview` / `isHidden` | Nice | Must | ✅ Phase C. Apply rollout on prod if not already. |
+| — | Keyword filter (hard/soft) | Auto-flag on create | Nice | Must | ✅ Phases A–B when `keywordFilters.enabled` |
+| — | Image filename heuristics | Block banned filenames | Nice | Should | ✅ Phase D. Vision classification is still deferred. |
 | — | Urgent badge / auto-refresh | Paid add-ons | 📋 | 📋 | ❌ Priced, not built |
 
 **Pilot checklist**
@@ -96,8 +104,8 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 **Public checklist**
 
 - [ ] Full category tree migrated from blueprint
-- [ ] Keyword filters + prohibited category enforcement live
-- [ ] Public prohibited-items policy linked at listing create
+- [x] Keyword filters + prohibited category enforcement in code (vision still deferred)
+- [x] Public prohibited-items policy linked at listing create
 
 ---
 
@@ -110,7 +118,7 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | FR-3.3 | History | Paginated messages, read state | Must | Must | ✅ |
 | FR-3.4 | Push for messages | FCM mobile/web push | Nice | Should | ⚠️ FCM stubbed; in-app ✅ |
 | — | Message moderation | Admin message review | Should | Must | ✅ |
-| — | Priority messaging SKU | Paid inbox pin | 📋 | 📋 | ❌ Phase 4 |
+| — | Priority messaging SKU | Paid inbox pin, €0.49 / 24h, buyer-only | Nice | Should | ✅ |
 
 **Pilot checklist**
 
@@ -130,14 +138,16 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | FR-4.1 | Card checkout | Stripe PaymentIntent, buyer UI | Must | Must | ✅ (needs **Stripe live**) |
 | FR-4.2 | Seller Connect | Express onboarding, payout eligibility | Must | Must | ✅ |
 | FR-4.3 | Payment history | Buyer purchases, seller earnings | Must | Must | ✅ |
-| FR-4.4 | Payment notifications | In-app + email on success/fail | Should | Must | ⚠️ In-app ✅; email needs SendGrid |
+| FR-4.4 | Payment notifications | In-app + email on success/fail | Should | Must | ⚠️ In-app ✅; email needs Brevo or SendGrid in prod |
 | — | Webhooks | `payment_intent.succeeded`, refunds, disputes | Must | Must | ✅ |
-| — | Platform fee | 10% default, 8% verified | Must | Must | ✅ |
+| — | Platform fee | 10% default, 8% verified, **0% first successful card sale** | Must | Must | ✅ Cash and collection stay at 0% |
+| — | Buy now gate | Disabled until Connect charges and onboarding are complete | Must | Must | ✅ Copy: “Card pay unavailable” |
 | — | Fraud limits | Daily payment cap, self-purchase block | Must | Must | ✅ |
-| — | Refunds | Admin / dispute-driven | Should | Must | ⚠️ Admin approve path live; [ops playbook](../runbooks/dispute-refund-playbook.md) |
+| — | Refunds | Admin / dispute-driven | Should | Must | ⚠️ Admin approve path live. Resolving a dispute does not refund by itself. [Ops playbook](../runbooks/dispute-refund-playbook.md) |
 | — | Disputes module | Buyer/seller dispute CRUD | Should | Must | ✅ UI + API |
+| — | Sale close | Card vs cash vs off-platform when marking sold | Should | Should | ✅ 7-day mix on the admin dashboard |
 | — | Buyer protection SKU | Optional checkout add-on | 📋 | 📋 | ❌ Phase 5 (legal gate) |
-| — | Wallet spend at checkout | Credits + card split on listing GMV | 📋 | 📋 | ❌ Still Phase 2+ (platform purchases already support credits) |
+| — | Wallet spend at checkout | Credits + card split on listing GMV | 📋 | 📋 | ❌ Listing checkout is card-only. Credits already pay platform SKUs. |
 | — | Apple Pay / Google Pay | Express checkout | 📋 | Nice | ❌ Phase 7+ |
 | — | Bank transfer | Off-card payments | 📋 | 📋 | ❌ Explicitly out of v1 |
 
@@ -152,7 +162,7 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 **Public checklist**
 
 - [ ] Public refund & dispute policy published
-- [ ] Payment failure / refund emails deliver via SendGrid
+- [ ] Payment failure / refund emails deliver via the configured provider
 
 ---
 
@@ -184,10 +194,10 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | — | Listing moderation | Pending review, hard reject | Should | Must | ✅ |
 | — | Fraud dashboard | Admin fraud tools | Should | Must | ✅ |
 | — | Violation score | Points + thresholds | Nice | Should | ❌ Blueprint only |
-| — | Image vision flags | Auto-detect prohibited images | Nice | Should | ❌ Stub in blueprint |
+| — | Image vision flags | Auto-detect prohibited images | Nice | Should | ❌ Phase E deferred. Filename heuristics are live (Phase D). |
 | — | Escalation queue | Separate assignee filter | Nice | Should | ⚠️ Partial |
-| — | Public prohibited-items page | `/policies/prohibited-items` | Nice | Must | ❌ Not built |
-| — | Haram catalog enforcement | Category + keyword + admin | Nice | Must | ❌ Policy in docs only |
+| — | Public prohibited-items page | `/policies/prohibited-items` | Nice | Must | ✅ Linked from listing create |
+| — | Haram catalog enforcement | Category + keyword + admin | Nice | Must | ✅ Phases A–D + F in code. Prod reindex smoke still open. |
 
 **Pilot checklist**
 
@@ -196,8 +206,8 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 
 **Public checklist**
 
-- [ ] Prohibited items policy page live
-- [ ] Keyword / category enforcement implemented
+- [x] Prohibited items policy page live
+- [x] Keyword / category enforcement implemented (vision still deferred)
 - [ ] Appeal process documented in community rules
 
 ---
@@ -228,14 +238,17 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 
 | Feature | Sub-features | Pilot | Public | Status |
 |---------|--------------|-------|--------|--------|
-| Platform fee + cashback | 10%/8%, 1.5% cashback wallet | Must | Must | ✅ |
+| Platform fee + cashback | 10% / 8% verified / 0% first successful card sale, 1.5% cashback wallet | Must | Must | ✅ |
 | Listing boosts | 7d/30d, Stripe, badge, ranking | Nice | Should | ✅ |
 | Featured slots | Homepage/category, caps, expiry | Nice | Should | ✅ |
 | Fast-track verification | €2.99, priority queue | Nice | Should | ✅ |
 | Wallet spend | Credits → boosts / fast-track / early unlock | Nice | Should | ✅ |
 | Display ad campaigns | Admin creatives → homepage / browse / search slots | Nice | Nice | ✅ (env + publish gated) |
 | AI Marketing Hub | Credits, text/image tools, Growth Pack, featured store | Nice | Nice | ✅ (publish gated) |
+| Priority message | €0.49 / 24h, buyer-only | Nice | Should | ✅ |
+| SKU coupons | Percent or fixed on platform purchases only | Nice | Nice | ✅ Never on the seller service fee |
 | Store slots / featured store | Extra storefronts + homepage strip | Nice | Nice | ✅ |
+| Keep Live | Stay live above free shop-shelf cap | Nice | Should | ✅ |
 | Listing reserve | Verified-buyer hold after seller approval | Nice | Should | ✅ |
 | Buyer micro-SKUs | Alerts, wanted ads (beyond early unlock) | 📋 | 📋 | ❌ Phase 4 |
 | Seller packages | Starter / Pro / Premium bundles | 📋 | 📋 | ❌ Phase 6 |
@@ -252,7 +265,7 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | Feature | Sub-features | Pilot | Public | Status |
 |---------|--------------|-------|--------|--------|
 | In-app notifications | Bell, read/unread, types | Must | Must | ✅ |
-| Email (transactional) | Activation, payment, verification | Must | Must | ⚠️ SendGrid wired; prod keys + templates |
+| Email (transactional) | Activation, payment, verification | Must | Must | ⚠️ Brevo is the default provider. SendGrid and SES adapters exist. Prod key + domain auth still required. |
 | Push (FCM) | Mobile / PWA push | Nice | Should | ❌ Stub |
 | Seller verification nudge | Force-reverify notification | Must | Must | ✅ |
 
@@ -300,15 +313,15 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 
 | ID | Requirement | Target | Pilot | Public | Status |
 |----|-------------|--------|-------|--------|--------|
-| NFR-SEC1 | TLS everywhere | HTTPS only | Must | Must | ⚠️ Traefik/K8s; needs prod certs |
+| NFR-SEC1 | TLS everywhere | HTTPS only | Must | Must | ✅ Certs on `sellnearby.ie` and `api.sellnearby.ie` |
 | NFR-SEC2 | JWT expiry | 15 min | Must | Must | ✅ |
 | NFR-SEC3 | Password min length | 8 chars | Must | Must | ✅ |
 | NFR-SEC4 | OTP rate limit | 5 / 10 min | Must | Must | ✅ |
 | NFR-SEC5 | Admin IP allowlist | Traefik middleware | Nice | Must | ⚠️ Config exists; enable in prod |
-| NFR-SEC6 | Secrets management | K8s secrets / vault | Must | Must | ⚠️ GitHub secrets + K8s; audit needed |
+| NFR-SEC6 | Secrets management | Compose `.env.prod` on OVH (+ optional K8s External Secrets) | Must | Must | ⚠️ Live path is Compose env files; rotate from defaults and audit |
 | NFR-SEC7 | OWASP Top 10 | Required | Should | Must | ⚠️ No formal pen test |
 | — | Stripe webhook signature verify | Required | Must | Must | ✅ |
-| — | RBAC seed disabled in prod | Required | Must | Must | ✅ `RBAC_SEED_ENABLED=false` |
+| — | RBAC seed disabled in prod | Required | Must | Must | ⚠️ Must be `false` on the VPS; confirm in `.env.prod` (still unchecked below) |
 | — | CORS locked to prod domains | Required | Must | Must | ⚠️ Config via env |
 
 - [ ] All prod secrets rotated from dev defaults
@@ -354,27 +367,28 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | Area | What | Pilot | Public | Status |
 |------|------|-------|--------|--------|
 | **CI** | Lint, typecheck, build, Docker image | Must | Must | ✅ `build.yml` |
-| **CD dev** | Auto deploy on `develop` | Must | Must | ✅ |
-| **CD staging** | Auto deploy on `main` | Must | Must | ✅ |
-| **CD prod** | Manual workflow + confirm | Must | Must | ✅ `deploy-prod.yml` |
-| **DB migrations** | `prisma migrate deploy` in pipeline | Must | Must | ✅ |
+| **CD (live path)** | Compose update on OVH | Must | Must | ✅ `./infra/scripts/vps-update.sh` |
+| **CD (optional K8s)** | Workflows for develop / main / prod | Nice | Nice | ✅ `deploy-*.yml` — not the sellnearby.ie host |
+| **DB migrations** | `prisma migrate deploy` in pipeline / VPS update | Must | Must | ✅ |
 | **Listing expiry** | Cron / BullMQ job | Must | Must | ✅ |
+| **Reserve expiry** | End hold when timer elapses | Must | Must | ✅ |
 | **Boost expiry** | Remove ranking bump | Must | Must | ✅ |
 | **Featured expiry** | Remove from featured feeds | Must | Must | ✅ |
 | **Cashback unlock** | Scheduled grant unlock | Must | Must | ✅ |
 | **Search reindex** | On listing change + admin full reindex | Must | Must | ✅ |
-| **Email sending** | SendGrid via notification service | Must | Must | ⚠️ Needs prod API key |
+| **Email sending** | Brevo by default; SendGrid / SES adapters | Must | Must | ⚠️ Needs prod API key |
 | **Stripe webhooks** | Payment + platform purchase fulfillment | Must | Must | ✅ |
-| **DB backups** | Scheduled Postgres (+ R2 optional) | Must | Must | ⚠️ Scripts exist; cron TBD |
-| **Automated tests in CI** | Unit / integration / E2E | Should | Must | ❌ CI has no test job |
-| **Smoke tests post-deploy** | Login, checkout, health | Should | Must | ⚠️ Manual in runbook |
+| **DB backups** | Scheduled Postgres (+ R2 optional) | Must | Must | ⚠️ Scripts exist; cron TBD on the VPS |
+| **Automated tests in CI** | API coverage + web Vitest + Playwright Chromium smoke | Should | Must | ✅ `build.yml` `test` + browser smoke after web build |
+| **Smoke tests post-deploy** | Login, checkout, health | Should | Must | ⚠️ Health verified 2026-11-29; full matrix still manual ([pilot-testing](../runbooks/pilot-testing.md)) |
 | **Alerting** | Error rate, queue depth, disk | Should | Must | ❌ Grafana alerts TBD |
-| **Dependabot / security scan** | CVE monitoring | Nice | Must | ⚠️ Verify GitHub settings |
+| **Dependabot / security scan** | CVE monitoring | Nice | Must | ⚠️ Trivy in CI ✅; Dependabot settings still verify |
 
-- [ ] GitHub Actions secrets complete for target environment
-- [ ] Post-deploy smoke checklist in [deploy runbook](../runbooks/deploy.md) executed
+- [ ] GitHub Actions secrets complete for any K8s workflow you still use
+- [x] Public health smoke on prod (`/api/health/ready` + `/api/health/live`, 2026-11-29)
+- [ ] Full Section 7 smoke matrix on prod (auth, listing image, card purchase)
 - [ ] Backup cron scheduled on prod Postgres
-- [ ] CI test job added (public launch target)
+- [x] CI test job present (`build.yml`: API coverage, web tests, Playwright auth smoke, Trivy)
 
 ---
 
@@ -383,19 +397,20 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | Tool | Purpose | Pilot | Public | Setup checklist |
 |------|---------|-------|--------|-----------------|
 | **Stripe** | Connect + card payments + webhooks | Must | Must | See below |
-| **SendGrid** | Transactional email | Must | Must | See below |
+| **Brevo** (default) | Transactional email | Must | Must | API key, domain auth (SPF / DKIM), activation mail reaches inbox |
+| **SendGrid** | Optional email adapter | Nice | Nice | Only if `emailProvider` is switched off Brevo |
 | **Cloudflare R2** | Listing + avatar media | Must | Must | See below |
 | **PostgreSQL** | Primary DB | Must | Must | See below |
 | **Redis** | Cache + BullMQ | Must | Must | See below |
 | **Meilisearch** | Search index | Must | Must | See below |
-| **Kubernetes / Docker** | Runtime | Must | Must | See below |
+| **Kubernetes / Docker** | Runtime | Must | Must | Live path is Docker Compose on OVH. K8s overlays are unused for this host. |
 | **Traefik / ingress** | TLS + routing | Must | Must | See below |
 | **GitHub Actions** | CI/CD | Must | Must | See below |
 | **Domain + DNS** | Production domains | Must | Must | See below |
 | **FCM / Firebase** | Push notifications | Nice | Should | ❌ Not production-ready |
 | **Sentry** | Error tracking | Should | Must | ❌ Not set up |
 | **Grafana + Prometheus** | Metrics & alerts | Should | Must | ⚠️ Partial |
-| **OpenAI** (optional) | Embeddings / future AI mod | Nice | Nice | Optional |
+| **OpenAI** (optional) | AI Marketing Hub text, Anthropic fallback | Nice | Nice | Hub stays off until `aiMarketingEnabled` |
 | **Stripe CLI** | Dev webhook testing | Dev only | — | ✅ For local QA |
 
 ### Stripe
@@ -407,11 +422,11 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 - [ ] Payout schedule and business verification complete
 - [ ] Test purchase on live mode (small amount)
 
-### SendGrid
+### Email (Brevo default)
 
-- [ ] API key in prod secrets
+- [ ] API key in prod secrets (Brevo, or SendGrid if that provider is selected)
 - [ ] Domain authentication (SPF / DKIM)
-- [ ] `EMAIL_FROM` address verified
+- [ ] From address verified
 - [ ] Activation email delivers to inbox (not spam)
 
 ### Cloudflare R2
@@ -430,15 +445,16 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 ### Infrastructure
 
 - [ ] Staging deploy verified end-to-end
-- [ ] Production deploy via manual workflow
-- [ ] TLS certificates valid for web + API domains
+- [x] Production host updated via `./infra/scripts/vps-update.sh` (Compose on OVH)
+- [ ] Optional Kubernetes production workflow, if you ever leave the VPS
+- [x] TLS certificates valid for `sellnearby.ie` and `api.sellnearby.ie`
 - [ ] All GitHub Actions secrets set for prod
 
 ### Domain & DNS
 
-- [ ] Web app domain (e.g. `www.…`)
-- [ ] API domain (e.g. `api.…`)
-- [ ] Assets domain (R2 public URL or CDN)
+- [x] Web app domain `sellnearby.ie`
+- [x] API domain `api.sellnearby.ie`
+- [ ] Assets domain (R2 public URL or CDN) confirmed loading listing photos
 
 ---
 
@@ -452,7 +468,7 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | **Prohibited Items Policy** | Required for trust brand | Public + linked at listing create | ✅ |
 | **Cookie Policy** | If analytics used | Banner + policy | ⚠️ Banner + `/cookies` (analytics gated on consent) |
 | **Seller Agreement** | Stripe Connect ToS + platform seller terms | Formal seller terms | ⚠️ Implicit only |
-| **Buyer checkout disclosures** | Platform fee, cashback, no escrow disclaimer | Same + refund policy | ⚠️ Partial in UI |
+| **Buyer checkout disclosures** | Platform fee, cashback, no escrow disclaimer | Same + refund policy | ⚠️ In the UI: fee, first-sale waiver, 48-hour card review, Card pay unavailable. Solicitor review still open. |
 | **Cashback program terms** | Earn rules, expiry, caps | Legal wording on wallet page | ⚠️ UI copy; legal review needed |
 | **Refund & dispute policy** | Manual ops doc (internal) | Public-facing | ⚠️ [Internal playbook](../runbooks/dispute-refund-playbook.md) ✅; public policy still draft on `/safety` |
 | **GDPR** | Privacy contact + basic lawful basis | DPO/contact, ROPA, DPIA, erasure/export | ⚠️ Export + self-serve erasure; solicitor review still open |
@@ -471,10 +487,10 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 
 **Public legal minimum**
 
-- [ ] Full Terms, Privacy, Cookie, Prohibited Items policies published
-- [ ] Cookie consent implemented
+- [ ] Full Terms, Privacy, Cookie, Prohibited Items policies **solicitor-signed** (pages already published as drafts; prohibited items ✅)
+- [x] Cookie consent banner + `/cookies` published (analytics gated on env)
 - [x] GDPR account deletion + data export (self-serve; solicitor pack still unsigned)
-- [ ] Processor list (Stripe, SendGrid, R2) documented in Privacy Policy
+- [ ] Processor list (Stripe, Brevo or SendGrid, R2) documented in Privacy Policy
 - [ ] VAT / tax position confirmed with accountant
 
 ---
@@ -493,7 +509,7 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | **Incident response** | Runbooks read | On-call rotation | ⚠️ Runbooks ✅ |
 | **Status page** | Nice | Must | ❌ |
 | **Beta invite process** | Waitlist / codes | — | Your choice |
-| **Marketing / SEO** | Minimal | Full | ✅ Phases 0–4 coded — [deploy checklist](./seo-audit.md#part-11--production-deploy-checklist-seo) + [monthly SEO ops](./seo-operations.md) + GSC/GA4 manual |
+| **Marketing / SEO** | Minimal | Full | ⚠️ Phases 0–4 **live** on prod (robots/sitemap/llms.txt smoke ✅) — solid mid-market / near-enterprise tech, **not** full enterprise. Open: GSC/Bing/GA4, store sitemap entries, listing `next/image`, off-page. Trackers: [seo-audit Part 12](./seo-audit.md#part-12--november-2026-re-audit-snapshot) · [seo-operations](./seo-operations.md) |
 | **App distribution** | PWA | PWA (+ native later) | PWA ✅ |
 
 - [ ] Irish business entity registered
@@ -545,7 +561,8 @@ Run on **staging**, then **production** after each deploy. See also [troubleshoo
 
 ### Infrastructure
 
-- [ ] `GET /api/health/ready` all dependencies green
+- [x] `GET /api/health/ready` all dependencies green (checked 2026-11-29: DB, Redis, Meilisearch)
+- [x] `GET /api/health/live` OK (checked 2026-11-29)
 - [ ] `GET /api/health/queues` stable backlog
 - [ ] Backup restore drill completed
 - [ ] Rollback drill completed
@@ -556,21 +573,21 @@ Run on **staging**, then **production** after each deploy. See also [troubleshoo
 
 ### Path A — Closed pilot (target: 2–3 weeks)
 
-**Executable BEP week-0 checklist:** [path-a-bep-checklist.md](../runbooks/path-a-bep-checklist.md) (deploy → Stripe live → SendGrid → R2 → smoke €1–€5 purchase). Then run [pilot-concierge-gtm.md](../runbooks/pilot-concierge-gtm.md) until ops cash BEP.
+**Executable BEP week-0 checklist:** [path-a-bep-checklist.md](../runbooks/path-a-bep-checklist.md) (deploy → Stripe live → transactional email → R2 → smoke €1–€5 purchase). Then run [pilot-concierge-gtm.md](../runbooks/pilot-concierge-gtm.md) until ops cash BEP.
 
 **Must complete before first paying user:**
 
-1. [x] Production **host** verified (`api.sellnearby.ie` ready + public smoke 2026-09-20). Deploy latest commerce-trust commit before inviting paying users (homepage still says “no commission” until then).
+1. [x] Production host is live (`sellnearby.ie` / `api.sellnearby.ie`) and is updated with `./infra/scripts/vps-update.sh`. Health probes OK on 2026-11-29. Confirm the running commit is the `main` you intend to invite sellers onto.
 2. [ ] Stripe **live** + webhooks on prod URL
-3. [ ] SendGrid + domain authentication
-4. [ ] R2 prod bucket for images
-5. [ ] Solicitor-reviewed **beta Terms + Privacy** (closed pilot may use solicitor-ready drafts with known invitees; full sign-off before open Ireland)
-6. [x] Internal dispute + refund playbook ([runbook](../runbooks/dispute-refund-playbook.md)); moderation still daily queue owner
-7. [ ] `RBAC_SEED_ENABLED=false`, secrets rotated, TLS live
+3. [ ] Transactional email (Brevo default, or SendGrid) + domain authentication
+4. [ ] R2 prod bucket for images, including a successful listing photo (no 403)
+5. [ ] Solicitor-reviewed **beta Terms + Privacy** (closed pilot may use the published drafts with known invitees; full sign-off before open Ireland)
+6. [x] Internal dispute + refund playbook ([runbook](../runbooks/dispute-refund-playbook.md)); moderation still needs a daily queue owner
+7. [ ] `RBAC_SEED_ENABLED=false`, secrets rotated. TLS on the public hostnames is already up.
 8. [ ] Section 7 smoke test matrix green on prod
-9. [ ] **Path A exit:** one live €1–€5 card purchase (+ refund if needed)
+9. [ ] **Path A exit:** one live €1–€5 card purchase (expect **0%** platform fee on that seller’s first successful card sale), then refund via the playbook if needed
 
-**Acceptable gaps for pilot:** FCM push, keyword automation, full category tree, wallet spend, automated E2E tests, status page.
+**Acceptable gaps for pilot:** FCM push, full blueprint category tree, wallet credit on listing checkout, vision moderation, full-journey browser E2E (auth Playwright smoke is already in CI), status page. Keyword filters, priority message, shop shelf / Keep Live, and the Card pay gate are already in code.
 
 ---
 
@@ -578,9 +595,9 @@ Run on **staging**, then **production** after each deploy. See also [troubleshoo
 
 **Add on top of pilot:**
 
-1. [ ] Full legal pack (Terms, Privacy, Prohibited Items, Cookie, refunds)
-2. [ ] Keyword + category safety enforcement (blueprint §6–7)
-3. [ ] Full category tree migration
+1. [ ] Full legal pack signed (Terms, Privacy, Cookie, refunds). Prohibited items page is already published.
+2. [x] Keyword + category + filename enforcement in code. Remaining: vision (Phase E) and a prod hard-term smoke.
+3. [ ] Full category tree migration (pilot browse is ten categories, including Mum & Baby and Freebies)
 4. [x] GDPR: account deletion + data export
 5. [ ] Sentry + Grafana alerts + status page
 6. [ ] Load test to NFR targets
@@ -592,16 +609,17 @@ Run on **staging**, then **production** after each deploy. See also [troubleshoo
 
 ## 9. Quick scorecard
 
-| Area | Pilot readiness | Public readiness |
-|------|-----------------|------------------|
-| Core marketplace (list, chat, search) | **90%** | **85%** |
-| Payments & monetization | **85%** | **80%** |
-| Admin & moderation | **85%** | **80%** |
-| Legal & compliance | **25%** | **15%** |
-| Safety automation (haram/keywords) | **10%** | **10%** |
-| NFR (perf, scale, observability) | **40%** | **35%** |
-| Automation (CI/CD, backups, alerts) | **60%** | **50%** |
-| **Overall** | **~70%** | **~45%** |
+Qualitative, from the codebase and the live host. Not a load-test result.
+
+| Area | Closed pilot | Public Ireland |
+|------|----------------|----------------|
+| Core marketplace (list, chat, search, storefronts) | Ready in code. Host health green (2026-11-29). | Ready in code |
+| Payments and monetization | Ready in code, including the Connect gate and first-sale waiver. Live Stripe smoke still open. | Same, plus a public refund policy |
+| Admin and moderation | Ready in code | Ready in code |
+| Safety automation | Keywords, category flags, filename heuristics, and the public policy page are in code. Prod hard-term / banned-filename smoke still open. | Vision classification still missing |
+| Legal and compliance | Drafts are published. Solicitor has not signed. | Not ready |
+| NFR (perf, scale, observability) | Health checks and TLS are up. No load test, Sentry, or status page. | Not ready |
+| Automation (CI, backups, alerts) | CI runs API + web tests, Playwright auth smoke, and Trivy. Backup cron and Grafana alerts still unchecked. | Not ready |
 
 ---
 
@@ -611,14 +629,21 @@ Run on **staging**, then **production** after each deploy. See also [troubleshoo
 |------|----------|-------|
 | 2026-06-27 | Checklist created | Consolidates FR/NFR, tools, legal, ops for pilot vs public launch |
 | 2026-06-27 | Pilot before public | Closed beta with manual ops acceptable; public blocked on legal + safety automation |
+| 2026-11-25 | Status refresh | Safety automation, priority message, commerce copy, categories, and the live OVH host were behind the July rows. Ops boxes for Stripe live, email, and R2 stay open until someone confirms them on the VPS. |
+| 2026-11-29 | Ops accuracy pass | Marked host health verified; CI tests/Playwright already in `build.yml`; added shop shelf / Keep Live / reserve; clarified Compose vs K8s deploy; RBAC seed stays an open VPS confirm. Path A pipes still open. |
 
 ---
 
 ## Related docs
 
+- [Feature catalog](../features/README.md)
+- [Path A → BEP checklist](../runbooks/path-a-bep-checklist.md)
+- [Concierge GTM](../runbooks/pilot-concierge-gtm.md)
+- [Dispute & refund playbook](../runbooks/dispute-refund-playbook.md)
 - [SEO audit & enterprise roadmap](./seo-audit.md)
 - [SEO keyword priority & monthly checklist](./seo-operations.md)
-- [Deploy runbook](../runbooks/deploy.md)
+- [OVH VPS deploy](../runbooks/ovh-vps-deploy.md)
+- [Deploy runbook](../runbooks/deploy.md) (optional K8s)
 - [Rollback runbook](../runbooks/rollback.md)
 - [Restore backup runbook](../runbooks/restore-backup.md)
 - [Troubleshooting](../troubleshooting.md)

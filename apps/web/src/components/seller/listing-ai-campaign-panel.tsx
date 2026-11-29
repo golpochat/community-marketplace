@@ -75,10 +75,12 @@ export function ListingAiCampaignPanel({
       {!embedded && (
         <div className="mb-3">
           <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
-            Campaign pack & boost
+            {onBoostListing ? "Campaign pack & boost" : "Campaign pack"}
           </p>
           <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Guided funnel · creatives → share → boost on SellNearby
+            {onBoostListing
+              ? "Guided funnel · creatives → share → boost on SellNearby"
+              : "Guided funnel · creatives → share off SellNearby"}
           </p>
         </div>
       )}
@@ -127,6 +129,7 @@ export function ListingAiCampaignPanel({
           </Button>
         </li>
 
+        {onBoostListing && (
         <li className="rounded-md border border-[hsl(var(--dashboard-sidebar-border)/0.7)] p-2.5">
           <p className="text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]">
             Step 3 · Boost on SellNearby
@@ -155,6 +158,7 @@ export function ListingAiCampaignPanel({
             </p>
           )}
         </li>
+        )}
       </ol>
 
       {error && <p className="mt-2 text-xs text-destructive">{error}</p>}

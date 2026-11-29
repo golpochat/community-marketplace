@@ -5,9 +5,11 @@
 ## Functional requirements
 
 - Stripe Connect onboarding for sellers
-- Payment intents with platform fee
+- Payment intents / Checkout with platform fee on item amount only
+- Delivery option selection at checkout; charge item + delivery; persist breakdown on the payment
+- Receipt email and PDF with Item / Delivery / Total
 - Webhook handling (`payment_intent.succeeded`, disputes)
-- Refunds with admin approval workflow
+- Refunds with admin approval workflow (`refund_payment` or `manage_payments`)
 - Disputes and evidence submission
 - Ledger and earnings views for sellers
 - Fraud checks (daily limits per user)
@@ -29,6 +31,9 @@ See [Sequence Diagrams — Stripe](../architecture/sequence-diagrams.md#4-stripe
 | Webhook replay | Idempotent by event ID |
 | Refund exceeds balance | Rejected with clear error |
 | Unconnected seller | Payment blocked |
+| Listing has multiple delivery options | Buyer must pick one before card pay |
+| Listing has one delivery option | Auto-selected at checkout |
+| Historical payments (pre-breakdown) | Treated as item-only; delivery amount 0 |
 
 ## Acceptance criteria
 

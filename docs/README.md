@@ -1,9 +1,10 @@
 # Community Marketplace — Documentation
 
-> **Version:** 0.1.0 · **Last updated:** 2026-07-22  
+> **Version:** 0.1.0 · **Last updated:** 2026-11-25  
 > Central index for architecture, API, features, infrastructure, security, and operations.  
 > **Frontend:** unified `apps/web` (marketplace + `/account` + `/admin` + `/super-admin`). `apps/admin` is deprecated.  
-> **Pilot deploy:** prefer [OVH VPS runbook](./runbooks/ovh-vps-deploy.md) over K8s-first guides.
+> **Production host:** Docker Compose on OVH for `sellnearby.ie`. Prefer the [OVH VPS runbook](./runbooks/ovh-vps-deploy.md) over K8s-first guides.  
+> **What is live in code:** [feature catalog](./features/README.md).
 
 ---
 
@@ -89,12 +90,17 @@ Also live (see [api/README](./api/README.md)): monetization `/api/ads`, AI marke
 | Moderation | [features/moderation.md](./features/moderation.md) |
 | Admin Panel | [features/admin-panel.md](./features/admin-panel.md) |
 
+The [feature catalog](./features/README.md) is the current list (commerce rules, SKUs, categories, safety). Module specs above can omit work shipped after July 2026.
+
 ### Infrastructure & operations
 
 | Document | Description |
 |----------|-------------|
 | [Infrastructure Overview](./infrastructure/README.md) | Docker, K8s, CI/CD, observability |
-| [Deploy Runbook](./runbooks/deploy.md) | Dev / staging / prod |
+| [Deploy Runbook](./runbooks/deploy.md) | Optional K8s-oriented notes |
+| [OVH VPS deploy](./runbooks/ovh-vps-deploy.md) | Live Compose host for `sellnearby.ie` |
+| [Path A → BEP](./runbooks/path-a-bep-checklist.md) | Stripe live, email, R2, first card purchase |
+| [Dispute and refund playbook](./runbooks/dispute-refund-playbook.md) | 48-hour card review |
 | [Rollback Runbook](./runbooks/rollback.md) | Revert deployments |
 | [Backup Restore](./runbooks/restore-backup.md) | Disaster recovery |
 | [Scaling](./runbooks/scaling.md) | HPA & capacity |
@@ -113,7 +119,7 @@ Also live (see [api/README](./api/README.md)): monetization `/api/ads`, AI marke
 |----------|-------------|
 | [Developer Quickstart](./onboarding/quickstart.md) | 15-minute setup |
 | [Launch checklist](./product/launch-checklist.md) | Pilot vs public launch readiness |
-| [SEO audit & roadmap](./product/seo-audit.md) | Current SEO status, gaps, phased plan |
+| [SEO audit & roadmap](./product/seo-audit.md) | Live Phases 0–4; Nov 2026 re-audit — near-enterprise tech, open GSC/store-sitemap gaps |
 | [AI Marketing Hub](./product/ai-marketing-hub.md) | Phases 0–4 pilot-ready: credits, text/image tools, Growth Pack, featured storefront; video/forecast deferred |
 | [Storefront model](./product/storefront-model.md) | Account vs storefront, listing limits, verification |
 | [Product index](./product/README.md) | Full product doc index |

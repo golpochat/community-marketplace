@@ -10,9 +10,10 @@
 
 | Document | Description |
 |----------|-------------|
-| **[launch-checklist.md](./launch-checklist.md)** | **Launch readiness** — pilot vs public: FR/NFR, tools, legal, ops, smoke tests |
-| **[seo-audit.md](./seo-audit.md)** | **SEO audit & roadmap** — Phases 0–4 implemented; production deploy checklist (Part 11) |
-| **[seo-operations.md](./seo-operations.md)** | **SEO operations** — 30-query keyword matrix + monthly checklist |
+| **[launch-checklist.md](./launch-checklist.md)** | **Launch readiness** — refreshed 2026-11-25. Closed pilot host is live; public Ireland is still gated. |
+| **[../features/README.md](../features/README.md)** | **Feature catalog** — what the code does today, including November commerce and category updates |
+| **[seo-audit.md](./seo-audit.md)** | **SEO audit & roadmap** — Phases 0–4 live; Nov 2026 re-audit (Part 12): near-enterprise tech, not full enterprise |
+| **[seo-operations.md](./seo-operations.md)** | **SEO operations** — keyword matrix, monthly checklist, open GSC/sitemap/image tracker |
 | [functional-requirements.md](./functional-requirements.md) | Feature requirements by domain |
 | [non-functional-requirements.md](./non-functional-requirements.md) | Performance, security, scalability targets |
 | [user-stories.md](./user-stories.md) | Stories by persona (buyer, seller, admin) |

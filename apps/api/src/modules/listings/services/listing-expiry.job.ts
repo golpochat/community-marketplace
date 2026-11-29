@@ -26,10 +26,10 @@ export class ListingExpiryJobService implements OnModuleInit, OnModuleDestroy {
       );
     });
 
-    void this.jobQueue.enqueue({ name: 'listings.expire_due' });
+    void this.jobQueue.enqueue({ name: 'listings.expire_due', jobId: 'listings.expire_due' });
 
     this.intervalTimer = setInterval(() => {
-      void this.jobQueue.enqueue({ name: 'listings.expire_due' });
+      void this.jobQueue.enqueue({ name: 'listings.expire_due', jobId: 'listings.expire_due' });
     }, EXPIRY_INTERVAL_MS);
   }
 

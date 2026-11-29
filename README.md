@@ -21,7 +21,8 @@ Enterprise-grade community marketplace platform built as a **pnpm monorepo**. Bu
 - [Environment Variables](#environment-variables)
 - [Deployment Overview](#deployment-overview)
 - [Documentation](#documentation)
-- [Future Roadmap](#future-roadmap)
+- [What is shipped](#what-is-shipped)
+- [Future roadmap](#future-roadmap)
 - [License](#license)
 
 ---
@@ -30,7 +31,9 @@ Enterprise-grade community marketplace platform built as a **pnpm monorepo**. Bu
 
 Community Marketplace is a full-stack platform for local and niche community trading. A single **web** application (`apps/web`) serves the public marketplace and all role dashboards; the **API** (`apps/api`) powers every client.
 
-Sellers get a native **AI Marketing Hub** on listing create/edit and `/account/marketing` (pilot-ready): credit-metered copy and image tools, free price suggestions and posting-time guidance, AI credit top-ups, Growth Pack, and boost handoff. See [`docs/product/ai-marketing-hub.md`](docs/product/ai-marketing-hub.md).
+Sellers get a native **AI Marketing Hub** on listing create/edit and `/account/marketing` (pilot-ready, publish-gated): credit-metered copy and image tools, free price suggestions and posting-time guidance, AI credit top-ups, Growth Pack, and boost handoff. See [`docs/product/ai-marketing-hub.md`](docs/product/ai-marketing-hub.md).
+
+The closed pilot is already on [sellnearby.ie](https://sellnearby.ie). What the code includes, and what is still manual before open registration, is in [`docs/features/README.md`](docs/features/README.md).
 
 | Application | Audience | Purpose |
 |-------------|----------|---------|
@@ -310,14 +313,32 @@ Manifests under `infra/k8s/` with `dev`, `staging`, and `prod` overlays. CI pins
 
 ---
 
-## Future Roadmap
+## What is shipped
 
-| Area | Planned work |
-|------|--------------|
-| **AI Marketing Hub (later)** | Template video / forecast, Zeely/Canva links |
-| **Auth** | Passkey/WebAuthn, social login, SMS provider integration |
+Detail and prices: [`docs/features/README.md`](docs/features/README.md). Still-open launch gates: [`docs/product/launch-checklist.md`](docs/product/launch-checklist.md).
 
-See [`docs/product/roadmap.md`](docs/product/roadmap.md) for detailed product planning.
+| Area | In the product today |
+|------|----------------------|
+| Marketplace | Listings, ten categories (including Mum & Baby and Freebies), search, chat, storefronts, saved items, reviews, free reserve |
+| Trust | Seller verification, reports, bans, keyword and category enforcement, public prohibited-items policy |
+| Commerce | Optional Stripe card checkout. Buy now waits until the seller finishes Connect. 10% seller fee, 8% verified, 0% on the first successful card sale. No fee on cash. 1.5% card cashback. Not an escrow service. |
+| Growth | Boosts, featured, store slots, Keep Live, Growth Pack, AI credits, priority message, coupons on those SKUs, admin display ads |
+| Sellers | AI Marketing Hub (off until published), Earnings, verification, disputes |
+| Operators | Admin and super-admin in the same web app: moderation, fraud, finance, monetization, invitations |
+
+## Future roadmap
+
+| Area | Still planned |
+|------|----------------|
+| **Safety** | Vision image classification |
+| **Catalog** | Full blueprint category tree |
+| **Checkout** | Wallet credit on a listing payment, buyer protection (after legal review) |
+| **Growth** | Seller bundles, urgent badge, advertiser self-serve ads |
+| **AI Marketing Hub** | Template video and forecast, only after pilot demand |
+| **Auth** | Passkeys, social login, production push |
+| **Ops** | Sentry, public status page, load test |
+
+See [`docs/product/roadmap.md`](docs/product/roadmap.md).
 
 ---
 

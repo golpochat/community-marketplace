@@ -11,7 +11,10 @@ export class PaymentsCrudService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string): Promise<Payment> {
-    const row = await this.prisma.payment.findUnique({ where: { id } });
+    const row = await this.prisma.payment.findUnique({
+      where: { id },
+      include: paymentInclude,
+    });
     if (!row) throw new NotFoundException(`Payment ${id} not found`);
     return mapPayment(row);
   }

@@ -1249,7 +1249,14 @@ model Payment {
   listingId          String        @map("listing_id")
   buyerId            String        @map("buyer_id")
   sellerId           String        @map("seller_id")
+  /// Total charged to the buyer (item + delivery).
   amount             Decimal       @db.Decimal(12, 2)
+  /// Listing price portion of the charge. Null on pre-delivery payments (treat as amount).
+  itemAmount         Decimal?      @map("item_amount") @db.Decimal(12, 2)
+  /// Delivery / postage portion. Platform fee is calculated on itemAmount only.
+  deliveryAmount     Decimal?      @map("delivery_amount") @db.Decimal(12, 2)
+  deliveryOptionId   String?       @map("delivery_option_id")
+  deliveryLabel      String?       @map("delivery_label") @db.VarChar(120)
   platformFee        Decimal?      @map("platform_fee") @db.Decimal(12, 2)
   feePercentApplied  Decimal?      @map("fee_percent_applied") @db.Decimal(5, 2)
   currency           String        @db.Char(3)

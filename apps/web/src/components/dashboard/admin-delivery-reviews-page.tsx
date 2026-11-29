@@ -5,21 +5,14 @@ import { useCallback, useEffect, useState } from 'react';
 import type { DeliveryChangeLog, PaginatedResult } from '@community-marketplace/types';
 import type { ApiResponse } from '@community-marketplace/types';
 import { Card, IconActionButton, IconActionGroup, TruncatedText } from '@community-marketplace/ui-dashboard';
-import { formatCurrency } from '@community-marketplace/utils';
 
 import { DashboardPageShell } from '@/components/dashboard/async-resource';
+import { formatDeliveryOptionList } from '@/lib/delivery-display';
 import { deliveryService } from '@/services/delivery.service';
 import { normalizePaginated } from '@/lib/normalize-api-response';
 
 interface AdminDeliveryReviewsPageProps {
   role: 'SUPER_ADMIN' | 'ADMIN';
-}
-
-function formatOptionList(items: DeliveryChangeLog['changes']['after']) {
-  if (!items?.length) return '—';
-  return items
-    .map((item) => `${item.label}${item.price != null ? ` (${formatCurrency(item.price, 'EUR')})` : ''}`)
-    .join(', ');
 }
 
 export function AdminDeliveryReviewsPage({ role }: AdminDeliveryReviewsPageProps) {
@@ -95,13 +88,13 @@ export function AdminDeliveryReviewsPage({ role }: AdminDeliveryReviewsPageProps
                   <div className="rounded-lg bg-[hsl(var(--dashboard-sidebar-active)/0.35)] p-3">
                     <p className="font-medium text-[hsl(var(--dashboard-main-fg))]">Current (live)</p>
                     <p className="mt-1 text-[hsl(var(--dashboard-main-fg))]">
-                      {formatOptionList(review.changes.before)}
+                      {formatDeliveryOptionList(review.changes.before)}
                     </p>
                   </div>
                   <div className="rounded-lg bg-[hsl(var(--dashboard-sidebar-active)/0.35)] p-3">
                     <p className="font-medium text-[hsl(var(--dashboard-main-fg))]">Proposed</p>
                     <p className="mt-1 text-[hsl(var(--dashboard-main-fg))]">
-                      {formatOptionList(review.changes.after)}
+                      {formatDeliveryOptionList(review.changes.after)}
                     </p>
                   </div>
                 </div>

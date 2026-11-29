@@ -1,8 +1,8 @@
 # SellNearby.ie — Comprehensive SEO Audit & Enterprise Roadmap
 
 **Scope:** Full platform audit (web app, API, infra, live site)  
-**Date:** July 2026 (audit) · **Implementation completed:** July 2026  
-**Verdict:** **Search-ready for pilot.** Phases 0–4 are implemented in code; production deploy + Search Console/GA4 setup remain manual.
+**Date:** July 2026 (audit) · **Implementation completed:** July 2026 · **Re-audit:** 2026-11-25 (code + live prod)  
+**Verdict:** **Search-ready for pilot — solid mid-market / near-enterprise technical SEO.** Not full enterprise yet. Phases 0–4 are in production on `sellnearby.ie`; GSC/Bing/GA4 and off-page authority remain open.
 
 ---
 
@@ -15,11 +15,27 @@
 | **Content SEO** | C | **B+** | A |
 | **Local SEO** | B− (positioning) | **B+** | A |
 | **Structured data** | C− | **B+** | A |
-| **Performance (Core Web Vitals)** | B (estimated) | **B** (monitoring wired) | A |
+| **Performance (Core Web Vitals)** | B (estimated) | **B** (monitoring wired; listing LCP still raw `<img>`) | A |
 | **Off-page / authority** | Not started | Not started | Required |
 | **Measurement** | F | **C** (hooks ready) | A |
 
-**Post-implementation assessment:** Crawl infrastructure (`robots.txt`, sitemap, `metadataBase`, canonicals, noindex), SSR browse/store pages, category and location landing pages, JSON-LD (Product, Organization, WebSite, FAQ, LocalBusiness, BreadcrumbList), content hub (guides, counties, success stories), listing slug URLs, `llms.txt`, and `next/image` for listings are **in code**. Live production at `sellnearby.ie` still needs a **web container rebuild** to pick up changes, plus manual Search Console / GA4 registration.
+**Maturity:** ~75% of enterprise *technical* readiness. Ranking still depends on measurement ops, listing density, and off-page authority — not more schema alone.
+
+**Post-implementation assessment:** Crawl infrastructure (`robots.txt`, sitemap, `metadataBase`, canonicals, noindex), SSR browse/store pages, category and location landing pages, JSON-LD (Product, Organization, WebSite, FAQ, LocalBusiness, BreadcrumbList), content hub (guides, counties, success stories), listing slug URLs, and `llms.txt` are **live in production**. Listing social OG images use `/api/og/listing/[id]`. Listing gallery/media still render via `BrandMediaImage` (raw `<img>`), not `next/image`. The production host at `sellnearby.ie` is updated with `./infra/scripts/vps-update.sh`. Search Console, Bing, and GA4 registration are still manual.
+
+**Live smoke (2026-11-25):** `robots.txt`, `sitemap.xml`, and `llms.txt` all 200 on `https://sellnearby.ie`. Sitemap includes static pages, cities, counties, guides, categories, and active listings — **not** store URLs.
+
+**Still open (enterprise gaps):**
+
+| Gap | Priority | Notes |
+|-----|----------|-------|
+| GSC + Bing + GA4/Plausible env | P0 | Hooks exist; ops registration manual |
+| Active stores in sitemap | P0 | Store page SEO + LocalBusiness exist; discovery weak |
+| Split sitemap index | P1 | Monolithic `sitemap.ts` only |
+| Listing LCP via `next/image` | P1 | Docs previously overstated; use `BrandMediaImage` today |
+| Faceted / thin URL noindex policy | P1 | Beyond current browse canonicals |
+| Content velocity + off-page links | P2 | Guides are seeded; authority not started |
+| hreflang | Deferred | Correct for IE-only (`en-IE`) |
 
 **Still manual:** Google Search Console, Bing Webmaster Tools, GA4 property + env vars, Google Business Profile, link building, log-file analysis at scale. **Operations:** [seo-operations.md](./seo-operations.md) (keyword matrix + monthly checklist).
 
@@ -312,9 +328,12 @@ Direct competitors for local classifieds/marketplace search:
 |--------|--------|-------|
 | Programmatic location pages — `/listings/dublin`, `/listings/cork` | ✅ | 10 cities via `listings/[id]` location slug |
 | `AggregateRating` schema when review volume supports it | ✅ | Listings (seller reviews) + stores |
-| Core Web Vitals monitoring + `next/image` for listings | ✅ | `WebVitalsReporter`, `OptimizedListingImage` |
+| Core Web Vitals monitoring | ✅ | `WebVitalsReporter` → GA4 (when env set) |
+| `next/image` for listing LCP media | ⚠️ Partial | Hero/brand use `next/image`; listing media still `BrandMediaImage` (raw `<img>`) |
+| Store URLs in sitemap | ❌ Open | Store `generateMetadata` + LocalBusiness live; not in `sitemap-data.ts` |
+| Split sitemap index (listings / stores / categories / content) | ❌ Open | Single monolithic sitemap |
 | International hreflang (if expanding beyond IE) | ⏸ Deferred | IE-only launch — add when multi-market |
-| `llms.txt` for AI search engines | ✅ | `/llms.txt` route |
+| `llms.txt` for AI search engines | ✅ | Live at `/llms.txt` |
 | Link building / PR / community partnerships | **Manual** | Domain authority |
 | A/B test title/meta CTR in Search Console | **Manual** | After GSC live |
 | Log file analysis (bot crawl patterns) | **Manual** | Enterprise crawl budget — later |
@@ -396,7 +415,7 @@ EFFORT                  │                   EFFORT
 | File / route | Purpose |
 |--------------|---------|
 | `apps/web/src/app/robots.ts` | Crawl rules + sitemap reference |
-| `apps/web/src/app/sitemap.ts` | Dynamic XML sitemap (listings, categories, guides, local, cities) |
+| `apps/web/src/app/sitemap.ts` | Dynamic XML sitemap (listings, categories, guides, local, cities — **not stores**) |
 | `apps/web/src/app/llms.txt/route.ts` | AI discoverability manifest |
 | `apps/web/src/app/layout.tsx` | `metadataBase`, default OG, analytics |
 | `apps/web/src/lib/site-url.ts` | Canonical URL helpers |
@@ -404,6 +423,7 @@ EFFORT                  │                   EFFORT
 | `apps/web/src/lib/seo/canonical.ts` | Canonical + `publicPageMetadata` |
 | `apps/web/src/lib/seo/schema.ts` | Organization, WebSite, FAQ, Breadcrumb, LocalBusiness |
 | `apps/web/src/lib/seo/sitemap-data.ts` | Sitemap entry builder |
+| `apps/web/src/lib/seo/store-metadata.ts` | Dynamic store metadata |
 | `apps/web/src/lib/server-browse.ts` | SSR browse fetch |
 | `apps/web/src/lib/server-storefront.ts` | SSR store fetch |
 | `apps/web/src/lib/seo/content/` | Counties, guides, locations, success stories |
@@ -411,13 +431,13 @@ EFFORT                  │                   EFFORT
 | `apps/web/src/app/(site)/guides/` | Selling guides hub + articles |
 | `apps/web/src/app/(site)/local/` | County selling guides (26) |
 | `apps/web/src/components/listings/location-browse-page.tsx` | City pages `/listings/{city}` |
-| `apps/web/src/components/listings/optimized-listing-image.tsx` | `next/image` for listings |
+| `apps/web/src/components/listings/listing-media-image.tsx` | Listing media via `BrandMediaImage` (not `next/image` yet) |
 | `apps/web/src/components/analytics/site-analytics.tsx` | GA4 / Plausible |
 | `apps/web/src/components/analytics/web-vitals-reporter.tsx` | CWV → GA4 |
 
 ### Launch checklist cross-reference
 
-`docs/product/launch-checklist.md`: **Marketing / SEO — ✅ Phases 0–4 coded** — deploy + GSC/GA4 manual steps in Part 11 below.
+`docs/product/launch-checklist.md`: **Marketing / SEO — ⚠️ Phases 0–4 live; GSC/GA4 + store sitemap + image LCP still open** — see Part 11 / Part 12.
 
 ---
 
@@ -440,7 +460,7 @@ Confirm `NEXT_PUBLIC_APP_URL=https://sellnearby.ie` is baked in at build time (s
 | URL | Expected |
 |-----|----------|
 | `https://sellnearby.ie/robots.txt` | 200, Disallow dashboards, Sitemap line |
-| `https://sellnearby.ie/sitemap.xml` | 200, listings + categories + guides |
+| `https://sellnearby.ie/sitemap.xml` | 200, listings + categories + guides + cities/counties (stores not yet included) |
 | `https://sellnearby.ie/llms.txt` | 200, plain-text site map |
 | `https://sellnearby.ie/listings` | 200, listing cards in HTML source |
 | `https://sellnearby.ie/listings/dublin` | 200, city landing + listings |
@@ -492,19 +512,38 @@ NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=your-verification-code
 
 - [ ] Google Business Profile for SellNearby brand
 - [ ] Bing Webmaster Tools + sitemap
+- [ ] Add active public store URLs to `sitemap-data.ts`
+- [ ] Split sitemap into listings / stores / categories / content index (before scale)
+- [ ] Route listing LCP media through `next/image` + `images.remotePatterns`
 - [ ] Add 1–2 new `/guides` articles per month
 - [ ] Replace seed success stories with real user stories as they arrive
 - [ ] Local press / community group outreach (off-page)
 
 ---
 
+## Part 12 — November 2026 re-audit snapshot
+
+| Check | Result |
+|-------|--------|
+| `https://sellnearby.ie/robots.txt` | ✅ Live — private routes disallowed; sitemap referenced |
+| `https://sellnearby.ie/sitemap.xml` | ✅ Live — static, cities, counties, guides, categories, listings |
+| Store URLs in sitemap | ❌ Missing |
+| `https://sellnearby.ie/llms.txt` | ✅ Live |
+| Phases 0–4 technical surfaces | ✅ In production |
+| GSC / Bing / GA4 | ⚠️ Manual — not confirmed in this re-audit |
+| Enterprise maturity | Solid mid-market / near-enterprise tech; not full enterprise |
+
+**Open engineering follow-ups:** store sitemap entries · split sitemap index · listing `next/image` · faceted noindex policy.
+
+---
+
 ## Final honest recommendation
 
-**For pilot (now):** SEO infrastructure is **implemented**. Deploy to production, complete Search Console + GA4 setup, then focus on seller density in one geographic area (e.g. Dublin west). Organic discovery will compound as listings grow.
+**For pilot (now):** SEO infrastructure is **live in production**. Complete Search Console + GA4 setup, add stores to the sitemap, then focus on seller density in one geographic area (e.g. Dublin west). Organic discovery will compound as listings grow.
 
-**For enterprise ranking:** Expect 6–12 months of consistent content + local authority building. Technical eligibility is largely done; **off-page links** and **measurement-driven iteration** are the remaining levers.
+**For enterprise ranking:** Expect 6–12 months of consistent content + local authority building. Technical eligibility is largely done; **measurement-driven iteration**, **crawl-scale hygiene**, and **off-page links** are the remaining levers.
 
-**Biggest risk if deploy skipped:** Production still serves pre-SEO build (`robots.txt` 404, wrong canonical host, client-only browse).
+**Biggest remaining risk:** Calling the stack “enterprise complete” while GSC/GA4 are unset and store discovery / image LCP gaps remain.
 
 **Biggest opportunity:** Long-tail local queries (`/listings/dublin`, `/local/cork`, category pages) + seller-generated listing content can compound once GSC shows index coverage.
 

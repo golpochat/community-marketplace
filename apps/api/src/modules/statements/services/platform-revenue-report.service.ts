@@ -4,6 +4,7 @@ import {
   getInvoiceCompanyConfig,
   splitVatFromGross,
 } from '@community-marketplace/config';
+import { compactUuid } from '@community-marketplace/utils';
 
 import { buildPlatformRevenueReportPdf } from '../../../libs/document-pdf/platform-revenue-report.pdf';
 import { PrismaService } from '../../../database/prisma.service';
@@ -123,7 +124,7 @@ export class PlatformRevenueReportService {
 
     const tradePayments: TradePaymentLine[] = tradePaymentsRaw.map((payment) => ({
       date: payment.createdAt.toISOString(),
-      receiptRef: payment.receiptNumber ?? payment.id.slice(0, 8).toUpperCase(),
+      receiptRef: payment.receiptNumber ?? compactUuid(payment.id).toUpperCase(),
       listingTitle: payment.listing.title,
       gross: Number(payment.amount),
       platformFee: Number(payment.platformFee ?? 0),

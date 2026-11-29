@@ -6,6 +6,7 @@ import {
 
 import type { AiMarketingTask } from '@community-marketplace/types';
 import type { AiMarketingCampaignPackInput } from '@community-marketplace/validation';
+import { compactUuid } from '@community-marketplace/utils';
 
 import { extractStorageKeyFromUrl } from '../../../libs/asset-url.lib';
 import { PrismaService } from '../../../database/prisma.service';
@@ -164,7 +165,7 @@ export class AiCampaignPackService {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
       .slice(0, 40);
-    const filename = `sellnearby-campaign-${slug || listing.id.slice(0, 8)}.zip`;
+    const filename = `sellnearby-campaign-${slug || compactUuid(listing.id)}.zip`;
 
     return {
       buffer: buildZipBuffer(entries),

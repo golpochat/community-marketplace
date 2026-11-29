@@ -61,28 +61,52 @@ export function buildBuyerReceiptPdf(data: PaymentReceiptDocumentData): Promise<
       },
     );
 
-    y = drawLineItemsTable(
-      doc,
-      y,
-      [
-        {
-          description: data.listingTitle,
-          detail: data.listingLocation
-            ? `Listing · ${data.listingLocation}`
-            : `Listing ID ${data.listingId}`,
-          amount: formatReceiptMoney(data.grossAmount, data.currency),
-        },
-        {
-          description: `Seller: ${data.sellerName}`,
-          detail: data.sellerEmail,
-          amount: '—',
-        },
-      ],
-      { continuationTitle: 'Receipt items' },
-    );
+    const buyerLines = [
+      {
+        description: data.listingTitle,
+        detail: data.listingLocation
+          ? `Listing · ${data.listingLocation}`
+          : `Listing ID ${data.listingId}`,
+        amount: formatReceiptMoney(data.itemAmount, data.currency),
+      },
+      ...(data.deliveryAmount > 0
+        ? [
+            {
+              description: data.deliveryLabel
+                ? `Delivery — ${data.deliveryLabel}`
+                : 'Delivery',
+              detail: 'Postage / delivery charged at checkout',
+              amount: formatReceiptMoney(data.deliveryAmount, data.currency),
+            },
+          ]
+        : data.deliveryLabel
+          ? [
+              {
+                description: data.deliveryLabel,
+                detail: 'Collection / delivery (no extra charge)',
+                amount: formatReceiptMoney(0, data.currency),
+              },
+            ]
+          : []),
+      {
+        description: `Seller: ${data.sellerName}`,
+        detail: data.sellerEmail,
+        amount: '—',
+      },
+    ];
+
+    y = drawLineItemsTable(doc, y, buyerLines, { continuationTitle: 'Receipt items' });
 
     y = drawTotalsPanel(doc, y, [
-      { label: 'Subtotal', value: formatReceiptMoney(data.grossAmount, data.currency) },
+      { label: 'Item', value: formatReceiptMoney(data.itemAmount, data.currency) },
+      ...(data.deliveryAmount > 0
+        ? [
+            {
+              label: 'Delivery',
+              value: formatReceiptMoney(data.deliveryAmount, data.currency),
+            },
+          ]
+        : []),
       {
         label: 'Total paid',
         value: formatReceiptMoney(data.grossAmount, data.currency),
@@ -122,28 +146,45 @@ export function buildSellerSalesRecordPdf(data: PaymentReceiptDocumentData): Pro
       },
     );
 
-    y = drawLineItemsTable(
-      doc,
-      y,
-      [
-        {
-          description: data.listingTitle,
-          detail: `Listing ID ${data.listingId}`,
-          amount: formatReceiptMoney(data.grossAmount, data.currency),
-        },
-        {
-          description: 'Platform fee',
-          detail:
-            data.feePercentApplied != null
-              ? `${data.feePercentApplied}% marketplace fee`
-              : 'Marketplace fee',
-          amount: formatReceiptMoney(data.platformFee, data.currency),
-        },
-      ],
-      { continuationTitle: 'Sales record' },
-    );
+    const sellerLines = [
+      {
+        description: data.listingTitle,
+        detail: `Listing ID ${data.listingId}`,
+        amount: formatReceiptMoney(data.itemAmount, data.currency),
+      },
+      ...(data.deliveryAmount > 0
+        ? [
+            {
+              description: data.deliveryLabel
+                ? `Delivery — ${data.deliveryLabel}`
+                : 'Delivery',
+              detail: 'Passed through to seller (no platform fee on delivery)',
+              amount: formatReceiptMoney(data.deliveryAmount, data.currency),
+            },
+          ]
+        : []),
+      {
+        description: 'Platform fee',
+        detail:
+          data.feePercentApplied != null
+            ? `${data.feePercentApplied}% on item price`
+            : 'Marketplace fee on item price',
+        amount: formatReceiptMoney(data.platformFee, data.currency),
+      },
+    ];
+
+    y = drawLineItemsTable(doc, y, sellerLines, { continuationTitle: 'Sales record' });
 
     y = drawTotalsPanel(doc, y, [
+      { label: 'Item', value: formatReceiptMoney(data.itemAmount, data.currency) },
+      ...(data.deliveryAmount > 0
+        ? [
+            {
+              label: 'Delivery',
+              value: formatReceiptMoney(data.deliveryAmount, data.currency),
+            },
+          ]
+        : []),
       { label: 'Gross sale', value: formatReceiptMoney(data.grossAmount, data.currency) },
       {
         label: 'Platform fee',

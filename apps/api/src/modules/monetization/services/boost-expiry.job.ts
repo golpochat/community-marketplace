@@ -25,9 +25,15 @@ export class BoostExpiryJobService implements OnModuleInit, OnModuleDestroy {
       this.logger.log('BoostExpiryJob', `Reindexed ${count} listings after boost expiry`);
     });
 
-    void this.jobQueue.enqueue({ name: 'monetization.boost_expiry' });
+    void this.jobQueue.enqueue({
+      name: 'monetization.boost_expiry',
+      jobId: 'monetization.boost_expiry',
+    });
     this.intervalTimer = setInterval(() => {
-      void this.jobQueue.enqueue({ name: 'monetization.boost_expiry' });
+      void this.jobQueue.enqueue({
+        name: 'monetization.boost_expiry',
+        jobId: 'monetization.boost_expiry',
+      });
     }, BOOST_EXPIRY_INTERVAL_MS);
   }
 

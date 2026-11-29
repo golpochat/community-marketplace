@@ -1,3 +1,5 @@
+import { compactUuid } from '@community-marketplace/utils';
+
 /** Marketplace sale row — amounts are positive; section context implies inflow. */
 export interface SaleStatementLine {
   date: string;
@@ -83,7 +85,7 @@ export function buildStatementNumber(
   userId: string,
 ): string {
   const ym = `${year}${String(month).padStart(2, '0')}`;
-  const suffix = userId.replace(/-/g, '').slice(0, 8).toUpperCase();
+  const suffix = compactUuid(userId).toUpperCase();
   return `SN-STMT-${role === 'seller' ? 'SEL' : 'BUY'}-${ym}-${suffix}`;
 }
 
@@ -125,7 +127,7 @@ export function buildRangeStatementNumber(
 ): string {
   const from = dateFrom.replace(/-/g, '');
   const to = dateTo.replace(/-/g, '');
-  const suffix = userId.replace(/-/g, '').slice(0, 8).toUpperCase();
+  const suffix = compactUuid(userId).toUpperCase();
   return `SN-STMT-${role === 'seller' ? 'SEL' : 'BUY'}-${from}-${to}-${suffix}`;
 }
 

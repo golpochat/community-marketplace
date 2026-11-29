@@ -1,3 +1,5 @@
+import { compactUuid } from '@community-marketplace/utils';
+
 export interface PaymentReceiptLineItem {
   label: string;
   value: string;
@@ -8,7 +10,13 @@ export interface PaymentReceiptDocumentData {
   paymentId: string;
   issuedAt: string;
   currency: string;
+  /** Total paid by the buyer (item + delivery). */
   grossAmount: number;
+  /** Listing price portion. Defaults to grossAmount when delivery was not tracked. */
+  itemAmount: number;
+  /** Delivery / postage portion. */
+  deliveryAmount: number;
+  deliveryLabel?: string;
   platformFee: number;
   netAmount: number;
   feePercentApplied?: number;
@@ -26,7 +34,7 @@ export interface PaymentReceiptDocumentData {
 
 export function buildReceiptNumber(paymentId: string, issuedAt: Date): string {
   const date = issuedAt.toISOString().slice(0, 10).replace(/-/g, '');
-  const suffix = paymentId.replace(/-/g, '').slice(0, 8).toUpperCase();
+  const suffix = compactUuid(paymentId).toUpperCase();
   return `SN-${date}-${suffix}`;
 }
 

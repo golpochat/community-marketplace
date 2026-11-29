@@ -1,4 +1,5 @@
 import type { PlatformPurchaseType } from '@community-marketplace/types';
+import { compactUuid } from '@community-marketplace/utils';
 
 export interface PlatformPurchaseInvoiceData {
   invoiceNumber: string;
@@ -18,7 +19,7 @@ export interface PlatformPurchaseInvoiceData {
 
 export function buildPlatformInvoiceNumber(purchaseId: string, issuedAt: Date): string {
   const date = issuedAt.toISOString().slice(0, 10).replace(/-/g, '');
-  const suffix = purchaseId.replace(/-/g, '').slice(0, 8).toUpperCase();
+  const suffix = compactUuid(purchaseId).toUpperCase();
   return `SN-INV-${date}-${suffix}`;
 }
 

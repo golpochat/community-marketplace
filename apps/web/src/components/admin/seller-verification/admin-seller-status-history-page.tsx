@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 
-import { formatDateTime } from '@community-marketplace/utils';
+import { compactUuid, formatDateTime } from '@community-marketplace/utils';
 import { Card } from '@community-marketplace/ui-dashboard';
 
 import { SellerStatusBadge } from '@/components/admin/seller-verification/seller-status-badge';
@@ -124,7 +124,7 @@ export function AdminSellerStatusHistoryPage({ role }: { role: AdminServiceRole 
                       <SellerStatusBadge status={row.newStatus} />
                     </td>
                     <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                      {row.changedByName ?? (row.changedBy ? row.changedBy.slice(0, 8) : 'System')}
+                      {row.changedByName ?? (row.changedBy ? compactUuid(row.changedBy) : 'System')}
                     </td>
                     <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">{row.reason ?? '—'}</td>
                     <td className="px-3 py-2 text-[hsl(var(--dashboard-sidebar-muted))]">{formatDateTime(row.createdAt)}</td>

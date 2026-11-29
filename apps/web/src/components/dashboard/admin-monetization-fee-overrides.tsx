@@ -31,9 +31,12 @@ function isVerifiedAutoFee(entry: {
   );
 }
 
-function confirmClearVerifiedAutoFee(defaultPercent: number): boolean {
+function confirmClearVerifiedAutoFee(
+  defaultPercent: number,
+  verifiedPercent: number,
+): boolean {
   return window.confirm(
-    `This rate matches the automatic verified-seller fee.\n\nClearing will revert to the default platform fee (${defaultPercent}%), not the verified rate.\n\nContinue?`,
+    `This rate matches the automatic verified-seller fee.\n\nClearing will revert verified sellers to the verified rate (${verifiedPercent}%), and others to the default (${defaultPercent}%).\n\nContinue?`,
   );
 }
 
@@ -117,7 +120,7 @@ export function AdminMonetizationFeeOverrides({
   async function handleSetOverride(clear = false) {
     if (!selectedSeller) return;
     if (clear && selectedLooksLikeVerifiedAuto()) {
-      if (!confirmClearVerifiedAutoFee(defaultPlatformFeePercent)) return;
+      if (!confirmClearVerifiedAutoFee(defaultPlatformFeePercent, verifiedSellerFeePercent)) return;
     }
     setSaving(true);
     onError('');
@@ -140,7 +143,8 @@ export function AdminMonetizationFeeOverrides({
 
   async function handleClearOverride(entry: SellerFeeOverrideEntry) {
     if (isVerifiedAutoFee(entry)) {
-      if (!confirmClearVerifiedAutoFee(entry.defaultPlatformFeePercent)) return;
+      if (!confirmClearVerifiedAutoFee(entry.defaultPlatformFeePercent, entry.verifiedSellerFeePercent))
+        return;
     }
     setSaving(true);
     onError('');
@@ -151,7 +155,7 @@ export function AdminMonetizationFeeOverrides({
       });
       onMessage(
         isVerifiedAutoFee(entry)
-          ? `Cleared — seller now uses default ${entry.defaultPlatformFeePercent}% (not verified rate).`
+          ? `Cleared — verified sellers keep the verified rate (${entry.verifiedSellerFeePercent}%).`
           : 'Seller fee override cleared.',
       );
       await loadOverrides();
@@ -166,9 +170,8 @@ export function AdminMonetizationFeeOverrides({
     <DashboardCard title="Per-seller fee override">
       <p className="mb-3 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
         Search for a seller by name or email, then set a custom platform fee (3–15%). Rates marked
-        Verified auto were applied on identity verification — clearing them reverts to the{' '}
-        <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">default</span> fee, not
-        the verified rate.
+        Verified auto match the verified-seller rate — clearing them leaves verified sellers on
+        that rate; others return to the default.
       </p>
 
       <div className="relative mb-4">
@@ -310,7 +313,7 @@ export function AdminMonetizationFeeOverrides({
                         className="text-sm text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
                         title={
                           verifiedAuto
-                            ? `Clears to default ${entry.defaultPlatformFeePercent}% (not verified ${entry.verifiedSellerFeePercent}%)`
+                            ? `Clears to verified ${entry.verifiedSellerFeePercent}% for verified sellers`
                             : 'Clear custom fee'
                         }
                       >

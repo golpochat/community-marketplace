@@ -1,3 +1,5 @@
+import type { ListingDeliverySelection } from './delivery';
+
 export type ChatMessageType = 'text' | 'image' | 'system';
 
 export type ChatTypingEvent = 'buyer_typing' | 'seller_typing';
@@ -62,6 +64,8 @@ export interface ChatListingPreview {
   status: string;
   /** When false, Buy now should be unavailable (seller Connect incomplete). */
   cardCheckoutReady?: boolean;
+  /** Delivery / collection choices for card checkout (same shape as listing detail). */
+  deliveryOptions?: ListingDeliverySelection[];
 }
 
 export interface ChatInboxItem {

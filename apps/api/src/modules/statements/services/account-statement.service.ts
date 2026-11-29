@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 
 import { DEFAULT_BUYER_STATEMENT_PRICE_EUR, usesSeparateConnectCharges } from '@community-marketplace/config';
+import { compactUuid } from '@community-marketplace/utils';
 
 import { buildAccountStatementPdf } from '../../../libs/document-pdf/statement-documents.pdf';
 import { PrismaService } from '../../../database/prisma.service';
@@ -378,7 +379,7 @@ export class AccountStatementService {
       return {
         date: payment.createdAt.toISOString(),
         listingTitle: payment.listing.title,
-        receiptRef: payment.receiptNumber ?? payment.id.slice(0, 8).toUpperCase(),
+        receiptRef: payment.receiptNumber ?? compactUuid(payment.id).toUpperCase(),
         gross,
         marketplaceFee,
         netToSeller: gross - marketplaceFee,
@@ -405,7 +406,7 @@ export class AccountStatementService {
       amount: Number(payout.amount),
       currency: payout.currency,
       status: payout.status,
-      reference: payout.providerPayoutId ?? payout.id.slice(0, 8).toUpperCase(),
+      reference: payout.providerPayoutId ?? compactUuid(payout.id).toUpperCase(),
     }));
 
     let pendingSettlementNet = 0;
@@ -492,7 +493,7 @@ export class AccountStatementService {
     const buyerPurchaseLines = payments.map((payment) => ({
       date: payment.createdAt.toISOString(),
       listingTitle: payment.listing.title,
-      receiptRef: payment.receiptNumber ?? payment.id.slice(0, 8).toUpperCase(),
+      receiptRef: payment.receiptNumber ?? compactUuid(payment.id).toUpperCase(),
       amount: Number(payment.amount),
       currency: payment.currency,
     }));
@@ -570,7 +571,7 @@ export class AccountStatementService {
       return {
         date: payment.createdAt.toISOString(),
         listingTitle: payment.listing.title,
-        receiptRef: payment.receiptNumber ?? payment.id.slice(0, 8).toUpperCase(),
+        receiptRef: payment.receiptNumber ?? compactUuid(payment.id).toUpperCase(),
         gross,
         marketplaceFee,
         netToSeller: gross - marketplaceFee,
@@ -597,7 +598,7 @@ export class AccountStatementService {
       amount: Number(payout.amount),
       currency: payout.currency,
       status: payout.status,
-      reference: payout.providerPayoutId ?? payout.id.slice(0, 8).toUpperCase(),
+      reference: payout.providerPayoutId ?? compactUuid(payout.id).toUpperCase(),
     }));
 
     let pendingSettlementNet = 0;
@@ -683,7 +684,7 @@ export class AccountStatementService {
     const buyerPurchaseLines = payments.map((payment) => ({
       date: payment.createdAt.toISOString(),
       listingTitle: payment.listing.title,
-      receiptRef: payment.receiptNumber ?? payment.id.slice(0, 8).toUpperCase(),
+      receiptRef: payment.receiptNumber ?? compactUuid(payment.id).toUpperCase(),
       amount: Number(payment.amount),
       currency: payment.currency,
     }));

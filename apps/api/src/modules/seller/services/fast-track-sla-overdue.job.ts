@@ -26,9 +26,15 @@ export class FastTrackSlaOverdueJobService implements OnModuleInit, OnModuleDest
       }
     });
 
-    void this.jobQueue.enqueue({ name: 'seller.fast_track_sla_overdue' });
+    void this.jobQueue.enqueue({
+      name: 'seller.fast_track_sla_overdue',
+      jobId: 'seller.fast_track_sla_overdue',
+    });
     this.intervalTimer = setInterval(() => {
-      void this.jobQueue.enqueue({ name: 'seller.fast_track_sla_overdue' });
+      void this.jobQueue.enqueue({
+        name: 'seller.fast_track_sla_overdue',
+        jobId: 'seller.fast_track_sla_overdue',
+      });
     }, FAST_TRACK_SLA_CHECK_INTERVAL_MS);
   }
 

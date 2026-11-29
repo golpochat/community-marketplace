@@ -13,21 +13,32 @@ import { downloadAuthenticatedFile } from '@/lib/download-file';
 import { WEB_API_ROUTES } from '@/lib/api-routes';
 
 export const paymentsService = {
-  async createCheckoutSession(listingId: string) {
+  async createCheckoutSession(listingId: string, deliveryOptionId?: string) {
     const response = await apiClient<CheckoutSessionResponse>(
       WEB_API_ROUTES.buyer.checkoutCreateSession,
       {
         method: 'POST',
-        body: JSON.stringify({ listingId }),
+        body: JSON.stringify({
+          listingId,
+          ...(deliveryOptionId ? { deliveryOptionId } : {}),
+        }),
       },
     );
     return response.data;
   },
 
-  async createPaymentIntent(listingId: string, method: 'card' | 'bank_transfer' | 'wallet' = 'card') {
+  async createPaymentIntent(
+    listingId: string,
+    method: 'card' | 'bank_transfer' | 'wallet' = 'card',
+    deliveryOptionId?: string,
+  ) {
     const response = await apiClient<PaymentIntentResponse>(WEB_API_ROUTES.buyer.paymentsIntent, {
       method: 'POST',
-      body: JSON.stringify({ listingId, method }),
+      body: JSON.stringify({
+        listingId,
+        method,
+        ...(deliveryOptionId ? { deliveryOptionId } : {}),
+      }),
     });
     return response.data;
   },

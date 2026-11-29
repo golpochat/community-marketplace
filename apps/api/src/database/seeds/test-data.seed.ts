@@ -596,20 +596,41 @@ async function seedVerifications(prisma: PrismaClient): Promise<number> {
 }
 
 async function seedReviewLogs(prisma: PrismaClient): Promise<number> {
+  const deliveryReviewChanges = {
+    before: [
+      {
+        deliveryOptionId: TEST_DATA_DELIVERY_OPTION_IDS.collection,
+        zone: 'COLLECTION' as const,
+        label: 'Collect from seller',
+      },
+    ],
+    after: [
+      {
+        deliveryOptionId: TEST_DATA_DELIVERY_OPTION_IDS.nationwide,
+        zone: 'NATIONAL' as const,
+        label: 'Ireland Nationwide Delivery',
+        customPrice: 45,
+        price: 45,
+      },
+    ],
+    reviewReasons: ['Switched from collection-only to nationwide delivery'],
+  };
+
   await prisma.deliveryChangeLog.upsert({
     where: { id: TEST_DATA_ENTITY_IDS.deliveryChangeLog },
     create: {
       id: TEST_DATA_ENTITY_IDS.deliveryChangeLog,
       listingId: TEST_DATA_LISTING_IDS.activeDeliveryReview,
       sellerId: TEST_DATA_USERS.demoSeller,
-      changes: {
-        before: [{ zone: 'COLLECTION' }],
-        after: [{ zone: 'NATIONAL', customPrice: 45 }],
-      },
+      changes: deliveryReviewChanges,
       requiresReview: true,
       status: 'PENDING',
     },
-    update: { status: 'PENDING', requiresReview: true },
+    update: {
+      status: 'PENDING',
+      requiresReview: true,
+      changes: deliveryReviewChanges,
+    },
   });
 
   await prisma.priceChangeLog.upsert({

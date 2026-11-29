@@ -10,6 +10,7 @@ import type { ListingDeliverySelection, ListingImage } from '@community-marketpl
 import { ListingPriceDisplay } from '@/components/listings/listing-price-display';
 import { SaleBadgeOverlay } from '@/components/listings/sale-badge-overlay';
 import { ListingMediaImage } from '@/components/listings/listing-media-image';
+import { formatDeliveryOptionSummary } from '@/lib/delivery-display';
 import type { ListingFormData } from '@/components/seller/listing-form';
 import { ExistingListingPhotos } from '@/components/seller/listing-image-previews';
 
@@ -178,8 +179,7 @@ export function ListingPreviewDialog({
               <ul className="mt-2 space-y-1 text-sm text-[hsl(var(--dashboard-main-fg))]">
                 {deliverySelections.map((option) => (
                   <li key={`${option.deliveryOptionId}-${option.customLabel ?? option.label}`}>
-                    {option.label}
-                    {option.price != null ? ` — ${formatCurrency(option.price, 'EUR')}` : ''}
+                    {formatDeliveryOptionSummary(option)}
                   </li>
                 ))}
               </ul>

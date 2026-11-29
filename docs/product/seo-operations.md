@@ -1,9 +1,24 @@
 # SellNearby.ie — SEO keyword priority & monthly operations
 
 > **See also:** [SEO audit & technical roadmap](./seo-audit.md) · [Launch checklist](./launch-checklist.md)  
-> **Audience:** Founder / ops · **Market:** Ireland (en-IE) · **Updated:** July 2026
+> **Audience:** Founder / ops · **Market:** Ireland (en-IE) · **Updated:** 2026-11-29
 
-This document is the **operational layer** on top of the technical SEO already implemented in `apps/web`. It does not use `<meta name="keywords">` (Google ignores it). Keywords are targeted via **titles, descriptions, H1 copy, URLs, and content pages**.
+This document is the **operational layer** on top of the technical SEO already live on `sellnearby.ie`. It does not use `<meta name="keywords">` (Google ignores it). Keywords are targeted via **titles, descriptions, H1 copy, URLs, and content pages**.
+
+**Maturity tracker (re-audit 2026-11-25):** solid mid-market / near-enterprise technical SEO — **not** full enterprise. Phases 0–4 are live; GSC/Bing/GA4 and off-page remain open. Details: [seo-audit.md](./seo-audit.md) Part 12.
+
+### Open ops / engineering tracker
+
+| Item | Owner | Status |
+|------|-------|--------|
+| Verify GSC property + submit `sitemap.xml` | Founder | Open |
+| Set GA4 and/or Plausible + site verification env | Dev + deploy | Open |
+| Bing Webmaster Tools + sitemap | Founder | Open |
+| Add active store URLs to sitemap | Eng | Open |
+| Split sitemap index before scale | Eng | Open |
+| Listing LCP via `next/image` | Eng | Open |
+| 1–2 guides / month + real success stories | Founder / content | Ongoing |
+| Local community / PR links | Founder | Not started |
 
 ---
 
@@ -108,7 +123,7 @@ Use this every month after pilot launch. Tick in order; skip items already green
 - [ ] **Search Console** → Performance: note impressions, clicks, average position (brand vs non-brand)
 - [ ] **Search Console** → Pages: indexed count vs active listings (target trending up)
 - [ ] **Search Console** → Experience → Core Web Vitals: all “Good” on homepage + sample listing
-- [ ] **Sitemap** `https://sellnearby.ie/sitemap.xml` — opens and includes new listings/stores
+- [ ] **Sitemap** `https://sellnearby.ie/sitemap.xml` — opens and includes new listings (confirm stores once Eng ships store entries)
 - [ ] **robots.txt** — dashboards/auth still disallowed
 - [ ] Fix any new **Coverage** errors (404, redirect loops, soft 404)
 
@@ -149,15 +164,16 @@ Use this every month after pilot launch. Tick in order; skip items already green
 
 Maps to [launch-checklist.md](./launch-checklist.md) marketing/SEO row:
 
-| Launch item                                 | This doc section | Owner             |
-| ------------------------------------------- | ---------------- | ----------------- |
-| GSC property verified                       | Week 1           | Founder           |
-| Sitemap submitted                           | Week 1           | Founder           |
-| GA4 `NEXT_PUBLIC_GA_MEASUREMENT_ID`         | Week 4           | Dev + deploy      |
-| Contact/support email correct on `/contact` | Brand P1         | Dev + deploy      |
-| 50–100 listings in one geo                  | Week 3 monthly   | Ops / growth      |
-| Guides content velocity                     | Week 2 monthly   | Founder / content |
-| Off-page links                              | Week 3 monthly   | Founder           |
+| Launch item                                 | This doc section | Owner             | Status (2026-11-29) |
+| ------------------------------------------- | ---------------- | ----------------- | ------------------- |
+| GSC property verified                       | Week 1           | Founder           | Open                |
+| Sitemap submitted                           | Week 1           | Founder           | Open                |
+| GA4 `NEXT_PUBLIC_GA_MEASUREMENT_ID`         | Week 4           | Dev + deploy      | Open                |
+| Store URLs in sitemap                       | Eng tracker      | Eng               | Open                |
+| Contact/support email correct on `/contact` | Brand P1         | Dev + deploy      | Check on deploy     |
+| 50–100 listings in one geo                  | Week 3 monthly   | Ops / growth      | Ongoing             |
+| Guides content velocity                     | Week 2 monthly   | Founder / content | Seeded (4); ongoing |
+| Off-page links                              | Week 3 monthly   | Founder           | Not started         |
 
 ---
 
