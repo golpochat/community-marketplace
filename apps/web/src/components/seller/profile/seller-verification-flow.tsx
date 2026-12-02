@@ -34,11 +34,17 @@ const STEPS = [
   { id: 5, label: 'Submit' },
 ] as const;
 
+/** Details step is done when legal name (+ ltd company fields) are saved — not phone/email. */
+function isDetailsFormComplete(status: SellerVerificationStatus | null): boolean {
+  if (!status) return false;
+  return Boolean(status.personalDetailsNameComplete) && Boolean(status.businessDetailsComplete);
+}
+
 /** Furthest incomplete step index (0–4). */
 function incompleteStepIndex(status: SellerVerificationStatus | null): number {
   if (!status) return 0;
   if (status.sellerStatus === 'verified' || status.verificationRequestedAt) return 4;
-  if (!status.personalDetailsComplete) return 0;
+  if (!isDetailsFormComplete(status)) return 0;
   if (!status.phoneVerified) return 1;
   if (!status.idVerified && (!status.pendingRequest?.idDocumentPath || !status.pendingRequest?.selfiePath)) {
     return 2;
@@ -53,7 +59,7 @@ function maxUnlockedStep(
 ): number {
   if (!status) return 0;
   if (status.sellerStatus === 'verified' || status.verificationRequestedAt) return 4;
-  if (!status.personalDetailsComplete) return 0;
+  if (!isDetailsFormComplete(status)) return 0;
   if (!status.phoneVerified) return 1;
 
   const hasId =
@@ -342,9 +348,9 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
     }
 
     const unchanged =
-      status?.personalDetailsComplete &&
-      status.legalName?.trim() === fullName.trim() &&
-      (status.businessStructure !== 'limited_company' ||
+      isDetailsFormComplete(status) &&
+      status?.legalName?.trim() === fullName.trim() &&
+      (status?.businessStructure !== 'limited_company' ||
         (status.registeredCompanyName?.trim() === registeredCompanyName.trim() &&
           status.croNumber?.trim() === croNumber.trim()));
 

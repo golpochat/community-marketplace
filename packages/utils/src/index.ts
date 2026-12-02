@@ -82,6 +82,7 @@ export {
   compactVehicleAttributes,
   formatEngineSizeLitres,
   formatVehicleDate,
+  toVehicleMonthYear,
 } from './vehicle-attributes';
 export {
   DEFAULT_STORE_OPENING_HOURS,

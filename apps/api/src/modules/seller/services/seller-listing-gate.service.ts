@@ -305,6 +305,7 @@ export class SellerVerificationStatusService {
         legalName: personalDetails.legalName,
       }),
       personalDetailsComplete: personalDetails.complete,
+      businessDetailsComplete: personalDetails.businessDetailsComplete,
       sellerStatus: user.sellerStatus,
       verificationSubmitted,
       idVerified: user.idVerified,

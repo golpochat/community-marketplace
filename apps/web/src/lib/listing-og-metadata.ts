@@ -142,13 +142,14 @@ export function buildListingOgContent(
   listing: Listing,
   pageUrl?: string,
 ): ListingOgContent {
-  const mainImage = listing.images[0]?.url;
+  const cover = [...listing.images].sort((a, b) => a.order - b.order)[0];
+  const version = cover?.id ?? listing.updatedAt;
   return {
     title: buildListingOgTitle(listing),
     description: buildListingOgDescription(listing),
     finalPrice: getFinalPrice(listing),
     currency: listing.currency,
-    imageUrl: getOptimizedOgImageUrl(listing.id, mainImage),
+    imageUrl: getOptimizedOgImageUrl(listing.id, { version }),
     pageUrl: pageUrl ?? getListingPageUrl(listing),
     hasSale: listingHasSale(listing),
   };

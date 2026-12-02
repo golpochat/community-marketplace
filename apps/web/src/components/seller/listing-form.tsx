@@ -72,11 +72,13 @@ import {
   pricingInputFromForm,
   pricingService,
 } from "@/services/pricing.service";
+import {
+  MAX_LISTING_IMAGES,
+  listingPhotoSlotsHelperText,
+  selectListingPhotos,
+} from "@/lib/listing-photo-selection";
 
 const STEPS = ["Details", "Pricing", "Pickup & delivery", "Photos", "Review"];
-const MAX_LISTING_IMAGES = 10;
-const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export interface ListingFormData {
   title: string;
@@ -624,48 +626,11 @@ export function ListingForm({
     setData((prev) => {
       const slotsLeft =
         MAX_LISTING_IMAGES - existingImages.length - prev.images.length;
-      if (slotsLeft <= 0) {
-        return prev;
-      }
-
-      const invalidTypeCount = selected.filter(
-        (file) => !ALLOWED_IMAGE_TYPES.has(file.type),
-      ).length;
-      const oversized = selected.filter(
-        (file) =>
-          ALLOWED_IMAGE_TYPES.has(file.type) &&
-          file.size > MAX_IMAGE_FILE_BYTES,
-      );
-      let accepted = selected.filter(
-        (file) =>
-          ALLOWED_IMAGE_TYPES.has(file.type) &&
-          file.size <= MAX_IMAGE_FILE_BYTES,
-      );
-
-      const messages: string[] = [];
-      if (accepted.length > slotsLeft) {
-        messages.push(
-          `You selected ${selected.length} image${selected.length === 1 ? "" : "s"}. Only ${slotsLeft} more can be added (max ${MAX_LISTING_IMAGES} total).`,
-        );
-        accepted = accepted.slice(0, slotsLeft);
-      }
-      if (invalidTypeCount > 0) {
-        messages.push(
-          `${invalidTypeCount} file(s) were skipped — only JPEG, PNG, or WebP are allowed.`,
-        );
-      }
-      if (oversized.length > 0) {
-        messages.push(
-          `${oversized.length} file(s) exceed the 5 MB limit: ${oversized.map((file) => file.name).join(", ")}.`,
-        );
-      }
-
-      setPhotosNotice(messages.length > 0 ? messages.join(" ") : null);
-
+      const { accepted, notice } = selectListingPhotos(selected, slotsLeft);
+      setPhotosNotice(notice);
       if (accepted.length === 0) {
         return prev;
       }
-
       return { ...prev, images: [...prev.images, ...accepted] };
     });
     setValidationError(null);
@@ -1151,9 +1116,11 @@ export function ListingForm({
               )}
             />
             <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-              {uploadAtCapacity
-                ? `You have ${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos. Remove one below to add another.`
-                : `${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos selected. You can add ${remainingPhotoSlots} more. JPEG, PNG, or WebP. Max 5 MB each.`}
+              {listingPhotoSlotsHelperText({
+                totalPhotoCount,
+                remainingPhotoSlots,
+                atCapacity: uploadAtCapacity,
+              })}
             </p>
             {photosNotice && (
               <p className="mt-2 text-sm text-amber-800">{photosNotice}</p>

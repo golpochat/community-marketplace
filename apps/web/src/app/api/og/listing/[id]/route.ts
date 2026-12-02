@@ -149,7 +149,7 @@ export async function GET(_request: Request, context: RouteContext) {
   return new Response(new Uint8Array(output), {
     headers: {
       'Content-Type': 'image/jpeg',
-      'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=3600',
+      'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=600',
       'X-Cache-Tag': listingCacheTag(id),
     },
   });

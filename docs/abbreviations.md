@@ -68,6 +68,7 @@
 | MAU | Monthly active users |
 | MVP | Minimum viable product |
 | NFR | Non-functional requirement (speed, uptime, security, and similar) |
+| NCT | National Car Test; Irish vehicle roadworthiness cert; expiry stored as month/year |
 | OG | Open Graph; tags that control link previews |
 | OTP | One-time password |
 | OVH | Host of the pilot VPS |

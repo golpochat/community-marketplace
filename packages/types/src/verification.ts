@@ -89,7 +89,10 @@ export function resolveUnifiedVerificationNextStep(input: {
   phoneVerified: boolean;
   emailVerified: boolean;
   personalDetailsNameComplete: boolean;
-  personalDetailsComplete: boolean;
+  /** @deprecated Not used to gate personal_details vs phone — phone lives in its own step. */
+  personalDetailsComplete?: boolean;
+  /** Ltd company fields (or true for non-ltd). Defaults true when omitted. */
+  businessDetailsComplete?: boolean;
   idVerified: boolean;
   idDocumentPath?: string | null;
   selfiePath?: string | null;
@@ -97,7 +100,9 @@ export function resolveUnifiedVerificationNextStep(input: {
 }): SellerVerificationNextStep {
   if (input.sellerStatus === 'verified' || input.idVerified) return 'complete';
   if (input.verificationRequestedAt) return 'review';
-  if (!input.personalDetailsNameComplete || !input.personalDetailsComplete) return 'personal_details';
+  if (!input.personalDetailsNameComplete || input.businessDetailsComplete === false) {
+    return 'personal_details';
+  }
   if (!input.phoneVerified) return 'phone';
   if (!input.emailVerified) return 'email';
   if (!input.idDocumentPath) return 'id_document';
@@ -110,14 +115,18 @@ export function resolveUnifiedVerificationStage(input: {
   phoneVerified: boolean;
   emailVerified: boolean;
   personalDetailsNameComplete: boolean;
-  personalDetailsComplete: boolean;
+  /** @deprecated Not used to gate stage before phone. */
+  personalDetailsComplete?: boolean;
+  businessDetailsComplete?: boolean;
   sellerStatus: SellerStatus;
   verificationSubmitted: boolean;
   idVerified: boolean;
 }): SellerVerificationStage {
   if (input.sellerStatus === 'verified' || input.idVerified) return 'complete';
   if (input.verificationSubmitted) return 'review';
-  if (!input.personalDetailsNameComplete || !input.personalDetailsComplete) return 'phone';
+  if (!input.personalDetailsNameComplete || input.businessDetailsComplete === false) {
+    return 'phone';
+  }
   if (!input.phoneVerified) return 'phone';
   if (!input.emailVerified) return 'email';
   return 'identity';

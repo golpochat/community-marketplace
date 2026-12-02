@@ -37,6 +37,7 @@ import {
   ExistingListingPhotos,
   SelectedFilePreviews,
 } from "@/components/seller/listing-image-previews";
+import { ListingMediaImage } from "@/components/listings/listing-media-image";
 import {
   defaultListingLocationFromStore,
   IrelandCountyPlaceFields,
@@ -86,6 +87,11 @@ import {
   buildVehicleDescription,
   vehicleAttributesFromForm,
 } from "@/lib/vehicle-listing-payload";
+import {
+  MAX_LISTING_IMAGES,
+  listingPhotoSlotsHelperText,
+  selectListingPhotos,
+} from "@/lib/listing-photo-selection";
 
 const STEPS = [
   "Overview",
@@ -96,10 +102,6 @@ const STEPS = [
   "Photos",
   "Review",
 ] as const;
-
-const MAX_LISTING_IMAGES = 10;
-const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export interface VehicleFormData {
   categoryId: string;
@@ -639,13 +641,8 @@ export function VehicleListingForm({
     setData((prev) => {
       const slotsLeft =
         MAX_LISTING_IMAGES - existingImages.length - prev.images.length;
-      if (slotsLeft <= 0) return prev;
-      let accepted = selected.filter(
-        (file) =>
-          ALLOWED_IMAGE_TYPES.has(file.type) &&
-          file.size <= MAX_IMAGE_FILE_BYTES,
-      );
-      if (accepted.length > slotsLeft) accepted = accepted.slice(0, slotsLeft);
+      const { accepted, notice } = selectListingPhotos(selected, slotsLeft);
+      setPhotosNotice(notice);
       if (accepted.length === 0) return prev;
       return { ...prev, images: [...prev.images, ...accepted] };
     });
@@ -657,6 +654,8 @@ export function VehicleListingForm({
       ...prev,
       images: prev.images.filter((_, i) => i !== index),
     }));
+    setPhotosNotice(null);
+    setValidationError(null);
   }
 
   const attrs = vehicleAttributesFromForm(data);
@@ -911,7 +910,7 @@ export function VehicleListingForm({
               <Label htmlFor="nctExpiry">NCT expiry</Label>
               <Input
                 id="nctExpiry"
-                type="date"
+                type="month"
                 value={data.nctExpiry}
                 onChange={(e) => update({ nctExpiry: e.target.value })}
                 disabled={disabled}
@@ -921,7 +920,7 @@ export function VehicleListingForm({
               <Label htmlFor="roadTaxExpiry">Road tax expiry</Label>
               <Input
                 id="roadTaxExpiry"
-                type="date"
+                type="month"
                 value={data.roadTaxExpiry}
                 onChange={(e) => update({ roadTaxExpiry: e.target.value })}
                 disabled={disabled}
@@ -1188,15 +1187,28 @@ export function VehicleListingForm({
               disabled={disabled || uploadAtCapacity}
             />
             <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-              Up to {MAX_LISTING_IMAGES} photos · 16:9 crop on upload · JPEG, PNG, or WebP
+              {listingPhotoSlotsHelperText({
+                totalPhotoCount,
+                remainingPhotoSlots,
+                atCapacity: uploadAtCapacity,
+              })}{' '}
+              16:9 crop on upload.
             </p>
             {photosNotice && (
-              <p className="mt-1 text-xs text-amber-700">{photosNotice}</p>
+              <p className="mt-2 text-sm text-amber-800">{photosNotice}</p>
             )}
           </div>
           <SelectedFilePreviews
             files={data.images}
             onRemove={removeSelectedImage}
+            onReorder={(files) =>
+              setData((prev) => ({ ...prev, images: files }))
+            }
+            title={
+              existingImages.length > 0
+                ? `New photos to upload (${data.images.length})`
+                : `Selected photos (${data.images.length} of ${MAX_LISTING_IMAGES})`
+            }
           />
           {listingId && (
             <ListingMarketingHub
@@ -1213,6 +1225,13 @@ export function VehicleListingForm({
 
       {step === 6 && (
         <div className="space-y-4 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-4 text-sm">
+          <VehicleReviewCover
+            existingCover={existingImages[0]}
+            pendingCoverFile={
+              existingImages.length === 0 ? data.images[0] : undefined
+            }
+            title={previewTitle || "Vehicle listing"}
+          />
           <h3 className="font-semibold">{previewTitle || "Vehicle listing"}</h3>
           <dl className="grid gap-2 sm:grid-cols-2">
             {(attrs.yearText || attrs.year != null) && (
@@ -1299,6 +1318,54 @@ export function VehicleListingForm({
         onClose={() => setShowPricingPreview(false)}
         onConfirm={() => void confirmPricingSave()}
       />
+    </div>
+  );
+}
+
+function VehicleReviewCover({
+  existingCover,
+  pendingCoverFile,
+  title,
+}: {
+  existingCover?: ListingImage;
+  pendingCoverFile?: File;
+  title: string;
+}) {
+  const [pendingUrl, setPendingUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!pendingCoverFile) {
+      setPendingUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(pendingCoverFile);
+    setPendingUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [pendingCoverFile]);
+
+  if (!existingCover && !pendingUrl) return null;
+
+  return (
+    <div className="overflow-hidden rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
+      {existingCover ? (
+        <ListingMediaImage
+          image={existingCover}
+          variant="card"
+          alt={title}
+          rounded="none"
+          className="aspect-video w-full"
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={pendingUrl!}
+          alt={title}
+          className="aspect-video w-full object-cover"
+        />
+      )}
+      <p className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] px-3 py-1.5 text-xs font-medium text-[hsl(var(--dashboard-sidebar-muted))]">
+        Cover photo
+      </p>
     </div>
   );
 }

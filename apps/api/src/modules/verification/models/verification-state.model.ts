@@ -103,7 +103,8 @@ export function resolveNextStepFromStatus(input: {
   phoneVerified: boolean;
   emailVerified: boolean;
   personalDetailsNameComplete: boolean;
-  personalDetailsComplete: boolean;
+  personalDetailsComplete?: boolean;
+  businessDetailsComplete?: boolean;
   idVerified: boolean;
   idDocumentPath?: string | null;
   selfiePath?: string | null;

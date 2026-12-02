@@ -1,0 +1,87 @@
+export const MAX_LISTING_IMAGES = 10;
+export const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_LISTING_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+]);
+
+export interface ListingPhotoSelectionResult {
+  accepted: File[];
+  notice: string | null;
+}
+
+/** Filter picker files for listing photos and build user-facing notices. */
+export function selectListingPhotos(
+  selected: File[],
+  slotsLeft: number,
+): ListingPhotoSelectionResult {
+  if (slotsLeft <= 0) {
+    return {
+      accepted: [],
+      notice: `You've reached the ${MAX_LISTING_IMAGES} photo limit. Remove a photo to add another.`,
+    };
+  }
+
+  if (selected.length === 0) {
+    return { accepted: [], notice: null };
+  }
+
+  const invalidType = selected.filter(
+    (file) => !ALLOWED_LISTING_IMAGE_TYPES.has(file.type),
+  );
+  const oversized = selected.filter(
+    (file) =>
+      ALLOWED_LISTING_IMAGE_TYPES.has(file.type) &&
+      file.size > MAX_IMAGE_FILE_BYTES,
+  );
+  let accepted = selected.filter(
+    (file) =>
+      ALLOWED_LISTING_IMAGE_TYPES.has(file.type) &&
+      file.size <= MAX_IMAGE_FILE_BYTES,
+  );
+
+  const messages: string[] = [];
+
+  if (accepted.length > slotsLeft) {
+    messages.push(
+      `You selected ${selected.length} image${selected.length === 1 ? '' : 's'}. Only ${slotsLeft} more can be added (max ${MAX_LISTING_IMAGES} total).`,
+    );
+    accepted = accepted.slice(0, slotsLeft);
+  }
+
+  if (invalidType.length > 0) {
+    messages.push(
+      `${invalidType.length} file${invalidType.length === 1 ? ' was' : 's were'} skipped — only JPEG, PNG, or WebP are allowed${
+        invalidType.length <= 3
+          ? `: ${invalidType.map((file) => file.name).join(', ')}`
+          : ''
+      }.`,
+    );
+  }
+
+  if (oversized.length > 0) {
+    messages.push(
+      `${oversized.length} file${oversized.length === 1 ? '' : 's'} exceed the 5 MB limit: ${oversized
+        .map((file) => file.name)
+        .join(', ')}.`,
+    );
+  }
+
+  return {
+    accepted,
+    notice: messages.length > 0 ? messages.join(' ') : null,
+  };
+}
+
+export function listingPhotoSlotsHelperText(params: {
+  totalPhotoCount: number;
+  remainingPhotoSlots: number;
+  atCapacity: boolean;
+}): string {
+  const { totalPhotoCount, remainingPhotoSlots, atCapacity } = params;
+  if (atCapacity) {
+    return `You have ${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos. Remove one below to add another.`;
+  }
+  return `${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos selected. You can add ${remainingPhotoSlots} more. JPEG, PNG, or WebP. Max 5 MB each.`;
+}

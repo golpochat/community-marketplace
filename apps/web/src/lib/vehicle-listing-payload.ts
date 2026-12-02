@@ -6,7 +6,10 @@ import type {
 } from '@community-marketplace/types';
 import { stripEmptyVehicleAttributes } from '@community-marketplace/validation';
 
-import { buildVehicleDisplayTitle } from '@community-marketplace/utils';
+import {
+  buildVehicleDisplayTitle,
+  toVehicleMonthYear,
+} from '@community-marketplace/utils';
 
 import type { VehicleFormData } from '@/components/seller/vehicle-listing-form';
 import { resolveIrelandListingGeo } from '@/lib/ireland-locations';
@@ -85,8 +88,8 @@ export function vehicleAttributesFromForm(
     doors: doorsParsed,
     doorsText: !doorsParsed && data.doors.trim() ? data.doors.trim() : undefined,
     vin: data.vin.trim() || undefined,
-    nctExpiry: data.nctExpiry.trim() || undefined,
-    roadTaxExpiry: data.roadTaxExpiry.trim() || undefined,
+    nctExpiry: toVehicleMonthYear(data.nctExpiry) || undefined,
+    roadTaxExpiry: toVehicleMonthYear(data.roadTaxExpiry) || undefined,
     owners,
     auctionGrade: data.auctionGrade.trim() || undefined,
     isHybrid: isHybrid || undefined,
@@ -250,8 +253,8 @@ export function vehicleFormDataFromListing(
     doors:
       attrs.doors != null ? String(attrs.doors) : (attrs.doorsText ?? ''),
     vin: attrs.vin ?? '',
-    nctExpiry: attrs.nctExpiry ?? '',
-    roadTaxExpiry: attrs.roadTaxExpiry ?? '',
+    nctExpiry: toVehicleMonthYear(attrs.nctExpiry),
+    roadTaxExpiry: toVehicleMonthYear(attrs.roadTaxExpiry),
     owners: attrs.owners != null ? String(attrs.owners) : '',
     auctionGrade: attrs.auctionGrade ?? '',
     condition,

@@ -2,6 +2,16 @@ import { z } from 'zod';
 
 import { listingConditionSchema } from './listing.schema';
 
+/** Empty → undefined; YYYY-MM-DD → YYYY-MM; otherwise require YYYY-MM. */
+const vehicleMonthYearSchema = z.preprocess((value) => {
+  if (value == null || value === '') return undefined;
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const match = /^(\d{4}-\d{2})(?:-\d{2})?$/.exec(trimmed);
+  return match ? match[1] : trimmed;
+}, z.string().regex(/^\d{4}-\d{2}$/, 'Use YYYY-MM').optional());
+
 export const listingVehicleAttributesSchema = z
   .object({
     make: z.string().min(1).max(80).optional(),
@@ -18,8 +28,8 @@ export const listingVehicleAttributesSchema = z
     seats: z.number().int().min(1).max(12).optional(),
     doors: z.number().int().min(2).max(5).optional(),
     vin: z.string().max(17).optional(),
-    nctExpiry: z.string().max(30).optional(),
-    roadTaxExpiry: z.string().max(30).optional(),
+    nctExpiry: vehicleMonthYearSchema,
+    roadTaxExpiry: vehicleMonthYearSchema,
     owners: z.number().int().min(0).max(20).optional(),
     auctionGrade: z.string().max(10).optional(),
     isHybrid: z.boolean().optional(),
@@ -50,8 +60,8 @@ export const vehicleListingCreateSchema = z.object({
   seats: z.number().int().optional(),
   doors: z.number().int().optional(),
   vin: z.string().optional(),
-  nctExpiry: z.string().optional(),
-  roadTaxExpiry: z.string().optional(),
+  nctExpiry: vehicleMonthYearSchema,
+  roadTaxExpiry: vehicleMonthYearSchema,
   owners: z.number().int().optional(),
   auctionGrade: z.string().optional(),
   sellerNotes: z.string().optional(),

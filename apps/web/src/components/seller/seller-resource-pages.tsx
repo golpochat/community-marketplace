@@ -1085,6 +1085,7 @@ export function SellerCreateListingPage() {
   const [submittingReview, setSubmittingReview] = useState(false);
   const [nudgeMessage, setNudgeMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [verificationBlocked, setVerificationBlocked] = useState(false);
   const [gateModalOpen, setGateModalOpen] = useState(false);
   const [blockMessage, setBlockMessage] = useState<string | undefined>();
@@ -1142,6 +1143,7 @@ export function SellerCreateListingPage() {
 
   async function handleGenericSubmit(data: ListingFormData) {
     setSubmitting(true);
+    setSubmitStatus("Saving draft…");
     setError(null);
     setSuccess(null);
     setShareSuccess(null);
@@ -1169,18 +1171,12 @@ export function SellerCreateListingPage() {
 
       let photoUploadFailed = false;
       if (data.images.length > 0) {
+        setSubmitStatus("Uploading photos…");
         try {
           await sellerService.uploadListingImages(listingId, data.images);
         } catch {
           photoUploadFailed = true;
         }
-      }
-
-      let images: ListingShareSuccessContext["images"] = [];
-      try {
-        images = await aiMarketingService.listListingImages(listingId);
-      } catch {
-        images = [];
       }
 
       const message = photoUploadFailed
@@ -1205,9 +1201,17 @@ export function SellerCreateListingPage() {
         condition: data.condition,
         location: data.location.trim() || "Ireland",
         price: data.salePrice,
-        images,
+        images: [],
         message,
       });
+      void aiMarketingService
+        .listListingImages(listingId)
+        .then((images) => {
+          setShareSuccess((prev) =>
+            prev && prev.listingId === listingId ? { ...prev, images } : prev,
+          );
+        })
+        .catch(() => undefined);
     } catch (err) {
       if (createdListingId) {
         clearGenericListingDraft();
@@ -1225,11 +1229,13 @@ export function SellerCreateListingPage() {
       );
     } finally {
       setSubmitting(false);
+      setSubmitStatus(null);
     }
   }
 
   async function handleVehicleSubmit(data: VehicleFormData) {
     setSubmitting(true);
+    setSubmitStatus("Saving draft…");
     setError(null);
     setSuccess(null);
     setShareSuccess(null);
@@ -1265,6 +1271,7 @@ export function SellerCreateListingPage() {
 
       let photoUploadFailed = false;
       if (data.images.length > 0) {
+        setSubmitStatus("Uploading photos…");
         try {
           await sellerService.uploadListingImages(listingId, data.images);
         } catch {
@@ -1272,12 +1279,6 @@ export function SellerCreateListingPage() {
         }
       }
 
-      let images: ListingShareSuccessContext["images"] = [];
-      try {
-        images = await aiMarketingService.listListingImages(listingId);
-      } catch {
-        images = [];
-      }
       const title =
         [data.year, data.make, data.model].filter(Boolean).join(" ").trim() ||
         "Vehicle listing";
@@ -1301,10 +1302,18 @@ export function SellerCreateListingPage() {
         condition: data.condition || data.customCondition || undefined,
         location: data.location.trim() || "Ireland",
         price: data.salePrice,
-        images,
+        images: [],
         isVehicle: true,
         message,
       });
+      void aiMarketingService
+        .listListingImages(listingId)
+        .then((images) => {
+          setShareSuccess((prev) =>
+            prev && prev.listingId === listingId ? { ...prev, images } : prev,
+          );
+        })
+        .catch(() => undefined);
     } catch (err) {
       if (createdListingId) {
         clearVehicleListingDraft();
@@ -1322,6 +1331,7 @@ export function SellerCreateListingPage() {
       );
     } finally {
       setSubmitting(false);
+      setSubmitStatus(null);
     }
   }
 
@@ -1440,7 +1450,9 @@ export function SellerCreateListingPage() {
       <SellerFormErrorBanner error={error} />
       {success && <p className="mb-4 text-sm text-green-700">{success}</p>}
       {submitting && (
-        <p className="mb-4 text-sm text-[hsl(var(--dashboard-main-fg))]">Saving draft…</p>
+        <p className="mb-4 text-sm text-[hsl(var(--dashboard-main-fg))]">
+          {submitStatus ?? "Saving draft…"}
+        </p>
       )}
       <Card>
         <ListingFormRouter

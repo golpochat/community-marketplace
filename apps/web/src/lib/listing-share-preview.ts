@@ -59,6 +59,8 @@ export function buildListingShareOgPreviewFromSummary(
   return {
     title: buildListingOgTitle(ogFields as Listing),
     description,
-    imageUrl: getOptimizedOgImageUrl(listing.id),
+    imageUrl: getOptimizedOgImageUrl(listing.id, {
+      version: listing.updatedAt ?? listing.imageUrl ?? listing.createdAt,
+    }),
   };
 }

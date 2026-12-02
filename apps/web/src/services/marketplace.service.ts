@@ -138,28 +138,39 @@ export const sellerService = {
   },
 
   async uploadListingImage(listingId: string, file: File): Promise<ListingImage[]> {
-    const upload = await this.requestListingImageUploadUrl(listingId, file);
-    const putResponse = await putBrowserUpload(upload.uploadUrl, file);
-    if (!putResponse.ok) {
-      throw new Error(USER_FACING_ERRORS.photoUpload);
+    return this.uploadListingImages(listingId, [file]);
+  },
+
+  /** Presign + PUT with limited concurrency, then one confirm keeping file order. */
+  async uploadListingImages(listingId: string, files: File[]): Promise<ListingImage[]> {
+    if (files.length === 0) return [];
+
+    const concurrency = 3;
+    const keys: string[] = new Array(files.length);
+
+    for (let start = 0; start < files.length; start += concurrency) {
+      const slice = files.slice(start, start + concurrency);
+      await Promise.all(
+        slice.map(async (file, offset) => {
+          const index = start + offset;
+          const upload = await this.requestListingImageUploadUrl(listingId, file);
+          const putResponse = await putBrowserUpload(upload.uploadUrl, file);
+          if (!putResponse.ok) {
+            throw new Error(USER_FACING_ERRORS.photoUpload);
+          }
+          keys[index] = upload.key;
+        }),
+      );
     }
+
     const response = await apiClient<ListingImage[]>(
       `${WEB_API_ROUTES.seller.listings}/${listingId}/images/confirm`,
       {
         method: 'POST',
-        body: JSON.stringify({ keys: [upload.key] }),
+        body: JSON.stringify({ keys }),
       },
     );
     return Array.isArray(response.data) ? response.data : [];
-  },
-
-  async uploadListingImages(listingId: string, files: File[]): Promise<ListingImage[]> {
-    const results: ListingImage[] = [];
-    for (const file of files) {
-      const images = await this.uploadListingImage(listingId, file);
-      results.push(...images);
-    }
-    return results;
   },
 
   async removeListingImage(listingId: string, imageId: string): Promise<void> {

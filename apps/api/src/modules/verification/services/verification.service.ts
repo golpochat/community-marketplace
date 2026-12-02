@@ -166,6 +166,7 @@ export class VerificationService {
       | 'idVerified'
       | 'personalDetailsComplete'
       | 'personalDetailsNameComplete'
+      | 'businessDetailsComplete'
     >,
     request?: {
       idDocumentPath?: string | null;
@@ -180,6 +181,7 @@ export class VerificationService {
       emailVerified: status.emailVerified,
       personalDetailsNameComplete: status.personalDetailsNameComplete ?? false,
       personalDetailsComplete: status.personalDetailsComplete ?? false,
+      businessDetailsComplete: status.businessDetailsComplete ?? true,
       idVerified: status.idVerified,
       idDocumentPath: request?.idDocumentPath,
       selfiePath: request?.selfiePath,
@@ -191,7 +193,8 @@ export class VerificationService {
     phoneVerified: boolean;
     emailVerified: boolean;
     personalDetailsNameComplete: boolean;
-    personalDetailsComplete: boolean;
+    personalDetailsComplete?: boolean;
+    businessDetailsComplete?: boolean;
     sellerStatus: SellerVerificationStatus['sellerStatus'];
     verificationSubmitted: boolean;
     idVerified: boolean;

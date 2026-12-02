@@ -659,7 +659,9 @@ export class ListingsCrudService {
     });
 
     const where: Prisma.ListingWhereInput = {
-      ...(filters.status ? { status: filters.status as never } : {}),
+      ...(filters.status
+        ? { status: filters.status as never }
+        : { status: { not: "draft" } }),
       ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
       ...(filters.sellerId ? { sellerId: filters.sellerId } : {}),
       ...(filters.search

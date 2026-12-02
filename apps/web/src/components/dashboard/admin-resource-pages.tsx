@@ -20,6 +20,10 @@ import {
   LISTING_REJECT_REASON_PRESETS,
   LISTING_REMOVE_REASON_PRESETS,
 } from '@/lib/listing-moderation-reasons';
+import {
+  MODERATION_ACTION_REASON_PRESETS,
+  REFUND_REJECT_REASON_PRESETS,
+} from '@/lib/admin-reason-presets';
 import { AdminRbacManager } from '@/components/dashboard/admin-rbac-manager';
 import { AdminEmailSettingsCard } from '@/components/dashboard/admin-email-settings';
 import { AdminPlatformGovernanceCard } from '@/components/dashboard/admin-platform-governance';
@@ -501,7 +505,7 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
         {listing.expiresAt && <div>Expires: {formatDateTime(listing.expiresAt)}</div>}
         {listing.endedAt && <div>Ended: {formatDateTime(listing.endedAt)}</div>}
       </div>,
-      listing.status === 'pending_review' || listing.status === 'draft' ? (
+      listing.status === 'pending_review' ? (
         <IconActionGroup key={`actions-${listing.id}`}>
           <IconActionButton
             icon="eye"
@@ -515,15 +519,13 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
             disabled={isActing}
             onClick={() => void handleApprove(listing.id)}
           />
-          {listing.status === 'pending_review' ? (
-            <IconActionButton
-              icon="x"
-              label="Reject listing"
-              variant="danger"
-              disabled={isActing}
-              onClick={() => setListingPrompt({ kind: 'reject', listingId: listing.id })}
-            />
-          ) : null}
+          <IconActionButton
+            icon="x"
+            label="Reject listing"
+            variant="danger"
+            disabled={isActing}
+            onClick={() => setListingPrompt({ kind: 'reject', listingId: listing.id })}
+          />
           <IconActionButton
             icon="scroll"
             label="Status history"
@@ -575,7 +577,7 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
   return (
     <DashboardPageShell
       title="Listings"
-      description="Review draft and pending listings, then approve them for publication."
+      description="Browse and manage marketplace listings. Approve only after a seller submits for review."
       loading={loading}
       error={error}
       empty={!loading && !error && rows.length === 0}
@@ -972,11 +974,13 @@ export function AdminPaymentsPage({ role }: { role: AdminServiceRole }) {
             ? `Reject the refund for ${rejectRefundTarget.listingTitle ?? 'this listing'} (${formatCurrency(rejectRefundTarget.amount, rejectRefundTarget.currency)}).`
             : undefined
         }
-        label="Rejection reason (optional)"
-        placeholder="Explain why this refund was rejected…"
+        label="Rejection reason"
+        presets={REFUND_REJECT_REASON_PRESETS}
+        detailLabel="More detail for the buyer"
+        detailPlaceholder="Optional — anything else the buyer should know…"
         confirmLabel="Reject refund"
         variant="destructive"
-        required={false}
+        required
         loading={actingRefundId === rejectRefundTarget?.id}
         onConfirm={(reason) => {
           if (!rejectRefundTarget) return;
@@ -1122,15 +1126,17 @@ export function AdminModerationPage({ role }: { role: AdminServiceRole }) {
               ? `Add notes for report ${compactUuid(moderationPrompt.report.id)}.`
               : undefined
         }
-        label="Moderation notes"
-        placeholder="Explain the action taken…"
+        label="Moderation reason"
+        presets={MODERATION_ACTION_REASON_PRESETS}
+        detailLabel="Notes"
+        detailPlaceholder="Optional — extra context for the audit trail…"
         confirmLabel={
           moderationPrompt?.actionType === 'delete_listing'
             ? 'Remove listing'
             : 'Confirm action'
         }
         variant={moderationPrompt?.actionType === 'warn' ? 'default' : 'destructive'}
-        required={false}
+        required
         loading={actingReportId === moderationPrompt?.report.id}
         onConfirm={(notes) => void handleModerationAction(notes)}
         onClose={() => {
