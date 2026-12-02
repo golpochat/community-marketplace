@@ -57,14 +57,14 @@ export function ListingShareSuccessPanel({
       <Card className="space-y-3 p-5">
         <div>
           <p className="text-base font-semibold text-[hsl(var(--dashboard-main-fg))]">
-            Draft saved — share this listing
+            Draft saved
           </p>
           <p className="mt-1 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
             {context.message}
           </p>
           <p className="mt-2 text-sm text-[hsl(var(--dashboard-main-fg))]">
-            Prepare captions, banners, and a campaign pack now. Boost is available
-            once the listing is live.
+            You can prepare captions and creatives now. An admin reviews the listing
+            only after you submit. Boost is available once it is live.
           </p>
         </div>
 

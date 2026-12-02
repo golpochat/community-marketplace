@@ -1187,7 +1187,7 @@ export function SellerCreateListingPage() {
         ? USER_FACING_ERRORS.draftSavedPhotoFailed
         : nudge
           ? `Draft saved. ${nudge}`
-          : "Draft saved. An admin will review it before it goes live on the marketplace.";
+          : "Draft saved. It is not in the review queue yet — tap Submit for review when you are ready.";
       setSuccess(message);
       if (photoUploadFailed) {
         setError({ message: USER_FACING_ERRORS.draftSavedPhotoFailed });
@@ -1285,7 +1285,7 @@ export function SellerCreateListingPage() {
         ? USER_FACING_ERRORS.draftSavedPhotoFailed
         : nudge
           ? `Draft saved. ${nudge}`
-          : "Draft saved. An admin will review it before it goes live on the marketplace.";
+          : "Draft saved. It is not in the review queue yet — tap Submit for review when you are ready.";
       setSuccess(message);
       if (photoUploadFailed) {
         setError({ message: USER_FACING_ERRORS.draftSavedPhotoFailed });

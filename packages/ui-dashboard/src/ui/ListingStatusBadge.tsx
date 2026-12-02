@@ -3,72 +3,72 @@ import { cn } from '@community-marketplace/ui';
 
 const STATUS_CONFIG: Record<
   ListingStatus,
-  { label: string; dotClass: string; textClass: string }
+  { label: string; pillClass: string; dotClass: string }
 > = {
   draft: {
     label: 'Draft',
-    dotClass: 'bg-gray-400',
-    textClass: 'text-gray-700',
+    pillClass: 'bg-slate-100 text-slate-700',
+    dotClass: 'bg-slate-500',
   },
   pending_review: {
     label: 'Pending review',
+    pillClass: 'bg-amber-100 text-amber-900',
     dotClass: 'bg-amber-500',
-    textClass: 'text-amber-800',
   },
   active: {
     label: 'Live',
+    pillClass: 'bg-emerald-100 text-emerald-900',
     dotClass: 'bg-emerald-500',
-    textClass: 'text-emerald-800',
   },
   reserved: {
     label: 'Reserved',
+    pillClass: 'bg-indigo-100 text-indigo-900',
     dotClass: 'bg-indigo-500',
-    textClass: 'text-indigo-800',
   },
   paused: {
     label: 'Paused',
+    pillClass: 'bg-sky-100 text-sky-900',
     dotClass: 'bg-sky-500',
-    textClass: 'text-sky-800',
   },
   expired: {
     label: 'Expired',
+    pillClass: 'bg-orange-100 text-orange-900',
     dotClass: 'bg-orange-500',
-    textClass: 'text-orange-800',
   },
   sold: {
     label: 'Sold',
-    dotClass: 'bg-gray-400',
-    textClass: 'text-gray-700',
+    pillClass: 'bg-stone-100 text-stone-700',
+    dotClass: 'bg-stone-500',
   },
   ended: {
     label: 'Ended',
-    dotClass: 'bg-gray-400',
-    textClass: 'text-gray-600',
+    pillClass: 'bg-stone-100 text-stone-600',
+    dotClass: 'bg-stone-400',
   },
   removed: {
     label: 'Removed',
+    pillClass: 'bg-red-100 text-red-800',
     dotClass: 'bg-red-500',
-    textClass: 'text-red-700',
   },
   rejected: {
     label: 'Rejected',
+    pillClass: 'bg-red-100 text-red-800',
     dotClass: 'bg-red-400',
-    textClass: 'text-red-700',
   },
   flagged: {
     label: 'Flagged',
+    pillClass: 'bg-orange-100 text-orange-900',
     dotClass: 'bg-orange-500',
-    textClass: 'text-orange-800',
   },
   under_investigation: {
     label: 'Under investigation',
+    pillClass: 'bg-purple-100 text-purple-900',
     dotClass: 'bg-purple-500',
-    textClass: 'text-purple-800',
   },
   suspended_seller: {
     label: 'Seller suspended',
-    dotClass: 'bg-red-600',
-    textClass: 'text-red-800',
+    pillClass: 'bg-rose-100 text-rose-900',
+    dotClass: 'bg-rose-600',
   },
 };
 
@@ -83,12 +83,12 @@ export function ListingStatusBadge({ status, className }: ListingStatusBadgeProp
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 text-sm font-medium',
-        config.textClass,
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
+        config.pillClass,
         className,
       )}
     >
-      <span className={cn('h-2 w-2 shrink-0 rounded-full', config.dotClass)} aria-hidden />
+      <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', config.dotClass)} aria-hidden />
       {config.label}
     </span>
   );

@@ -200,7 +200,7 @@ export function SellerStorefrontSettings({
   const tabItems = useMemo(
     () => [
       { id: 'profile', label: 'Profile' },
-      { id: 'details', label: 'Buyer details' },
+      { id: 'details', label: 'Shop details' },
       { id: 'promote', label: 'Promote' },
     ],
     [],
