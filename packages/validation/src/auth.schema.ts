@@ -78,7 +78,11 @@ export const verifyOtpSchema = z
 export const completeRegistrationSchema = z.object({
   name: displayNameSchema,
   email: emailSchema,
-  phoneVerificationToken: z.string().min(1),
+  /**
+   * Phone-first path: short-lived token from OTP verify.
+   * Omit for email-first signup (phone collected later when selling / SMS is live).
+   */
+  phoneVerificationToken: z.string().min(1).optional(),
   /** @deprecated Ignored — all accounts are unified MEMBER. Kept for backward-compatible clients. */
   accountType: registrationAccountTypeSchema.optional(),
   sellerKind: sellerRegistrationKindSchema.optional(),

@@ -274,46 +274,35 @@ export class AuthService {
 
 
   async completeRegistration(dto: unknown, context: SessionContext) {
-
     const parsed = completeRegistrationSchema.parse(dto);
-
-    const phonePayload = this.phoneVerificationService.verifyToken(parsed.phoneVerificationToken);
-
-
-
     await this.emailIdentity.assertAvailableForPublicRegistration(parsed.email);
 
+    let phone: string | null = null;
+    let phoneVerified = false;
 
+    if (parsed.phoneVerificationToken) {
+      const phonePayload = this.phoneVerificationService.verifyToken(parsed.phoneVerificationToken);
+      phone = phonePayload.phone;
+      phoneVerified = true;
 
-    if (await this.prisma.userProfile.findUnique({ where: { phone: phonePayload.phone } })) {
-
-      throw new ConflictException('Phone number is already registered');
-
-    }
-
-
-
-    if (await this.prisma.pendingRegistration.findUnique({ where: { phone: phonePayload.phone } })) {
-
-      const pending = await this.prisma.pendingRegistration.findUnique({ where: { phone: phonePayload.phone } });
-
-      if (pending && pending.expiresAt < new Date()) {
-
-        await this.prisma.pendingRegistration.delete({ where: { phone: phonePayload.phone } });
-
-      } else if (pending && pending.email !== parsed.email) {
-
-        throw new ConflictException('Phone number is already pending registration');
-
+      if (await this.prisma.userProfile.findUnique({ where: { phone } })) {
+        throw new ConflictException('Phone number is already registered');
       }
 
+      const pendingByPhone = await this.prisma.pendingRegistration.findUnique({ where: { phone } });
+      if (pendingByPhone) {
+        if (pendingByPhone.expiresAt < new Date()) {
+          await this.prisma.pendingRegistration.delete({ where: { phone } });
+        } else if (pendingByPhone.email !== parsed.email) {
+          throw new ConflictException('Phone number is already pending registration');
+        }
+      }
     }
-
-
 
     await this.emailActivationService.stageRegistration({
       email: parsed.email,
-      phone: phonePayload.phone,
+      phone,
+      phoneVerified,
       name: parsed.name,
       accountType: parsed.accountType ?? 'buyer',
       sellerKind: undefined,
@@ -321,64 +310,38 @@ export class AuthService {
 
     const activationToken = this.emailActivationService.createActivationToken({
       email: parsed.email,
-      phone: phonePayload.phone,
+      phone,
+      phoneVerified,
       name: parsed.name,
       accountType: parsed.accountType ?? 'buyer',
       sellerKind: undefined,
     });
 
-
-
     const appBaseUrl = process.env.WEB_APP_URL ?? 'http://localhost:3000';
 
-
-
     this.eventBus.publish({
-
       type: 'user.registration_pending',
-
       payload: {
-
         email: parsed.email,
-
-        phone: phonePayload.phone,
-
+        phone: phone ?? undefined,
         name: parsed.name,
-
         activationToken,
-
         activationUrl: buildActivationUrl(appBaseUrl, activationToken),
-
       },
-
       timestamp: new Date(),
-
     });
-
-
 
     await this.auditService.record('registration_complete', true, {
-
       ...context,
-
       email: parsed.email,
-
-      phone: phonePayload.phone,
-
+      phone: phone ?? undefined,
     });
 
-
-
     return {
-
       email: parsed.email,
-
       activationExpiresIn: this.emailActivationService.getActivationExpiresIn(),
-
       message: 'Check your email to activate your account.',
-
     };
-
   }
 
 

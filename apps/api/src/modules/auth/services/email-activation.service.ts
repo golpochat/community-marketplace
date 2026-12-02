@@ -16,7 +16,9 @@ import { EmailIdentityService } from './email-identity.service';
 
 export interface ActivationRegistrationData {
   email: string;
-  phone: string;
+  phone?: string | null;
+  /** True when phone was OTP-verified before activation (phone-first register). */
+  phoneVerified?: boolean;
   name: string;
   accountType: RegistrationAccountType;
   sellerKind?: import('@community-marketplace/types').SellerRegistrationKind;
@@ -35,7 +37,8 @@ export class EmailActivationService {
   createActivationToken(data: ActivationRegistrationData): string {
     const payload: Omit<ActivationTokenPayload, 'iat' | 'exp'> = {
       email: data.email,
-      phone: data.phone,
+      phone: data.phone ?? null,
+      phoneVerified: Boolean(data.phoneVerified),
       accountType: data.accountType,
       type: 'email_activation',
     };
@@ -66,7 +69,9 @@ export class EmailActivationService {
       throw new ForbiddenException('Activation link expired. Please register again.');
     }
 
-    if (pending.phone !== payload.phone) {
+    const pendingPhone = pending.phone ?? null;
+    const payloadPhone = payload.phone ?? null;
+    if (pendingPhone !== payloadPhone) {
       throw new UnauthorizedException('Invalid activation token');
     }
 
@@ -74,11 +79,13 @@ export class EmailActivationService {
 
     await this.emailIdentity.assertAvailableForPublicRegistration(payload.email);
 
-    const existingPhone = await this.prisma.userProfile.findUnique({
-      where: { phone: payload.phone },
-    });
-    if (existingPhone) {
-      throw new ConflictException('Phone number is already registered');
+    if (payloadPhone) {
+      const existingPhone = await this.prisma.userProfile.findUnique({
+        where: { phone: payloadPhone },
+      });
+      if (existingPhone) {
+        throw new ConflictException('Phone number is already registered');
+      }
     }
 
     const roleCode = 'MEMBER';
@@ -90,6 +97,9 @@ export class EmailActivationService {
     }
     const roleId = role.id;
     const now = new Date();
+    // Legacy activation tokens always came from phone OTP and omitted phoneVerified.
+    const phoneVerified =
+      payload.phoneVerified === true || (payloadPhone != null && payload.phoneVerified === undefined);
 
     const user = await this.prisma.user.create({
       data: {
@@ -99,12 +109,12 @@ export class EmailActivationService {
         primaryRoleId: roleId,
         status: 'active',
         emailVerifiedAt: now,
-        phoneVerifiedAt: now,
+        phoneVerifiedAt: phoneVerified ? now : null,
         emailVerified: true,
-        phoneVerified: true,
+        phoneVerified,
         profile: {
           create: {
-            phone: payload.phone,
+            phone: payloadPhone,
           },
         },
       },
@@ -133,6 +143,8 @@ export class EmailActivationService {
     const token = this.createActivationToken({
       email: pending.email,
       phone: pending.phone,
+      // Phone on pending only exists for the phone-OTP registration path (verified).
+      phoneVerified: Boolean(pending.phone),
       name: pending.name,
       accountType: this.resolveAccountType(undefined, pending.accountType),
       sellerKind: pending.sellerKind ?? undefined,
@@ -144,10 +156,12 @@ export class EmailActivationService {
   async stageRegistration(data: ActivationRegistrationData) {
     await this.emailIdentity.assertAvailableForPublicRegistration(data.email);
 
+    const phone = data.phone?.trim() || null;
+
     await this.prisma.pendingRegistration.deleteMany({
       where: {
         OR: [
-          { phone: data.phone, expiresAt: { lt: new Date() } },
+          ...(phone ? [{ phone, expiresAt: { lt: new Date() } }] : []),
           { email: data.email, expiresAt: { lt: new Date() } },
         ],
       },
@@ -161,14 +175,14 @@ export class EmailActivationService {
       where: { email: data.email },
       create: {
         email: data.email,
-        phone: data.phone,
+        phone,
         name: data.name,
         accountType: data.accountType,
         sellerKind: data.sellerKind ?? null,
         expiresAt,
       },
       update: {
-        phone: data.phone,
+        phone,
         name: data.name,
         accountType: data.accountType,
         sellerKind: data.sellerKind ?? null,

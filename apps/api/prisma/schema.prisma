@@ -851,7 +851,8 @@ enum SellerBusinessStructure {
 model PendingRegistration {
   id           String                   @id @default(uuid())
   email        String                   @unique @db.VarChar(255)
-  phone        String                   @unique @db.VarChar(20)
+  /// Optional until SMS Sender ID is live; required when registering via phone OTP.
+  phone        String?                  @unique @db.VarChar(20)
   name         String                   @db.VarChar(100)
   accountType  RegistrationAccountType  @default(buyer) @map("account_type")
   sellerKind   SellerBusinessStructure? @map("seller_kind")

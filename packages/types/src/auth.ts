@@ -41,7 +41,10 @@ export interface AuthPayload {
 /** Signed JWT payload for email activation (user created on activation) */
 export interface ActivationTokenPayload {
   email: string;
-  phone: string;
+  /** Present when collected at signup; may be unverified for email-first registration. */
+  phone?: string | null;
+  /** True when phone was verified via SMS/OTP before activation (phone-first path). */
+  phoneVerified?: boolean;
   accountType: RegistrationAccountType;
   type: 'email_activation';
   iat: number;

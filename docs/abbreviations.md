@@ -18,6 +18,8 @@
 | CLI | Command-line interface |
 | CNAME | DNS record that aliases one hostname to another |
 | COGS | Cost of goods sold; direct cost of a sale, including AI model usage |
+| ComReg | Commission for Communications Regulation; Irish regulator for SMS Sender IDs |
+| CRO | Companies Registration Office; Irish company number used for business KYC |
 | CORS | Cross-origin resource sharing; which browser origins may call the API |
 | CPM | Cost per thousand ad impressions |
 | CRUD | Create, read, update, delete |
@@ -95,6 +97,7 @@
 | SEO | Search engine optimization |
 | SES | Amazon Simple Email Service; optional transactional email adapter next to Brevo and SendGrid |
 | Shop Shelf | Free live listing cap per storefront; over-cap uses Keep Live |
+| SIDO | Sender ID Owner; ComReg registry role for a brand that sends SMS |
 | SKU | Stock-keeping unit; a priced product such as a boost, featured slot, or credit pack |
 | SLA | Service-level agreement; uptime or response-time promise |
 | SMS | Short message service |

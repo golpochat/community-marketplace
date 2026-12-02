@@ -18,7 +18,9 @@ import {
 import { authService } from "@/services/auth.service";
 import { formatIrishPhoneHint, normalizeIrishPhoneToE164 } from "@/lib/phone";
 
-type Step = "phone" | "otp" | "details" | "done";
+type Method = "email" | "phone";
+type PhoneStep = "phone" | "otp" | "details" | "done";
+type EmailStep = "details" | "done";
 
 function FormError({ message }: { message: string }) {
   return (
@@ -36,10 +38,38 @@ function FormSuccess({ message }: { message: string }) {
   );
 }
 
+function DonePanel({ email, success }: { email: string; success: string | null }) {
+  return (
+    <div className="mt-6 space-y-4">
+      {success && <FormSuccess message={success} />}
+      <p className="text-sm text-muted-foreground">
+        We sent an activation link to{" "}
+        <span className="font-medium text-foreground">{email}</span>. Open the email and click the
+        link to set your password and finish creating your account.
+      </p>
+      <p className="text-sm text-muted-foreground">
+        The link expires in 24 hours. Didn&apos;t receive it? Check your spam folder.
+      </p>
+      <Button variant="outline" className="w-full" asChild>
+        <Link href="/auth/login">Go to sign in</Link>
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Default: email-first signup (no SMS).
+ * Phone OTP path kept for concierge / pilot — open via ?method=phone or the secondary link.
+ */
 export function RegisterForm() {
   const searchParams = useSearchParams();
   const sellerIntent = parseRegistrationIntent(searchParams.get("intent")) === "seller";
-  const [step, setStep] = useState<Step>("phone");
+  const initialMethod: Method = searchParams.get("method") === "phone" ? "phone" : "email";
+
+  const [method, setMethod] = useState<Method>(initialMethod);
+  const [emailStep, setEmailStep] = useState<EmailStep>("details");
+  const [phoneStep, setPhoneStep] = useState<PhoneStep>("phone");
+
   const [phone, setPhone] = useState("");
   const [normalizedPhone, setNormalizedPhone] = useState("");
   const [code, setCode] = useState("");
@@ -57,6 +87,43 @@ export function RegisterForm() {
     }
   }, [sellerIntent]);
 
+  useEffect(() => {
+    setMethod(searchParams.get("method") === "phone" ? "phone" : "email");
+  }, [searchParams]);
+
+  function switchToPhone() {
+    setError(null);
+    setSuccess(null);
+    setMethod("phone");
+    setPhoneStep("phone");
+  }
+
+  function switchToEmail() {
+    setError(null);
+    setSuccess(null);
+    setMethod("email");
+    setEmailStep("details");
+  }
+
+  async function handleEmailRegister(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSuccess(null);
+    setLoading(true);
+    try {
+      const result = await authService.completeRegistration({
+        name,
+        email,
+      });
+      setSuccess(result.message);
+      setEmailStep("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registration failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -72,7 +139,7 @@ export function RegisterForm() {
       const result = await authService.sendOtp(e164);
       setNormalizedPhone(e164);
       setDevOtpCode(result.devCode ?? null);
-      setStep("otp");
+      setPhoneStep("otp");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send OTP");
     } finally {
@@ -87,7 +154,7 @@ export function RegisterForm() {
     try {
       const result = await authService.verifyOtp(normalizedPhone, code);
       setPhoneVerificationToken(result.phoneVerificationToken);
-      setStep("details");
+      setPhoneStep("details");
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP verification failed");
     } finally {
@@ -95,11 +162,10 @@ export function RegisterForm() {
     }
   }
 
-  async function handleCompleteRegistration(e: React.FormEvent) {
+  async function handlePhoneCompleteRegistration(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setSuccess(null);
-
     setLoading(true);
     try {
       const result = await authService.completeRegistration({
@@ -108,7 +174,7 @@ export function RegisterForm() {
         phoneVerificationToken,
       });
       setSuccess(result.message);
-      setStep("done");
+      setPhoneStep("done");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
@@ -116,14 +182,75 @@ export function RegisterForm() {
     }
   }
 
-  if (step === "phone") {
+  if (method === "email") {
+    if (emailStep === "done") {
+      return <DonePanel email={email} success={success} />;
+    }
+
+    return (
+      <form onSubmit={handleEmailRegister} className="mt-6 space-y-4">
+        {error && <FormError message={error} />}
+        <p className="text-sm text-muted-foreground">
+          {sellerIntent
+            ? "Create one account with your email. After activation you can continue to seller setup — phone verification will be required before you can sell."
+            : "Create one account with your email to buy and sell locally. Phone verification is required later before selling."}
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="name">Full name</Label>
+          <Input
+            id="name"
+            type="text"
+            required
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            {VERIFICATION_ONBOARDING_COPY.REGISTRATION_EMAIL_PRIVATE}
+          </p>
+        </div>
+        <Button type="submit" disabled={loading} className="w-full">
+          {loading ? "Sending activation email..." : "Create account"}
+        </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          Assisted signup?{" "}
+          <button
+            type="button"
+            className="font-medium text-primary hover:text-primary/90"
+            onClick={switchToPhone}
+          >
+            Register with phone verification
+          </button>
+        </p>
+      </form>
+    );
+  }
+
+  if (phoneStep === "phone") {
     return (
       <form onSubmit={handleSendOtp} className="mt-6 space-y-4">
         {error && <FormError message={error} />}
         <p className="text-sm text-muted-foreground">
-          {sellerIntent
-            ? "Create one account to buy and sell locally. After activation you can continue straight to seller setup."
-            : "One account to buy and sell locally. You can start selling anytime from your account."}
+          Phone verification path (assisted / pilot). Prefer{" "}
+          <button
+            type="button"
+            className="font-medium text-primary hover:text-primary/90"
+            onClick={switchToEmail}
+          >
+            email signup
+          </button>{" "}
+          for self-serve.
         </p>
         <div className="space-y-2">
           <IrishMobileFieldLabel htmlFor="phone" />
@@ -144,7 +271,7 @@ export function RegisterForm() {
     );
   }
 
-  if (step === "otp") {
+  if (phoneStep === "otp") {
     return (
       <form onSubmit={handleVerifyOtp} className="mt-6 space-y-4">
         <OtpPilotNotice devCode={devOtpCode} />
@@ -177,17 +304,17 @@ export function RegisterForm() {
     );
   }
 
-  if (step === "details") {
+  if (phoneStep === "details") {
     return (
-      <form onSubmit={handleCompleteRegistration} className="mt-6 space-y-4">
+      <form onSubmit={handlePhoneCompleteRegistration} className="mt-6 space-y-4">
         {error && <FormError message={error} />}
         <p className="text-sm text-muted-foreground">
           Last step — enter your details to create your SellNearby account.
         </p>
         <div className="space-y-2">
-          <Label htmlFor="name">Full name</Label>
+          <Label htmlFor="name-phone">Full name</Label>
           <Input
-            id="name"
+            id="name-phone"
             type="text"
             required
             autoComplete="name"
@@ -196,9 +323,9 @@ export function RegisterForm() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="email">Email address</Label>
+          <Label htmlFor="email-phone">Email address</Label>
           <Input
-            id="email"
+            id="email-phone"
             type="email"
             required
             autoComplete="email"
@@ -216,20 +343,5 @@ export function RegisterForm() {
     );
   }
 
-  return (
-    <div className="mt-6 space-y-4">
-      {success && <FormSuccess message={success} />}
-      <p className="text-sm text-muted-foreground">
-        We sent an activation link to{" "}
-        <span className="font-medium text-foreground">{email}</span>. Open the email and click the
-        link to set your password and finish creating your account.
-      </p>
-      <p className="text-sm text-muted-foreground">
-        The link expires in 24 hours. Didn&apos;t receive it? Check your spam folder.
-      </p>
-      <Button variant="outline" className="w-full" asChild>
-        <Link href="/auth/login">Go to sign in</Link>
-      </Button>
-    </div>
-  );
+  return <DonePanel email={email} success={success} />;
 }

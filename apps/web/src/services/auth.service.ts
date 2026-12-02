@@ -46,7 +46,8 @@ export const authService = {
   async completeRegistration(input: {
     name: string;
     email: string;
-    phoneVerificationToken: string;
+    /** Omit for email-first signup; required for phone-OTP registration path. */
+    phoneVerificationToken?: string;
     accountType?: RegistrationAccountType;
     sellerKind?: SellerRegistrationKind;
   }): Promise<CompleteRegistrationResponse> {

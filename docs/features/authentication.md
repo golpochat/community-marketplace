@@ -4,8 +4,10 @@
 
 ## Functional requirements
 
-- Phone OTP registration (verify phone before account creation)
+- **Email-first registration (default):** name + email → activation link → password; phone not required at signup
+- **Phone OTP registration (kept, secondary):** `/auth/register?method=phone` or “Register with phone verification” — verify phone before activation email (pilot SMS / on-screen codes until ComReg Sender ID is live)
 - Email activation JWT after `register/complete` (user created on activation with **password** + `confirmPassword`)
+- Selling / listing gates still require **phone verified** (SMS) when that path is enforced by seller verification
 - Default role **`MEMBER`** → redirect `/account` (`appTarget: web`)
 - Email/password and OTP login for existing users
 - Password forgot / reset / change endpoints
@@ -31,14 +33,21 @@
 
 ```mermaid
 flowchart TD
-  A[Enter phone] --> B{Phone already registered?}
+  start[Register] --> emailFirst[Email-first default]
+  start --> phonePath[Phone path method=phone]
+  emailFirst --> A1[Name + email]
+  A1 --> F[Activation email]
+  phonePath --> A[Enter phone]
+  A --> B{Phone already registered?}
   B -->|Yes| C[Sign in instead]
   B -->|No| D[OTP send + verify]
-  D --> E[Enter email]
-  E --> F[Activation email]
+  D --> E[Enter name + email]
+  E --> F
   F --> G[Click link]
-  G --> H[Set name + password]
-  H --> I[Account created + logged in]
+  G --> H[Set password]
+  H --> I[Account created]
+  I --> sell{Want to sell?}
+  sell -->|Yes| phoneGate[Require phone verified]
 ```
 
 ## Edge cases
@@ -53,7 +62,7 @@ flowchart TD
 
 ## Acceptance criteria
 
-- [ ] New user can register with phone OTP and activate email (password at activate → `MEMBER`)
+- [ ] New user can register email-first and activate (password at activate → `MEMBER`); phone path still works via `?method=phone`
 - [ ] Login returns correct redirect: MEMBER/SELLER/BUYER → `/account`; ADMIN → `/admin/dashboard`; SUPER_ADMIN → `/super-admin/dashboard`
 - [ ] Refresh rotates token and invalidates old refresh hash
 - [ ] Rate limits enforced on OTP endpoints
