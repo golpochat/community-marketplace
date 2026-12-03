@@ -105,6 +105,10 @@ export class ListingsService {
     return this.lifecycle.markSold(listingId, actorId, actorRole, input);
   }
 
+  markAvailableAgain(listingId: string, sellerId: string) {
+    return this.lifecycle.markAvailableAgain(listingId, sellerId);
+  }
+
   markSoldFromPayment(listingId: string, buyerId?: string) {
     if (buyerId) {
       return this.lifecycle.markSoldFromPaymentWithBuyer(listingId, buyerId);

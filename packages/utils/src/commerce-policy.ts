@@ -120,6 +120,8 @@ export const COMMERCE_PUBLIC_COPY = {
     'Listings at €{minPrice}+ need Stripe Connect before buyers can use Buy now. Cash and chat still work.',
   markSoldCloseChannelHint:
     'Pick how this sold. Card checkout is recorded automatically; cash or off-platform sales need this so we can track leak rate.',
+  markAvailableAgainHint:
+    'Use this when a cash or off-platform sale did not finish. Listings paid by card on SellNearby stay sold until refunded.',
   disputeReview:
     'Card checkout disputes are reviewed within 48 hours. Cash or collection arranged in chat is at your own risk. SellNearby is not an escrow service.',
   legalDraftNotice:

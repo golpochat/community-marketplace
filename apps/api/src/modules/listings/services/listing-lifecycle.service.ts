@@ -35,7 +35,7 @@ import { ListingReserveService } from './listing-reserve.service';
 type PrismaListingStatus = ListingStatus;
 
 /** Sellers may only re-activate listings that were previously approved and published. */
-const SELLER_SELF_ACTIVATE_FROM: ListingStatus[] = ['paused'];
+const SELLER_SELF_ACTIVATE_FROM: ListingStatus[] = ['paused', 'sold'];
 
 const ALLOWED_TRANSITIONS: Record<ListingStatus, ListingStatus[]> = {
   draft: ['pending_review', 'flagged'],
@@ -57,7 +57,7 @@ const ALLOWED_TRANSITIONS: Record<ListingStatus, ListingStatus[]> = {
   reserved: ['active', 'sold', 'paused', 'removed', 'flagged', 'under_investigation', 'suspended_seller'],
   paused: ['active', 'sold', 'ended', 'removed', 'expired', 'flagged', 'under_investigation', 'suspended_seller'],
   expired: ['active'],
-  sold: [],
+  sold: ['active'],
   ended: [],
   removed: ['expired', 'draft'],
   rejected: ['pending_review', 'draft'],
@@ -232,6 +232,58 @@ export class ListingLifecycleService {
     }).then(async (listing) => {
       await this.reserves.cancelOpenForListing(listingId, 'cancelled_seller');
       return listing;
+    });
+  }
+
+  /**
+   * Re-list a sold item when the sale did not complete (no-show, cash fell through).
+   * Blocked when a succeeded on-platform payment exists for the listing.
+   */
+  async markAvailableAgain(listingId: string, sellerId: string): Promise<Listing> {
+    const listing = await this.prisma.listing.findUnique({ where: { id: listingId } });
+    if (!listing) throw new NotFoundException(`Listing ${listingId} not found`);
+    if (listing.sellerId !== sellerId) {
+      throw new ForbiddenException('You can only modify your own listings');
+    }
+    if (listing.status !== 'sold') {
+      throw new BadRequestException('Only sold listings can be marked available again');
+    }
+
+    const paidSale = await this.prisma.payment.findFirst({
+      where: { listingId, status: 'succeeded' },
+      select: { id: true },
+    });
+    if (paidSale) {
+      throw new BadRequestException(
+        'This listing was paid for on SellNearby. It stays sold unless the payment is refunded — contact support if you need help.',
+      );
+    }
+
+    const now = new Date();
+    const pastExpiry = Boolean(listing.expiresAt && listing.expiresAt <= now);
+    const extraData = pastExpiry
+      ? {
+          packageType: 'FREE' as ListingPackageType,
+          isPaid: false,
+          expiresAt: computeExpiresAt(now, 'FREE'),
+          activatedAt: listing.activatedAt ?? now,
+        }
+      : undefined;
+
+    return this.transition({
+      listingId,
+      actorId: sellerId,
+      actorRole: 'SELLER',
+      toStatus: 'active',
+      changedByType: 'SELLER',
+      clearEndedAt: true,
+      extraData,
+      eventType: 'listing.resumed',
+      eventPayload: {
+        source: 'mark_available_again',
+        refreshedExpiry: pastExpiry,
+      },
+      reason: 'Sale did not complete — marked available again',
     });
   }
 
@@ -637,6 +689,7 @@ export class ListingLifecycleService {
     reason?: string;
     extraData?: Record<string, unknown>;
     setEndedAt?: boolean;
+    clearEndedAt?: boolean;
     skipOwnershipCheck?: boolean;
     eventType?: string;
     eventPayload?: Record<string, unknown>;
@@ -682,6 +735,9 @@ export class ListingLifecycleService {
     };
     if (params.setEndedAt) {
       data.endedAt = new Date();
+    }
+    if (params.clearEndedAt) {
+      data.endedAt = null;
     }
 
     const row = await this.prisma.$transaction(async (tx) => {

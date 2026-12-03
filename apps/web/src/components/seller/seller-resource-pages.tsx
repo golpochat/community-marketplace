@@ -13,6 +13,7 @@ import type {
 } from "@community-marketplace/types";
 import { SELLER_VERIFICATION_MESSAGES } from "@community-marketplace/types";
 import {
+  COMMERCE_PUBLIC_COPY,
   formatCurrency,
   formatListedAgo,
   formatLocationLabel,
@@ -278,6 +279,7 @@ export function SellerListingsPage() {
   const [boostDialogListingId, setBoostDialogListingId] = useState<string | null>(null);
   const [featuredDialogListingId, setFeaturedDialogListingId] = useState<string | null>(null);
   const [soldListingId, setSoldListingId] = useState<string | null>(null);
+  const [availableListingId, setAvailableListingId] = useState<string | null>(null);
   const [deleteListingId, setDeleteListingId] = useState<string | null>(null);
   const [boostsEnabled, setBoostsEnabled] = useState(true);
   const [featuredEnabled, setFeaturedEnabled] = useState(true);
@@ -349,6 +351,10 @@ export function SellerListingsPage() {
         case "sold":
           setActionId(null);
           setSoldListingId(listingId);
+          return;
+        case "available":
+          setActionId(null);
+          setAvailableListingId(listingId);
           return;
         case "end":
           await sellerService.endListing(listingId);
@@ -422,6 +428,28 @@ export function SellerListingsPage() {
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to mark listing as sold");
+    } finally {
+      setActionId(null);
+    }
+  }
+
+  async function handleAvailableConfirm() {
+    if (!availableListingId) return;
+    const listingId = availableListingId;
+    setActionId(listingId);
+    setError(null);
+    try {
+      await sellerService.markListingAvailableAgain(listingId);
+      setAvailableListingId(null);
+      feedback.success(
+        "Listing available again",
+        "Buyers can see and message you about this listing.",
+      );
+      await load();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to mark listing as available",
+      );
     } finally {
       setActionId(null);
     }
@@ -701,6 +729,21 @@ export function SellerListingsPage() {
           if (!actionId) setSoldListingId(null);
         }}
         onConfirm={(closeChannel) => void handleSoldConfirm(closeChannel)}
+      />
+      <ConfirmDialog
+        open={availableListingId != null}
+        title="Mark as available again?"
+        message={
+          availableListingId
+            ? `Put “${listings.find((item) => item.id === availableListingId)?.title ?? "this listing"}” back on sale? ${COMMERCE_PUBLIC_COPY.markAvailableAgainHint}`
+            : COMMERCE_PUBLIC_COPY.markAvailableAgainHint
+        }
+        confirmLabel="Mark as available"
+        loading={Boolean(availableListingId && actionId === availableListingId)}
+        onCancel={() => {
+          if (!actionId) setAvailableListingId(null);
+        }}
+        onConfirm={() => void handleAvailableConfirm()}
       />
       <ConfirmDialog
         open={deleteListingId != null}

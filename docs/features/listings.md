@@ -34,6 +34,7 @@ flowchart TD
 |------|----------|
 | Ban by admin | Hidden from search, seller notified |
 | Sold listing | No new payments |
+| Sale fell through | Seller may `POST .../available` to return `sold` → `active` when there is no succeeded on-platform payment; card-paid sales stay sold until refunded |
 | Report listing | Creates moderation report |
 
 ## Acceptance criteria

@@ -79,6 +79,12 @@ export const sellerService = {
     });
   },
 
+  markListingAvailableAgain(id: string) {
+    return apiClient<Listing>(`${WEB_API_ROUTES.seller.listings}/${id}/available`, {
+      method: 'POST',
+    });
+  },
+
   submitForReview(id: string) {
     return apiClient<Listing>(`${WEB_API_ROUTES.seller.listings}/${id}/submit`, { method: 'POST' });
   },

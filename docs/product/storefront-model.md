@@ -103,7 +103,7 @@ Applies to the **account**, not per storefront.
 | `pending_review` | No (withdraw → `draft` allowed) | Cancel review |
 | `active` | **No** | **Pause** |
 | `paused` | **No** | Resume or **End** |
-| `sold` / `ended` | **No** | Historical record |
+| `sold` / `ended` | **No** | Historical record; seller may return `sold` → `active` when there is no succeeded card payment (`POST .../available`) |
 | `removed` | No | Admin only |
 
 **Terminology**

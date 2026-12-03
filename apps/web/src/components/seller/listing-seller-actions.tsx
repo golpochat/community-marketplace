@@ -26,6 +26,7 @@ export type SellerListingAction =
   | 'pause'
   | 'resume'
   | 'sold'
+  | 'available'
   | 'end'
   | 'renew'
   | 'upgrade'
@@ -199,6 +200,17 @@ export function ListingSellerActions({
       );
       break;
     case 'sold':
+      actions.push(
+        <IconActionButton
+          key="available"
+          icon="check"
+          label="Mark as available again"
+          disabled={busy}
+          onClick={() => onAction(listing.id, 'available')}
+        />,
+        duplicateButton('duplicate'),
+      );
+      break;
     case 'ended':
       actions.push(duplicateButton('duplicate'));
       break;

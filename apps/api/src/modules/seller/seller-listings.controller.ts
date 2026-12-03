@@ -197,6 +197,12 @@ export class SellerListingsController {
     return this.listingsService.markSold(id, user.id, user.role, body);
   }
 
+  @RequirePermissions(PERMISSIONS.EDIT_LISTING)
+  @Post(':id/available')
+  markAvailableAgain(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
+    return this.listingsService.markAvailableAgain(id, user.id);
+  }
+
   @RequirePermissions(PERMISSIONS.ARCHIVE_LISTING)
   @Post(':id/archive')
   archive(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {

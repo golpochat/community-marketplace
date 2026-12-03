@@ -75,8 +75,9 @@ Enterprise listings module backed by PostgreSQL (Prisma), Cloudflare R2 media up
 | `PATCH` | `/seller/listings/:id` | `edit_listing` | Update own listing |
 | `DELETE` | `/seller/listings/:id` | `delete_listing` | Delete own listing |
 | `POST` | `/seller/listings/:id/sold` | `edit_listing` | Mark as sold |
+| `POST` | `/seller/listings/:id/available` | `edit_listing` | Mark sold listing available again (blocked if a succeeded card payment exists) |
 | `POST` | `/seller/listings/:id/archive` | `archive_listing` | Archive listing |
-| `POST` | `/seller/listings/:id/unarchive` | `archive_listing` | Restore to active |
+| `POST` | `/seller/listings/:id/unarchive` | `archive_listing` | Resume a paused listing to active |
 
 **Admin override:** `ADMIN` / `SUPER_ADMIN` with `edit_listing` / `delete_listing` may modify any listing.
 
