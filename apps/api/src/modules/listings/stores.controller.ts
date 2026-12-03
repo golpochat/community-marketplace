@@ -8,12 +8,24 @@ import { StoresService } from './services/stores.service';
 export class StoresController {
   constructor(private readonly storesService: StoresService) {}
 
-  /** Must stay above `:slug` so "featured" is not parsed as a store slug. */
+  /** Must stay above `:slug` so static paths are not parsed as store slugs. */
   @Get('featured')
   getFeaturedStores(@Query('limit') limit?: string) {
     const parsed = limit ? parseInt(limit, 10) : 6;
     return this.storesService.findFeatured(
       Number.isFinite(parsed) ? parsed : 6,
+    );
+  }
+
+  /** Sitemap / discovery: slugs for stores with at least one active listing. */
+  @Get('index')
+  getStoreIndex(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.storesService.findIndexForSitemap(
+      page ? parseInt(page, 10) : 1,
+      limit ? parseInt(limit, 10) : 100,
     );
   }
 

@@ -7,6 +7,10 @@ import { Logo } from '@/components/brand/logo';
 const FOOTER_LINKS = {
   marketplace: [
     { href: '/listings', label: 'Browse listings' },
+    { href: '/listings/dublin', label: 'Dublin listings' },
+    { href: '/listings/cork', label: 'Cork listings' },
+    { href: '/listings/galway', label: 'Galway listings' },
+    { href: '/listings/limerick', label: 'Limerick listings' },
     { href: '/auth/register?intent=seller', label: 'Start selling' },
     { href: '/guides', label: 'Selling guides' },
     { href: '/local', label: 'Sell by county' },

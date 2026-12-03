@@ -3,6 +3,7 @@ import type { MetadataRoute } from 'next';
 
 import { normalizePaginated } from '@/lib/normalize-api-response';
 import { buildListingPath } from '@/lib/listing-slug';
+import { buildStoreCanonicalPath } from '@/lib/seo/canonical';
 import { getAppUrl } from '@/lib/site-url';
 
 import { STATIC_SITEMAP_PATHS } from './constants';
@@ -12,6 +13,13 @@ import { LISTING_LOCATIONS, buildListingLocationPath } from './content/locations
 
 const SITEMAP_LISTING_PAGE_SIZE = 100;
 const SITEMAP_MAX_LISTING_PAGES = 500;
+const SITEMAP_STORE_PAGE_SIZE = 100;
+const SITEMAP_MAX_STORE_PAGES = 100;
+
+interface StoreSitemapRow {
+  slug: string;
+  updatedAt: string;
+}
 
 function getInternalApiBase(): string {
   const internal = process.env.INTERNAL_API_URL;
@@ -65,6 +73,32 @@ async function fetchCategories(): Promise<Category[]> {
   return json?.data ?? [];
 }
 
+async function fetchAllPublicStores(): Promise<StoreSitemapRow[]> {
+  const stores: StoreSitemapRow[] = [];
+  let page = 1;
+  let total = Number.POSITIVE_INFINITY;
+
+  while (stores.length < total && page <= SITEMAP_MAX_STORE_PAGES) {
+    const json = await fetchJson<
+      ApiResponse<PaginatedResult<StoreSitemapRow> | StoreSitemapRow[]>
+    >(`/stores/index?page=${page}&limit=${SITEMAP_STORE_PAGE_SIZE}`);
+    if (!json) break;
+
+    const batch = normalizePaginated<StoreSitemapRow>(json, {
+      page,
+      limit: SITEMAP_STORE_PAGE_SIZE,
+    });
+
+    if (batch.data.length === 0) break;
+
+    stores.push(...batch.data);
+    total = batch.meta.total;
+    page += 1;
+  }
+
+  return stores;
+}
+
 function toSitemapEntry(
   path: string,
   lastModified?: Date,
@@ -90,7 +124,11 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     ),
   );
 
-  const [listings, categories] = await Promise.all([fetchAllActiveListings(), fetchCategories()]);
+  const [listings, categories, stores] = await Promise.all([
+    fetchAllActiveListings(),
+    fetchCategories(),
+    fetchAllPublicStores(),
+  ]);
 
   for (const location of LISTING_LOCATIONS) {
     entries.push(
@@ -143,6 +181,17 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
         listing.updatedAt ? new Date(listing.updatedAt) : new Date(listing.createdAt),
         'daily',
         0.8,
+      ),
+    );
+  }
+
+  for (const store of stores) {
+    entries.push(
+      toSitemapEntry(
+        buildStoreCanonicalPath(store.slug),
+        store.updatedAt ? new Date(store.updatedAt) : now,
+        'weekly',
+        0.7,
       ),
     );
   }

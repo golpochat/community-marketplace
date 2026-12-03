@@ -33,6 +33,9 @@ export class NotificationEventsListener implements OnModuleInit {
     this.eventBus.subscribe('payment.refund_requested', (e) =>
       void this.onRefundRequested(e.payload),
     );
+    this.eventBus.subscribe('payment.refund_rejected', (e) =>
+      void this.onRefundRejected(e.payload),
+    );
     this.eventBus.subscribe('payment.disputed', (e) => void this.onPaymentDisputed(e.payload));
     this.eventBus.subscribe('listing.created', (e) => void this.onListingCreated(e.payload));
     this.eventBus.subscribe('seller.verification_nudge', (e) =>
@@ -199,32 +202,42 @@ export class NotificationEventsListener implements OnModuleInit {
 
   private async onPaymentRefunded(payload: Record<string, unknown>) {
     const paymentId = payload.paymentId as string;
-    const payment = await this.prisma.payment.findUnique({
-      where: { id: paymentId },
-      select: { buyerId: true, sellerId: true },
-    });
-    if (!payment) return;
+    const ctx = await this.resolveRefundNotifyContext(payload, paymentId);
+    if (!ctx) return;
 
     await Promise.all([
       this.dispatcher.dispatch({
-        userId: payment.buyerId,
+        userId: ctx.buyerId,
         type: 'payment_refunded',
-        templateKey: 'payment_failed',
-        variables: { title: 'Refund processed', message: 'Your refund has been processed.' },
-        channels: ['in_app'],
+        templateKey: 'refund_processed_buyer',
+        variables: {
+          listing_title: ctx.listingTitle,
+          amount: ctx.amountLabel,
+        },
+        actionUrl: '/account/purchases',
+        channels: ['in_app', 'push', 'email'],
       }),
       this.dispatcher.dispatch({
-        userId: payment.sellerId,
+        userId: ctx.sellerId,
         type: 'payment_refunded',
-        templateKey: 'refund_requested',
-        channels: ['in_app'],
+        templateKey: 'refund_processed_seller',
+        variables: {
+          listing_title: ctx.listingTitle,
+          amount: ctx.amountLabel,
+        },
+        actionUrl: '/account/earnings',
+        channels: ['in_app', 'push', 'email'],
       }),
     ]);
   }
 
   private async onRefundRequested(payload: Record<string, unknown>) {
-    const sellerId = payload.sellerId as string;
-    const buyerId = payload.buyerId as string | undefined;
+    const paymentId = payload.paymentId as string | undefined;
+    const ctx = await this.resolveRefundNotifyContext(payload, paymentId);
+    const sellerId = (payload.sellerId as string | undefined) ?? ctx?.sellerId;
+    const buyerId = (payload.buyerId as string | undefined) ?? ctx?.buyerId;
+    const listingTitle = ctx?.listingTitle ?? 'your listing';
+    const amountLabel = ctx?.amountLabel ?? 'the purchase amount';
     const tasks: Promise<unknown>[] = [];
 
     if (sellerId) {
@@ -234,8 +247,8 @@ export class NotificationEventsListener implements OnModuleInit {
           type: 'system',
           templateKey: 'refund_requested',
           variables: {
-            title: 'Refund requested',
-            message: 'A buyer requested a refund on one of your sales. We will review it shortly.',
+            listing_title: listingTitle,
+            amount: amountLabel,
           },
           actionUrl: '/account/earnings',
           channels: ['in_app', 'push', 'email'],
@@ -250,9 +263,8 @@ export class NotificationEventsListener implements OnModuleInit {
           type: 'system',
           templateKey: 'refund_request_received',
           variables: {
-            title: 'Refund request received',
-            message:
-              'We received your refund request. An admin will review it within 48 hours. You can track it under Purchases.',
+            listing_title: listingTitle,
+            amount: amountLabel,
           },
           actionUrl: '/account/purchases',
           channels: ['in_app', 'push', 'email'],
@@ -261,6 +273,103 @@ export class NotificationEventsListener implements OnModuleInit {
     }
 
     if (tasks.length) await Promise.all(tasks);
+  }
+
+  private async onRefundRejected(payload: Record<string, unknown>) {
+    const paymentId = payload.paymentId as string | undefined;
+    const ctx = await this.resolveRefundNotifyContext(payload, paymentId);
+    if (!ctx) return;
+
+    const reason = typeof payload.reason === 'string' ? payload.reason.trim() : '';
+    const reasonSuffix = reason ? `: ${reason}` : '';
+
+    await Promise.all([
+      this.dispatcher.dispatch({
+        userId: ctx.buyerId,
+        type: 'system',
+        templateKey: 'refund_rejected_buyer',
+        variables: {
+          listing_title: ctx.listingTitle,
+          amount: ctx.amountLabel,
+          reason_suffix: reasonSuffix,
+        },
+        actionUrl: '/account/purchases',
+        channels: ['in_app', 'push', 'email'],
+      }),
+      this.dispatcher.dispatch({
+        userId: ctx.sellerId,
+        type: 'system',
+        templateKey: 'refund_rejected_seller',
+        variables: {
+          listing_title: ctx.listingTitle,
+          amount: ctx.amountLabel,
+        },
+        actionUrl: '/account/earnings',
+        channels: ['in_app', 'push', 'email'],
+      }),
+    ]);
+  }
+
+  private async resolveRefundNotifyContext(
+    payload: Record<string, unknown>,
+    paymentId?: string,
+  ): Promise<{
+    buyerId: string;
+    sellerId: string;
+    listingTitle: string;
+    amountLabel: string;
+  } | null> {
+    const listingId = payload.listingId as string | undefined;
+    let buyerId = payload.buyerId as string | undefined;
+    let sellerId = payload.sellerId as string | undefined;
+    let amount =
+      typeof payload.amount === 'number'
+        ? payload.amount
+        : typeof payload.amount === 'string'
+          ? Number(payload.amount)
+          : undefined;
+    let currency =
+      typeof payload.currency === 'string' && payload.currency.length === 3
+        ? payload.currency
+        : 'EUR';
+    let listingTitle: string | undefined;
+
+    if (paymentId) {
+      const payment = await this.prisma.payment.findUnique({
+        where: { id: paymentId },
+        select: {
+          buyerId: true,
+          sellerId: true,
+          amount: true,
+          currency: true,
+          listing: { select: { title: true } },
+        },
+      });
+      if (payment) {
+        buyerId = buyerId ?? payment.buyerId;
+        sellerId = sellerId ?? payment.sellerId;
+        amount = amount ?? Number(payment.amount);
+        currency = payment.currency || currency;
+        listingTitle = payment.listing.title;
+      }
+    }
+
+    if (!listingTitle && listingId) {
+      const listing = await this.prisma.listing.findUnique({
+        where: { id: listingId },
+        select: { title: true },
+      });
+      listingTitle = listing?.title;
+    }
+
+    if (!buyerId || !sellerId) return null;
+
+    return {
+      buyerId,
+      sellerId,
+      listingTitle: listingTitle?.trim() || 'your listing',
+      amountLabel: formatNotifyMoney(amount ?? 0, currency),
+    };
   }
 
   private async onPaymentDisputed(payload: Record<string, unknown>) {
@@ -892,5 +1001,13 @@ export class NotificationEventsListener implements OnModuleInit {
       },
       channels: ['in_app', 'push'],
     });
+  }
+}
+
+function formatNotifyMoney(amount: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat('en-IE', { style: 'currency', currency }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`;
   }
 }

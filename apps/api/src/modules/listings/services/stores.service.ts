@@ -119,6 +119,43 @@ export class StoresService {
     }));
   }
 
+  /**
+   * Public index for sitemap / discovery: stores with ≥1 active listing
+   * whose owner is not suspended.
+   */
+  async findIndexForSitemap(page = 1, limit = 100) {
+    const safePage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
+    const safeLimit = Math.min(Math.max(Number.isFinite(limit) ? Math.floor(limit) : 100, 1), 100);
+    const where: Prisma.StoreWhereInput = {
+      user: { sellerStatus: { not: 'suspended' } },
+      listings: { some: { status: 'active' } },
+    };
+
+    const [rows, total] = await Promise.all([
+      this.prisma.store.findMany({
+        where,
+        orderBy: { updatedAt: 'desc' },
+        skip: (safePage - 1) * safeLimit,
+        take: safeLimit,
+        select: { slug: true, updatedAt: true },
+      }),
+      this.prisma.store.count({ where }),
+    ]);
+
+    return {
+      data: rows.map((row) => ({
+        slug: row.slug,
+        updatedAt: row.updatedAt.toISOString(),
+      })),
+      meta: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / safeLimit)),
+      },
+    };
+  }
+
   async getBySlug(slug: string): Promise<SellerStorefront> {
     const context = await this.resolveStoreContext(slug);
     if (!context) {

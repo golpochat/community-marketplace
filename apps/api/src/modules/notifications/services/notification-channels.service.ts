@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import {
+  APP_SHORT_NAME,
+  buildNotificationEmailHtml,
+} from '@community-marketplace/config';
 import type { NotificationPreferences } from '@community-marketplace/types';
 
 import { PrismaService } from '../../../database/prisma.service';
@@ -43,12 +47,20 @@ export class EmailChannelService {
       if (!(await this.rateLimit.checkProviderLimit(provider.id))) continue;
 
       const result = await this.delivery.deliverWithRetry(provider.id, input.notificationId, async () => {
+        const branded = buildNotificationEmailHtml({
+          title: input.title,
+          message: input.message,
+          actionUrl: input.actionUrl,
+          webAppUrl: process.env.WEB_APP_URL ?? 'https://sellnearby.ie',
+          supportEmail: process.env.SUPPORT_EMAIL ?? 'support@sellnearby.ie',
+          appName: APP_SHORT_NAME,
+        });
         const sendResult = await this.email.send(
           {
             to: user.email,
             subject: input.title,
-            html: `<p>${input.message}</p>`,
-            text: input.message,
+            html: branded.html,
+            text: branded.text,
           },
           'EmailChannelService',
         );

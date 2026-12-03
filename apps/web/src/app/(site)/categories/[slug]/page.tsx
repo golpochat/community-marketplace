@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
@@ -12,9 +13,15 @@ import {
   buildCategoryMetadata,
   filtersToParamsKey,
 } from '@/lib/seo/browse-metadata';
+import {
+  LISTING_LOCATIONS,
+  buildListingLocationPath,
+} from '@/lib/seo/content/locations';
 import { fetchBrowsePage, fetchCategoryBySlug } from '@/lib/server-browse';
 import { BROWSE_RESULTS_GRID_CLASS } from '@/lib/listing-browse-layout';
 import { SITE_PAGE_CLASS } from '@/lib/page-layout';
+
+const CATEGORY_CITY_HUBS = ['dublin', 'cork', 'galway', 'limerick'] as const;
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -53,6 +60,15 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     categories,
   );
 
+  const cityHubs = CATEGORY_CITY_HUBS.map((slug) =>
+    LISTING_LOCATIONS.find((location) => location.slug === slug),
+  ).filter((location): location is NonNullable<typeof location> => Boolean(location));
+
+  const pageDescription =
+    category.description?.trim() && category.description.trim().length >= 60
+      ? category.description.trim()
+      : `Browse ${category.name.toLowerCase()} for sale from local sellers across Ireland on SellNearby. Free to list — find second-hand deals near you.`;
+
   return (
     <>
       <PaginationRelLinks prevPath={pagination.prevPath} nextPath={pagination.nextPath} />
@@ -74,14 +90,39 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           initialFiltersKey={initialFiltersKey}
           pathCategoryId={category.id}
           pageTitle={`${category.name} for sale`}
-          pageDescription={
-            category.description?.trim() ||
-            `Browse ${category.name.toLowerCase()} from trusted local sellers in Ireland.`
-          }
+          pageDescription={pageDescription}
           adsContext="category"
         />
       </Suspense>
-      <div className="mx-auto max-w-6xl px-4 pb-12 md:px-6">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 pb-12 md:px-6">
+        <nav
+          aria-label={`Browse ${category.name} by area`}
+          className="rounded-xl border border-border bg-muted/30 p-4 text-sm"
+        >
+          <p className="font-semibold text-foreground">Browse by area</p>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+            {cityHubs.map((location) => (
+              <li key={`${location.slug}-category`}>
+                <Link
+                  href={`/categories/${category.slug}?area=${encodeURIComponent(location.browseArea)}`}
+                  className="hover:text-primary"
+                >
+                  {category.name} in {location.name}
+                </Link>
+              </li>
+            ))}
+            {cityHubs.map((location) => (
+              <li key={`${location.slug}-hub`}>
+                <Link
+                  href={buildListingLocationPath(location.slug)}
+                  className="hover:text-primary"
+                >
+                  All {location.name} listings
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <ContentHubLinks variant="compact" />
       </div>
     </>

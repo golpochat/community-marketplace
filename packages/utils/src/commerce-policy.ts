@@ -91,11 +91,11 @@ export function formatSellerFeeDisclosure(info: SellerPlatformFeeInfo): string {
 
 export const COMMERCE_PUBLIC_COPY = {
   browseDescription:
-    'Discover items from trusted local sellers across Ireland on SellNearby — free to list, optional card checkout.',
+    'Buy and sell locally across Ireland on SellNearby — free to list, optional card checkout.',
   heroBody:
-    'Discover local listings, message sellers safely, and keep trade in your neighbourhood. Listing is free. Card checkout is optional — sellers pay a service fee only when a buyer pays by card.',
+    'Buy and sell locally across Ireland — discover neighbourhood listings, message sellers safely, and keep trade nearby. Listing is free. Card checkout is optional — sellers pay a service fee only when a buyer pays by card.',
   ogDescription:
-    "Ireland's trusted community marketplace. Free to list and message. Optional card checkout with seller payouts — no listing fee.",
+    'Buy and sell locally in Ireland on SellNearby. Free to list and message. Optional card checkout with seller payouts — no listing fee.',
   llmsTagline:
     "Ireland's community marketplace — buy and sell locally. Free to list; seller service fee on card payouts only.",
   aboutMeta:
@@ -190,7 +190,7 @@ export function buildLocationBrowseDescription(
   county: string,
   appName: string,
 ): string {
-  return `Browse second-hand items in ${place}, ${county}. Free to list; cash collection has no seller service fee — furniture, electronics, and more on ${appName}.`;
+  return `Buy and sell second-hand items in ${place}, ${county}. Free to list; cash collection has no seller service fee — furniture, electronics, and more on ${appName}.`;
 }
 
 /** User-facing product copy must not claim a commission-free marketplace. */

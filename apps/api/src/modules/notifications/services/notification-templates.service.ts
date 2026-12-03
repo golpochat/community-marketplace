@@ -165,7 +165,8 @@ const DEFAULT_TEMPLATES: NotificationTemplateInput[] = [
   {
     key: 'seller_verification_nudge',
     titleTemplate: 'Complete seller verification',
-    bodyTemplate: '{{message}}',
+    bodyTemplate:
+      '{{message}}\n\nFinish seller verification on SellNearby to remove the 5-listing limit and build buyer trust. It only takes a few minutes.',
     channel: 'email',
     variables: ['message'],
   },
@@ -221,28 +222,98 @@ const DEFAULT_TEMPLATES: NotificationTemplateInput[] = [
   {
     key: 'refund_requested',
     titleTemplate: 'Refund requested',
-    bodyTemplate: 'A buyer requested a refund on one of your sales. We will review it shortly.',
+    bodyTemplate:
+      'A buyer requested a refund of {{amount}} for "{{listing_title}}". We will review it shortly.',
     channel: 'in_app',
+    variables: ['listing_title', 'amount'],
   },
   {
     key: 'refund_requested',
     titleTemplate: 'Refund requested',
-    bodyTemplate: 'A buyer requested a refund on one of your sales. We will review it within 48 hours.',
+    bodyTemplate:
+      'A buyer requested a refund of {{amount}} for "{{listing_title}}". We will review it within 48 hours. Check Earnings for the sale.',
     channel: 'email',
+    variables: ['listing_title', 'amount'],
   },
   {
     key: 'refund_request_received',
     titleTemplate: 'Refund request received',
     bodyTemplate:
-      'We received your refund request. An admin will review it within 48 hours. Track it under Purchases.',
+      'We received your refund request of {{amount}} for "{{listing_title}}". An admin will review it within 48 hours. Track it under Purchases.',
     channel: 'in_app',
+    variables: ['listing_title', 'amount'],
   },
   {
     key: 'refund_request_received',
     titleTemplate: 'Refund request received',
     bodyTemplate:
-      'We received your refund request. An admin will review it within 48 hours. You can track status under Purchases on SellNearby.',
+      'We received your refund request of {{amount}} for "{{listing_title}}". An admin will review it within 48 hours. Track status under Purchases on SellNearby.',
     channel: 'email',
+    variables: ['listing_title', 'amount'],
+  },
+  {
+    key: 'refund_processed_buyer',
+    titleTemplate: 'Refund approved',
+    bodyTemplate:
+      'Your refund of {{amount}} for "{{listing_title}}" was approved. The card refund is on the way (usually a few business days).',
+    channel: 'in_app',
+    variables: ['listing_title', 'amount'],
+  },
+  {
+    key: 'refund_processed_buyer',
+    titleTemplate: 'Refund approved',
+    bodyTemplate:
+      'Your refund of {{amount}} for "{{listing_title}}" was approved. Funds return to your original payment method in a few business days. Details are under Purchases.',
+    channel: 'email',
+    variables: ['listing_title', 'amount'],
+  },
+  {
+    key: 'refund_processed_seller',
+    titleTemplate: 'Refund approved',
+    bodyTemplate:
+      'A refund of {{amount}} for "{{listing_title}}" was approved. That amount is reversed from your sale earnings.',
+    channel: 'in_app',
+    variables: ['listing_title', 'amount'],
+  },
+  {
+    key: 'refund_processed_seller',
+    titleTemplate: 'Refund approved',
+    bodyTemplate:
+      'A refund of {{amount}} for "{{listing_title}}" was approved and reversed from your sale. Check Earnings for the updated balance.',
+    channel: 'email',
+    variables: ['listing_title', 'amount'],
+  },
+  {
+    key: 'refund_rejected_buyer',
+    titleTemplate: 'Refund request declined',
+    bodyTemplate:
+      'Your refund request of {{amount}} for "{{listing_title}}" was declined{{reason_suffix}}. See Purchases for status.',
+    channel: 'in_app',
+    variables: ['listing_title', 'amount', 'reason_suffix'],
+  },
+  {
+    key: 'refund_rejected_buyer',
+    titleTemplate: 'Refund request declined',
+    bodyTemplate:
+      'Your refund request of {{amount}} for "{{listing_title}}" was declined{{reason_suffix}}. You can open a dispute from Purchases if you still need help.',
+    channel: 'email',
+    variables: ['listing_title', 'amount', 'reason_suffix'],
+  },
+  {
+    key: 'refund_rejected_seller',
+    titleTemplate: 'Refund request declined',
+    bodyTemplate:
+      'The refund request of {{amount}} for "{{listing_title}}" was declined. The sale stands.',
+    channel: 'in_app',
+    variables: ['listing_title', 'amount'],
+  },
+  {
+    key: 'refund_rejected_seller',
+    titleTemplate: 'Refund request declined',
+    bodyTemplate:
+      'The refund request of {{amount}} for "{{listing_title}}" was declined. No money was moved. Check Earnings if needed.',
+    channel: 'email',
+    variables: ['listing_title', 'amount'],
   },
   {
     key: 'admin_broadcast',
@@ -298,10 +369,19 @@ export class NotificationTemplatesService implements OnModuleInit {
 
   async onModuleInit() {
     for (const template of DEFAULT_TEMPLATES) {
-      const existing = await this.prisma.notificationTemplate.findFirst({
-        where: { key: template.key, channel: template.channel, version: 1 },
+      const latest = await this.prisma.notificationTemplate.findFirst({
+        where: { key: template.key, channel: template.channel },
+        orderBy: { version: 'desc' },
       });
-      if (!existing) {
+      if (!latest) {
+        await this.create(template);
+        continue;
+      }
+      // Bump when default copy changes so prod picks up richer refund/payment templates.
+      if (
+        latest.titleTemplate !== template.titleTemplate ||
+        latest.bodyTemplate !== template.bodyTemplate
+      ) {
         await this.create(template);
       }
     }

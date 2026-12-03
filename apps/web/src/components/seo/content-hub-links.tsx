@@ -4,15 +4,24 @@ import { Button } from '@community-marketplace/ui';
 
 import { GUIDE_ARTICLES, buildGuidePath } from '@/lib/seo/content/guides';
 import { IRISH_COUNTIES, buildLocalCountyPath } from '@/lib/seo/content/counties';
+import {
+  LISTING_LOCATIONS,
+  buildListingLocationPath,
+} from '@/lib/seo/content/locations';
 
 interface ContentHubLinksProps {
   /** Show compact variant for embedding in browse/category footers. */
   variant?: 'full' | 'compact';
 }
 
+const CITY_HUB_SLUGS = ['dublin', 'cork', 'galway', 'limerick'] as const;
+
 export function ContentHubLinks({ variant = 'full' }: ContentHubLinksProps) {
   const featuredCounties = IRISH_COUNTIES.slice(0, 6);
   const featuredGuides = GUIDE_ARTICLES.slice(0, 3);
+  const cityHubs = CITY_HUB_SLUGS.map(
+    (slug) => LISTING_LOCATIONS.find((location) => location.slug === slug),
+  ).filter((location): location is NonNullable<typeof location> => Boolean(location));
 
   if (variant === 'compact') {
     return (
@@ -22,6 +31,13 @@ export function ContentHubLinks({ variant = 'full' }: ContentHubLinksProps) {
       >
         <p className="font-semibold text-foreground">Explore more</p>
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+          {cityHubs.map((location) => (
+            <li key={location.slug}>
+              <Link href={buildListingLocationPath(location.slug)} className="hover:text-primary">
+                {location.name} listings
+              </Link>
+            </li>
+          ))}
           <li>
             <Link href="/guides" className="hover:text-primary">
               Selling guides

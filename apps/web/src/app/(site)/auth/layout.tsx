@@ -8,8 +8,6 @@ export const metadata: Metadata = {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-4 sm:py-6">
-      <div className="w-full max-w-md">{children}</div>
-    </div>
+    <div className="mx-auto w-full max-w-md px-4 py-12 sm:py-16">{children}</div>
   );
 }

@@ -50,9 +50,7 @@ export function buildBrowseMetadata(
     description = `Search ${category.name.toLowerCase()} listings matching "${q}" from verified local sellers in Ireland.`;
   } else if (category) {
     title = `${category.name} for sale`;
-    description =
-      category.description?.trim() ||
-      `Browse ${category.name.toLowerCase()} for sale from local sellers in your community on ${APP_NAME}.`;
+    description = resolveCategorySeoDescription(category);
   } else if (q) {
     title = `Search: ${q}`;
     description = `Find "${q}" from trusted sellers near you on ${APP_NAME}.`;
@@ -85,30 +83,40 @@ export function buildBrowseMetadata(
   };
 }
 
+function resolveCategorySeoDescription(category: Category): string {
+  const raw = category.description?.trim();
+  if (raw && raw.length >= 60) return raw;
+  return `Browse ${category.name.toLowerCase()} for sale from local sellers across Ireland on ${APP_NAME}. Free to list — find second-hand deals near you.`;
+}
+
 export function buildCategoryMetadata(
   category: Category,
   params: Record<string, string | string[] | undefined> = {},
 ): Metadata {
-  const description =
-    category.description?.trim() ||
-    `Browse ${category.name.toLowerCase()} for sale from local sellers in Ireland on ${APP_NAME}.`;
+  const area = readParam(params, 'area');
+  const description = area
+    ? `${category.name} for sale in ${area} from local sellers on ${APP_NAME}. Free to list — browse second-hand deals nearby.`
+    : resolveCategorySeoDescription(category);
   const page = readParam(params, 'page');
   const pageSuffix = page && page !== '1' ? ` – Page ${page}` : '';
   const canonical = buildBrowseCanonicalPath({ ...params, category: category.slug });
+  const title = area
+    ? `${category.name} for sale in ${area}`
+    : `${category.name} for sale`;
 
   return {
-    title: `${category.name} for sale${pageSuffix}`,
+    title: `${title}${pageSuffix}`,
     description,
     ...canonicalMetadata(canonical),
     openGraph: {
-      title: `${category.name} for sale${pageSuffix}`,
+      title: `${title}${pageSuffix}`,
       description,
       url: canonical,
       images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       ...DEFAULT_TWITTER,
-      title: `${category.name} for sale${pageSuffix}`,
+      title: `${title}${pageSuffix}`,
       description,
     },
   };

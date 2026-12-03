@@ -154,11 +154,18 @@ export const sellerService = {
   },
 
   /** Presign + PUT with limited concurrency, then one confirm keeping file order. */
-  async uploadListingImages(listingId: string, files: File[]): Promise<ListingImage[]> {
+  async uploadListingImages(
+    listingId: string,
+    files: File[],
+    options?: { onProgress?: (done: number, total: number) => void },
+  ): Promise<ListingImage[]> {
     if (files.length === 0) return [];
 
     const concurrency = 3;
     const keys: string[] = new Array(files.length);
+    let completed = 0;
+    const total = files.length;
+    options?.onProgress?.(0, total);
 
     for (let start = 0; start < files.length; start += concurrency) {
       const slice = files.slice(start, start + concurrency);
@@ -171,6 +178,8 @@ export const sellerService = {
             throw new Error(USER_FACING_ERRORS.photoUpload);
           }
           keys[index] = upload.key;
+          completed += 1;
+          options?.onProgress?.(completed, total);
         }),
       );
     }

@@ -11,7 +11,7 @@ import { canonicalMetadata } from '@/lib/seo/canonical';
 import { DEFAULT_OG_IMAGE, DEFAULT_TWITTER } from '@/lib/seo/og-default';
 
 export function buildLocationBrowseMetadata(location: ListingLocation): Metadata {
-  const title = `${location.name} listings — buy & sell locally`;
+  const title = `Buy & sell in ${location.name} — local listings`;
   const description = buildLocationBrowseDescription(location.name, location.county, APP_NAME);
   const path = buildListingLocationPath(location.slug);
 
@@ -52,10 +52,28 @@ export function buildLocationCollectionPageSchema(location: ListingLocation) {
 }
 
 export function getLocationRelatedLinks(location: ListingLocation) {
+  const area = encodeURIComponent(location.browseArea);
   return [
-    { href: `/listings?area=${encodeURIComponent(location.browseArea)}`, label: `All ${location.name} area listings` },
-    { href: buildLocalCountyPath(location.county.toLowerCase()), label: `Sell safely in ${location.county}` },
-    { href: buildGuidePath('best-places-to-sell-locally-ireland'), label: 'Best places to sell locally' },
+    {
+      href: `/categories/furniture?area=${area}`,
+      label: `Furniture in ${location.name}`,
+    },
+    {
+      href: `/categories/electronics?area=${area}`,
+      label: `Electronics in ${location.name}`,
+    },
+    {
+      href: `/listings?area=${area}`,
+      label: `All ${location.name} area listings`,
+    },
+    {
+      href: buildLocalCountyPath(location.county.toLowerCase()),
+      label: `Sell safely in ${location.county}`,
+    },
+    {
+      href: buildGuidePath('best-places-to-sell-locally-ireland'),
+      label: 'Best places to sell locally',
+    },
     { href: '/guides', label: 'All selling guides' },
   ];
 }

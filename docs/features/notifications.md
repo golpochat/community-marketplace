@@ -6,6 +6,7 @@
 
 - In-app notification inbox
 - Push (FCM) and email (SendGrid / stub) — **SMS is not a live dispatch channel**
+- Notification emails use the shared **branded HTML shell** (`buildNotificationEmailHtml`) with optional CTA when `actionUrl` is set (e.g. verification nudge)
 - User preference matrix per channel/type
 - Template engine with variable substitution
 - Admin broadcast and targeted send

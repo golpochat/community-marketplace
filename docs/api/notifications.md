@@ -70,7 +70,7 @@ POST /api/admin/notifications/templates/preview
 |---------|----------|
 | `in_app` | Stored in `notifications` table, exposed via inbox API |
 | `push` | Firebase Cloud Messaging via registered device tokens |
-| `email` | SendGrid HTTP API (production) or stub logger (development) |
+| `email` | SendGrid HTTP API (production) or stub logger (development). Bodies use the branded SellNearby HTML layout + CTA when `actionUrl` is present |
 
 Channel selection respects **user preferences** (`email`, `push`, `inApp`, per-event overrides).
 

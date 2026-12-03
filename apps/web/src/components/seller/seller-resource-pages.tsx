@@ -77,12 +77,12 @@ import {
   useSellerListingGate,
 } from "@/hooks/use-seller-listing-gate";
 import { useSellerStoreData } from "@/hooks/use-seller-store-data";
-import { resolveVerificationNudge } from "@/lib/verification-nudge";
 import { WEB_APP_ROUTES } from "@/lib/rbac-routes";
 import {
   ListingFormRouter,
   type SellerCategoryOption,
 } from "@/components/seller/listing-form-router";
+import { ListingSubmitOverlay } from "@/components/seller/listing-submit-overlay";
 import {
   type ListingFormData,
 } from "@/components/seller/listing-form";
@@ -1017,7 +1017,7 @@ export function SellerVerificationPage() {
   return (
     <DashboardPageShell
       title="Verification"
-      description="Complete verification to earn a trusted seller badge and unlock unlimited listings."
+      description="Complete verification to earn a trusted seller badge and remove the 5-listing limit."
       loading={loading}
       error={error}
       empty={false}
@@ -1148,7 +1148,7 @@ export function SellerVerificationPage() {
                 </label>
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  accept="image/jpeg,image/jpg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf"
                   onChange={(event) =>
                     handleFileChange(field, event.target.files?.[0])
                   }
@@ -1187,9 +1187,6 @@ export function SellerCreateListingPage() {
   const [verificationBlocked, setVerificationBlocked] = useState(false);
   const [gateModalOpen, setGateModalOpen] = useState(false);
   const [blockMessage, setBlockMessage] = useState<string | undefined>();
-  const [createNudge, setCreateNudge] = useState(
-    null as ReturnType<typeof resolveVerificationNudge>,
-  );
 
   useEffect(() => {
     void sellerVerificationService
@@ -1198,7 +1195,6 @@ export function SellerCreateListingPage() {
         const blocked = isListingCreationBlocked(status);
         setVerificationBlocked(blocked);
         setBlockMessage(listingGateBlockMessage(status));
-        setCreateNudge(resolveVerificationNudge(status));
 
         if (blocked && status.sellerStatus === "verification_required") {
           router.replace(WEB_APP_ROUTES.accountVerification);
@@ -1269,13 +1265,19 @@ export function SellerCreateListingPage() {
 
       let photoUploadFailed = false;
       if (data.images.length > 0) {
-        setSubmitStatus("Uploading photos…");
+        setSubmitStatus(`Uploading photos (0/${data.images.length})…`);
         try {
-          await sellerService.uploadListingImages(listingId, data.images);
+          await sellerService.uploadListingImages(listingId, data.images, {
+            onProgress: (done, total) => {
+              setSubmitStatus(`Uploading photos (${done}/${total})…`);
+            },
+          });
         } catch {
           photoUploadFailed = true;
         }
       }
+
+      setSubmitStatus("Finishing…");
 
       const message = photoUploadFailed
         ? USER_FACING_ERRORS.draftSavedPhotoFailed
@@ -1369,13 +1371,19 @@ export function SellerCreateListingPage() {
 
       let photoUploadFailed = false;
       if (data.images.length > 0) {
-        setSubmitStatus("Uploading photos…");
+        setSubmitStatus(`Uploading photos (0/${data.images.length})…`);
         try {
-          await sellerService.uploadListingImages(listingId, data.images);
+          await sellerService.uploadListingImages(listingId, data.images, {
+            onProgress: (done, total) => {
+              setSubmitStatus(`Uploading photos (${done}/${total})…`);
+            },
+          });
         } catch {
           photoUploadFailed = true;
         }
       }
+
+      setSubmitStatus("Finishing…");
 
       const title =
         [data.year, data.make, data.model].filter(Boolean).join(" ").trim() ||
@@ -1507,16 +1515,6 @@ export function SellerCreateListingPage() {
         </>
       ) : (
         <>
-      {createNudge ? (
-        <VerificationBanner
-          type={createNudge.bannerType}
-          message={createNudge.message}
-          className="mb-4"
-          actionHref={createNudge.verifyHref}
-          actionLabel={createNudge.verifyLabel}
-          dismissible={createNudge.dismissible}
-        />
-      ) : null}
       <SellerVerificationModal
         open={gateModalOpen}
         onClose={() => setGateModalOpen(false)}
@@ -1547,18 +1545,15 @@ export function SellerCreateListingPage() {
       )}
       <SellerFormErrorBanner error={error} />
       {success && <p className="mb-4 text-sm text-green-700">{success}</p>}
-      {submitting && (
-        <p className="mb-4 text-sm text-[hsl(var(--dashboard-main-fg))]">
-          {submitStatus ?? "Saving draft…"}
-        </p>
-      )}
+      <ListingSubmitOverlay open={submitting} status={submitStatus} />
       <Card>
         <ListingFormRouter
           categories={categories}
           disabled={
             categoriesLoading ||
             !!categoriesError ||
-            categories.length === 0
+            categories.length === 0 ||
+            submitting
           }
           submitLabel="Save draft"
           onGenericSubmit={(data) => void handleGenericSubmit(data)}

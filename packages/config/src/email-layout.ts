@@ -114,3 +114,93 @@ export function buildEmailCtaButton(label: string, href: string): string {
     </tr>
   </table>`;
 }
+
+export interface NotificationEmailInput {
+  title: string;
+  message: string;
+  /** Absolute or site-relative path (e.g. `/account/verification`). */
+  actionUrl?: string;
+  ctaLabel?: string;
+  webAppUrl?: string;
+  supportEmail?: string;
+  appName?: string;
+}
+
+function resolveAbsoluteActionUrl(actionUrl: string, webAppUrl: string): string {
+  const trimmed = actionUrl.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const base = webAppUrl.replace(/\/$/, '');
+  const path = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return `${base}${path}`;
+}
+
+function defaultNotificationCtaLabel(title: string): string {
+  const lower = title.toLowerCase();
+  if (lower.includes('verification') || lower.includes('verify')) {
+    return 'Complete verification';
+  }
+  if (lower.includes('message')) return 'Open messages';
+  if (lower.includes('refund') || lower.includes('purchase') || lower.includes('payment')) {
+    return 'View account';
+  }
+  if (lower.includes('listing')) return 'View listing';
+  return 'Open SellNearby';
+}
+
+/** Shared branded HTML for notification-channel emails (verification, refunds, etc.). */
+export function buildNotificationEmailHtml(input: NotificationEmailInput): {
+  html: string;
+  text: string;
+} {
+  const c = BRAND_COLORS;
+  const appName = input.appName?.trim() || 'SellNearby';
+  const supportEmail = input.supportEmail?.trim() || 'support@sellnearby.ie';
+  const webAppUrl = (input.webAppUrl ?? 'https://sellnearby.ie').replace(/\/$/, '');
+  const year = new Date().getFullYear();
+  const title = input.title.trim() || appName;
+  const message = input.message.trim();
+  const absoluteAction = input.actionUrl
+    ? resolveAbsoluteActionUrl(input.actionUrl, webAppUrl)
+    : undefined;
+  const ctaLabel = input.ctaLabel?.trim() || defaultNotificationCtaLabel(title);
+
+  const textLines = [title, '', message];
+  if (absoluteAction) {
+    textLines.push('', ctaLabel, absoluteAction);
+  }
+  textLines.push('', `Need help? ${supportEmail}`, '', appName, webAppUrl);
+  const text = textLines.join('\n');
+
+  const bodyHtml = `
+    <h1 style="margin:0 0 16px;font-size:22px;font-weight:700;line-height:1.3;color:${c.textPrimary};">${escapeHtml(title)}</h1>
+    <p style="margin:0 0 28px;font-size:16px;line-height:1.6;color:${c.textMuted};white-space:pre-wrap;">${escapeHtml(message)}</p>
+    ${absoluteAction ? buildEmailCtaButton(ctaLabel, absoluteAction) : ''}
+    ${
+      absoluteAction
+        ? `<p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:${c.textMuted};">If the button doesn't work, copy this link:</p>
+    <p style="margin:0;font-size:13px;line-height:1.5;word-break:break-all;">
+      <a href="${escapeHtml(absoluteAction)}" target="_blank" style="color:${c.primary};text-decoration:underline;">${escapeHtml(absoluteAction)}</a>
+    </p>`
+        : ''
+    }`;
+
+  const footerHtml = `
+    <p style="${emailFooterTextStyle()}">
+      This message was sent by ${escapeHtml(appName)}.
+    </p>
+    <p style="${emailFooterTextStyle()}">
+      Questions? <a href="mailto:${escapeHtml(supportEmail)}" style="${emailFooterLinkStyle()}">${escapeHtml(supportEmail)}</a>
+    </p>
+    <p style="${emailFooterCopyrightStyle()}">&copy; ${year} ${escapeHtml(appName)}. All rights reserved.</p>`;
+
+  const html = buildBrandedEmailHtml({
+    subject: title,
+    preheader: message.slice(0, 140) || title,
+    headerTitle: appName,
+    headerSubtitle: 'Your local community marketplace',
+    bodyHtml,
+    footerHtml,
+  });
+
+  return { html, text };
+}
