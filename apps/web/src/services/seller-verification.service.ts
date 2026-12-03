@@ -8,10 +8,19 @@ import type {
   SellerVerificationStatus,
 } from '@community-marketplace/types';
 
+import { normalizeUploadContentType } from '@community-marketplace/validation';
+
 import { apiClient } from '@/lib/api-client';
 import { WEB_API_ROUTES } from '@/lib/api-routes';
 import { putBrowserUpload } from '@/lib/browser-upload';
 import { normalizePaginated } from '@/lib/normalize-api-response';
+
+function verificationUploadBody(file: Pick<File, 'type' | 'name'>) {
+  return {
+    contentType: normalizeUploadContentType(file.type, file.name),
+    fileName: file.name,
+  };
+}
 
 export const sellerVerificationService = {
   async getStatus(): Promise<SellerVerificationStatus> {
@@ -64,7 +73,7 @@ export const sellerVerificationService = {
       `${WEB_API_ROUTES.seller.verification}/upload-id`,
       {
         method: 'POST',
-        body: JSON.stringify({ contentType: file.type, fileName: file.name }),
+        body: JSON.stringify(verificationUploadBody(file)),
       },
     );
     return response.data;
@@ -75,7 +84,7 @@ export const sellerVerificationService = {
       `${WEB_API_ROUTES.seller.verification}/upload-selfie`,
       {
         method: 'POST',
-        body: JSON.stringify({ contentType: file.type, fileName: file.name }),
+        body: JSON.stringify(verificationUploadBody(file)),
       },
     );
     return response.data;
@@ -86,7 +95,7 @@ export const sellerVerificationService = {
       `${WEB_API_ROUTES.seller.verification}/upload-address`,
       {
         method: 'POST',
-        body: JSON.stringify({ contentType: file.type, fileName: file.name }),
+        body: JSON.stringify(verificationUploadBody(file)),
       },
     );
     return response.data;
@@ -115,7 +124,12 @@ export const sellerVerificationService = {
         : kind === 'selfie'
           ? await this.requestSelfieUploadUrl(file)
           : await this.requestAddressUploadUrl(file);
-    const putResponse = await putBrowserUpload(upload.uploadUrl, file);
+    const contentType = normalizeUploadContentType(file.type, file.name);
+    const putResponse = await putBrowserUpload(
+      upload.uploadUrl,
+      file,
+      contentType || file.type || 'application/octet-stream',
+    );
     if (!putResponse.ok) {
       throw new Error('We could not upload that document. Please try again.');
     }

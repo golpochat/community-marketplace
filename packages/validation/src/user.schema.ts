@@ -8,6 +8,7 @@ import {
   userEffectivePermissionsSchema,
   userPermissionSchema,
 } from './rbac.schema';
+import { normalizeUploadContentType } from './upload-content-type';
 
 /** @deprecated Use rbacRoleSchema */
 export const userRoleSchema = rbacRoleSchema;
@@ -115,20 +116,59 @@ export const updateUserSettingsSchema = z.object({
   communicationPreferences: communicationPreferencesSchema.optional(),
 });
 
-export const avatarUploadRequestSchema = z.object({
-  contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
-  fileName: z.string().min(1).max(120).optional(),
-});
+const imageUploadContentTypes = ['image/jpeg', 'image/png', 'image/webp'] as const;
+const verificationDocContentTypes = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+] as const;
 
-export const verificationDocumentUploadRequestSchema = z.object({
-  contentType: z.enum([
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'application/pdf',
-  ]),
-  fileName: z.string().min(1).max(120).optional(),
-});
+export const avatarUploadRequestSchema = z
+  .object({
+    contentType: z.string().min(1, 'Choose a JPEG, PNG, or WebP image.'),
+    fileName: z.string().min(1).max(120).optional(),
+  })
+  .transform((data) => ({
+    fileName: data.fileName,
+    contentType: normalizeUploadContentType(data.contentType, data.fileName),
+  }))
+  .superRefine((data, ctx) => {
+    if (!(imageUploadContentTypes as readonly string[]).includes(data.contentType)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['contentType'],
+        message: 'That file type is not supported. Use JPEG, PNG, or WebP.',
+      });
+    }
+  })
+  .transform((data) => ({
+    fileName: data.fileName,
+    contentType: data.contentType as (typeof imageUploadContentTypes)[number],
+  }));
+
+export const verificationDocumentUploadRequestSchema = z
+  .object({
+    contentType: z.string().min(1, 'Choose a JPEG, PNG, WebP, or PDF file.'),
+    fileName: z.string().min(1).max(120).optional(),
+  })
+  .transform((data) => ({
+    fileName: data.fileName,
+    contentType: normalizeUploadContentType(data.contentType, data.fileName),
+  }))
+  .superRefine((data, ctx) => {
+    if (!(verificationDocContentTypes as readonly string[]).includes(data.contentType)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['contentType'],
+        message: 'That file type is not supported. Use JPEG, PNG, WebP, or PDF.',
+      });
+    }
+  })
+  .transform((data) => ({
+    fileName: data.fileName,
+    contentType: data.contentType as (typeof verificationDocContentTypes)[number],
+  }));
 
 export const confirmAvatarSchema = z.object({
   publicUrl: z.string().url(),

@@ -9,6 +9,8 @@ export {
   normalizeIrishPhoneToE164,
 } from './irish-phone';
 
+export { normalizeUploadContentType } from './upload-content-type';
+
 export {
   emailSchema,
   normalizeEmail,

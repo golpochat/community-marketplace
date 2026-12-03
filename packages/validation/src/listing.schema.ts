@@ -3,6 +3,7 @@ import { z } from "zod";
 import { DEFAULT_CURRENCY } from "@community-marketplace/config/constants";
 
 import { isoDateSchema, paginationSchema, uuidSchema } from "./common.schema";
+import { normalizeUploadContentType } from "./upload-content-type";
 
 export const LISTING_TITLE_MIN_LENGTH = 10;
 export const LISTING_TITLE_MAX_LENGTH = 100;
@@ -260,15 +261,35 @@ export const reverseGeocodeQuerySchema = z.object({
   longitude: z.coerce.number().min(-180).max(180),
 });
 
-export const listingImageUploadRequestSchema = z.object({
-  contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-  fileName: z.string().max(200).optional(),
-  fileSizeBytes: z
-    .number()
-    .int()
-    .min(1)
-    .max(5 * 1024 * 1024),
-});
+const listingImageContentTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+
+export const listingImageUploadRequestSchema = z
+  .object({
+    contentType: z.string().min(1, "Choose a JPEG, PNG, or WebP image."),
+    fileName: z.string().max(200).optional(),
+    fileSizeBytes: z
+      .number()
+      .int()
+      .min(1)
+      .max(5 * 1024 * 1024),
+  })
+  .transform((data) => ({
+    ...data,
+    contentType: normalizeUploadContentType(data.contentType, data.fileName),
+  }))
+  .superRefine((data, ctx) => {
+    if (!(listingImageContentTypes as readonly string[]).includes(data.contentType)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["contentType"],
+        message: "That file type is not supported. Use JPEG, PNG, or WebP.",
+      });
+    }
+  })
+  .transform((data) => ({
+    ...data,
+    contentType: data.contentType as (typeof listingImageContentTypes)[number],
+  }));
 
 export const confirmListingImagesSchema = z.object({
   keys: z.array(z.string().min(1)).min(1).max(10),

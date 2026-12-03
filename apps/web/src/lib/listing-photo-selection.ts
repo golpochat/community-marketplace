@@ -1,3 +1,5 @@
+import { normalizeUploadContentType } from '@community-marketplace/validation';
+
 export const MAX_LISTING_IMAGES = 10;
 export const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024;
 export const ALLOWED_LISTING_IMAGE_TYPES = new Set([
@@ -9,6 +11,14 @@ export const ALLOWED_LISTING_IMAGE_TYPES = new Set([
 export interface ListingPhotoSelectionResult {
   accepted: File[];
   notice: string | null;
+}
+
+function listingImageContentType(file: Pick<File, 'type' | 'name'>): string {
+  return normalizeUploadContentType(file.type, file.name);
+}
+
+function isAllowedListingImage(file: File): boolean {
+  return ALLOWED_LISTING_IMAGE_TYPES.has(listingImageContentType(file));
 }
 
 /** Filter picker files for listing photos and build user-facing notices. */
@@ -27,18 +37,12 @@ export function selectListingPhotos(
     return { accepted: [], notice: null };
   }
 
-  const invalidType = selected.filter(
-    (file) => !ALLOWED_LISTING_IMAGE_TYPES.has(file.type),
-  );
+  const invalidType = selected.filter((file) => !isAllowedListingImage(file));
   const oversized = selected.filter(
-    (file) =>
-      ALLOWED_LISTING_IMAGE_TYPES.has(file.type) &&
-      file.size > MAX_IMAGE_FILE_BYTES,
+    (file) => isAllowedListingImage(file) && file.size > MAX_IMAGE_FILE_BYTES,
   );
   let accepted = selected.filter(
-    (file) =>
-      ALLOWED_LISTING_IMAGE_TYPES.has(file.type) &&
-      file.size <= MAX_IMAGE_FILE_BYTES,
+    (file) => isAllowedListingImage(file) && file.size <= MAX_IMAGE_FILE_BYTES,
   );
 
   const messages: string[] = [];

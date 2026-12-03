@@ -2,6 +2,14 @@ import { z } from 'zod';
 
 import { phoneSchema } from './auth.schema';
 import { sellerPersonalDetailsUpdateSchema } from './personal-details.schema';
+import { normalizeUploadContentType } from './upload-content-type';
+
+const verificationUploadContentTypes = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+] as const;
 
 const sellerVerificationLegacyStartSchema = z.discriminatedUnion('action', [
   z.object({
@@ -36,10 +44,30 @@ export const sellerVerificationPhoneSchema = z.discriminatedUnion('action', [
   }),
 ]);
 
-export const sellerVerificationUploadSchema = z.object({
-  contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']),
-  fileName: z.string().min(1).max(120).optional(),
-});
+export const sellerVerificationUploadSchema = z
+  .object({
+    contentType: z.string().min(1, 'Choose a JPEG, PNG, WebP, or PDF file.'),
+    fileName: z.string().min(1).max(120).optional(),
+  })
+  .transform((data) => ({
+    fileName: data.fileName,
+    contentType: normalizeUploadContentType(data.contentType, data.fileName),
+  }))
+  .superRefine((data, ctx) => {
+    if (
+      !(verificationUploadContentTypes as readonly string[]).includes(data.contentType)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['contentType'],
+        message: 'That file type is not supported. Use JPEG, PNG, WebP, or PDF.',
+      });
+    }
+  })
+  .transform((data) => ({
+    fileName: data.fileName,
+    contentType: data.contentType as (typeof verificationUploadContentTypes)[number],
+  }));
 
 /** Either request a presigned upload URL or persist an uploaded file path on the active request. */
 export const sellerVerificationDocumentSchema = z.union([

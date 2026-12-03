@@ -26,6 +26,7 @@ import { isOtpPilotMode } from '@/lib/otp-pilot-mode';
 import { verificationStepIndex } from '@/lib/wizard-deep-links';
 
 import { SellerStatusHistoryPanel } from './seller-status-history-panel';
+import { VerificationDocumentDropzone } from './verification-document-dropzone';
 
 /** Logical wizard indices stay 0–4; Phone (1) is omitted from the UI while SMS is deferred. */
 const ALL_STEPS = [
@@ -87,34 +88,6 @@ function maxUnlockedStep(
 
 function stepAfterDetails(): number {
   return SMS_VERIFICATION_DEFERRED ? 2 : 1;
-}
-
-function FilePreview({ file, label }: { file?: File; label: string }) {
-  const [preview, setPreview] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">{label}</p>
-      {preview ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={preview} alt="" className="max-h-28 rounded-lg border object-contain" />
-      ) : (
-        <div className="flex h-20 items-center justify-center rounded-lg border border-dashed border-[hsl(var(--dashboard-sidebar-border))] text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-          No file selected
-        </div>
-      )}
-    </div>
-  );
 }
 
 function StatusSummary({ status }: { status: SellerVerificationStatus }) {
@@ -824,42 +797,26 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
                     </p>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <Label className="mb-2 block">Government ID</Label>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) =>
-                          setFiles((c) => ({
-                            ...c,
-                            idDocument: e.target.files?.[0],
-                          }))
-                        }
-                        className="text-sm"
-                      />
-                      <FilePreview file={files.idDocument} label="ID preview" />
-                      {status.pendingRequest?.idDocumentPath && !files.idDocument ? (
-                        <p className="mt-1 text-xs text-emerald-700">Already uploaded</p>
-                      ) : null}
-                    </div>
-                    <div>
-                      <Label className="mb-2 block">Selfie with ID</Label>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) =>
-                          setFiles((c) => ({
-                            ...c,
-                            selfie: e.target.files?.[0],
-                          }))
-                        }
-                        className="text-sm"
-                      />
-                      <FilePreview file={files.selfie} label="Selfie preview" />
-                      {status.pendingRequest?.selfiePath && !files.selfie ? (
-                        <p className="mt-1 text-xs text-emerald-700">Already uploaded</p>
-                      ) : null}
-                    </div>
+                    <VerificationDocumentDropzone
+                      label="Government ID"
+                      previewLabel="ID preview"
+                      file={files.idDocument}
+                      alreadyUploaded={Boolean(status.pendingRequest?.idDocumentPath)}
+                      disabled={submitting}
+                      onFileChange={(idDocument) =>
+                        setFiles((current) => ({ ...current, idDocument }))
+                      }
+                    />
+                    <VerificationDocumentDropzone
+                      label="Selfie with ID"
+                      previewLabel="Selfie preview"
+                      file={files.selfie}
+                      alreadyUploaded={Boolean(status.pendingRequest?.selfiePath)}
+                      disabled={submitting}
+                      onFileChange={(selfie) =>
+                        setFiles((current) => ({ ...current, selfie }))
+                      }
+                    />
                   </div>
                 </div>
               )}
@@ -872,18 +829,17 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
                       Utility bill or official document. You can skip this step.
                     </p>
                   </div>
-                  <input
-                    type="file"
-                    accept="image/*,application/pdf"
-                    onChange={(e) =>
-                      setFiles((c) => ({
-                        ...c,
-                        addressProof: e.target.files?.[0],
-                      }))
+                  <VerificationDocumentDropzone
+                    label="Address document"
+                    previewLabel="Address document preview"
+                    file={files.addressProof}
+                    alreadyUploaded={Boolean(status.pendingRequest?.addressDocumentPath)}
+                    allowPdf
+                    disabled={submitting}
+                    onFileChange={(addressProof) =>
+                      setFiles((current) => ({ ...current, addressProof }))
                     }
-                    className="text-sm"
                   />
-                  <FilePreview file={files.addressProof} label="Address document preview" />
                 </div>
               )}
 

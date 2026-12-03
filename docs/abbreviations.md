@@ -59,6 +59,8 @@
 | HTTPS | HTTP over TLS |
 | ID | Identifier |
 | IP | Internet Protocol address |
+| JPEG | Joint Photographic Experts Group image format; preferred verification and listing photo type |
+| JPG | Common file extension alias for JPEG; browsers may send MIME `image/jpg` |
 | JSON | JavaScript Object Notation |
 | JWT | JSON Web Token; short-lived access token |
 | K8s | Kubernetes |
@@ -66,6 +68,7 @@
 | KYC | Know your customer; identity checks, including Stripe Connect |
 | LLM | Large language model; the AI Marketing Hub text backend |
 | MAU | Monthly active users |
+| MIME | Multipurpose Internet Mail Extensions; browser `Content-Type` / `file.type` for uploads |
 | MVP | Minimum viable product |
 | NFR | Non-functional requirement (speed, uptime, security, and similar) |
 | NCT | National Car Test; Irish vehicle roadworthiness cert; expiry stored as month/year |
@@ -83,6 +86,7 @@
 | PDF | Portable Document Format |
 | PII | Personally identifiable information |
 | PK | Primary key |
+| PNG | Portable Network Graphics image format |
 | PR | Pull request |
 | PWA | Progressive web app; installable web client |
 | QA | Quality assurance |
@@ -120,5 +124,6 @@
 | VAT | Value-added tax |
 | VPS | Virtual private server; pilot runs Docker Compose on an OVH VPS |
 | WCAG | Web Content Accessibility Guidelines; target is Level AA |
+| WebP | Google image format used for compressed listing and profile photos |
 | WS | WebSocket; real-time chat delivery |
 | XSS | Cross-site scripting |
