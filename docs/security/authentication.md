@@ -14,7 +14,7 @@
 - Password forgot / reset / change
 - Refresh rotation invalidates previous hash
 - Brute-force tracking on login failures
-- Pilot: `OTP_PILOT_MODE` (API logs codes) + `NEXT_PUBLIC_OTP_PILOT_MODE` (web banner)
+- Pilot: `OTP_PILOT_MODE` (API logs **phone** codes; email OTPs still emailed) + `NEXT_PUBLIC_OTP_PILOT_MODE` (SMS web banner)
 
 ## Session security
 

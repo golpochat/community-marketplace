@@ -17,7 +17,7 @@
 - HTTP-only refresh cookie (`cm_refresh_token`) optional
 - Admin / super-admin login still uses `apps/web` (`/admin/dashboard`, `/super-admin/dashboard`)
 - Admin invitation accept flow (`/api/auth/admin-invite/*`)
-- OTP pilot mode: `OTP_PILOT_MODE` (API) + `NEXT_PUBLIC_OTP_PILOT_MODE` (web banner) — no live SMS until Sendmode
+- OTP pilot mode: `OTP_PILOT_MODE` (API) + `NEXT_PUBLIC_OTP_PILOT_MODE` (web banner) — **SMS only**; no live SMS until Sendmode. Email-channel OTPs (e.g. email change) are sent via Brevo to the recipient inbox.
 
 ## Non-functional requirements
 

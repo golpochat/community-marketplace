@@ -3,6 +3,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { OtpChannel, OtpPurpose } from '@prisma/client';
 
@@ -17,6 +18,7 @@ import { LoggerLib } from '../../../libs/logger.lib';
 import { PrismaService } from '../../../database/prisma.service';
 import { isOtpPilotMode } from '../utils/otp-pilot-mode';
 import { generateOtpCode, hashToken } from '../utils/token-hash';
+import { OtpEmailService } from './otp-email.service';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const MAX_SENDS_PER_WINDOW = 5;
@@ -27,6 +29,7 @@ export class OtpService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly logger: LoggerLib,
+    private readonly otpEmail: OtpEmailService,
   ) {}
 
   async sendOtp(
@@ -52,27 +55,21 @@ export class OtpService {
       },
     });
 
-    const channelLabel = dto.channel === 'phone' ? 'phone' : 'email';
-    this.logger.log(
-      'OtpService',
-      `OTP sent to ${channelLabel} ${recipient} (dev code: ${code}) [ip=${context?.ipAddress ?? 'unknown'}]`,
-    );
-
-    const response: OtpSentResponse = {
-      channel: dto.channel as OtpChannelType,
-      recipient,
-      purpose: dto.purpose as OtpPurposeType,
-      expiresInSeconds: Math.floor(OTP_TTL_MS / 1000),
-      message: isOtpPilotMode()
-        ? `Verification code ready (pilot mode — no ${channelLabel} message sent)`
-        : `OTP sent to your ${channelLabel}`,
-    };
-
-    if (isOtpPilotMode()) {
-      response.devCode = code;
+    if (dto.channel === 'email') {
+      return this.deliverEmailOtp({
+        email: recipient,
+        code,
+        purpose: dto.purpose as OtpPurposeType,
+        ipAddress: context?.ipAddress,
+      });
     }
 
-    return response;
+    return this.deliverPhoneOtp({
+      phone: recipient,
+      code,
+      purpose: dto.purpose as OtpPurposeType,
+      ipAddress: context?.ipAddress,
+    });
   }
 
   async verifyOtp(input: unknown, _context?: { ipAddress?: string; deviceFingerprint?: string }) {
@@ -117,6 +114,79 @@ export class OtpService {
       recipient,
       purpose: dto.purpose as OtpPurposeType,
     };
+  }
+
+  private async deliverEmailOtp(input: {
+    email: string;
+    code: string;
+    purpose: OtpPurposeType;
+    ipAddress?: string;
+  }): Promise<OtpSentResponse> {
+    const delivery = await this.otpEmail.sendOtpEmail({
+      email: input.email,
+      code: input.code,
+      purpose: input.purpose,
+    });
+
+    const response: OtpSentResponse = {
+      channel: 'email',
+      recipient: input.email,
+      purpose: input.purpose,
+      expiresInSeconds: Math.floor(OTP_TTL_MS / 1000),
+      message: 'OTP sent to your email',
+    };
+
+    if (delivery.sent) {
+      this.logger.log(
+        'OtpService',
+        `OTP emailed to ${input.email} [ip=${input.ipAddress ?? 'unknown'}]`,
+      );
+      return response;
+    }
+
+    // Non-production / stub: keep local flows working without Brevo.
+    if (process.env.NODE_ENV !== 'production') {
+      this.logger.log(
+        'OtpService',
+        `OTP email stub for ${input.email} (dev code: ${input.code}) [ip=${input.ipAddress ?? 'unknown'}]`,
+      );
+      response.message = 'Verification code ready (email not delivered — development stub)';
+      response.devCode = input.code;
+      return response;
+    }
+
+    throw new ServiceUnavailableException(
+      'Unable to send verification email. Please try again in a moment.',
+    );
+  }
+
+  private deliverPhoneOtp(input: {
+    phone: string;
+    code: string;
+    purpose: OtpPurposeType;
+    ipAddress?: string;
+  }): OtpSentResponse {
+    // SMS remains deferred while OTP_PILOT_MODE is on (Sendmode / ComReg).
+    this.logger.log(
+      'OtpService',
+      `OTP sent to phone ${input.phone} (dev code: ${input.code}) [ip=${input.ipAddress ?? 'unknown'}]`,
+    );
+
+    const response: OtpSentResponse = {
+      channel: 'phone',
+      recipient: input.phone,
+      purpose: input.purpose,
+      expiresInSeconds: Math.floor(OTP_TTL_MS / 1000),
+      message: isOtpPilotMode()
+        ? 'Verification code ready (pilot mode — no phone message sent)'
+        : 'OTP sent to your phone',
+    };
+
+    if (isOtpPilotMode()) {
+      response.devCode = input.code;
+    }
+
+    return response;
   }
 
   private async assertSendRateLimit(

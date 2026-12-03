@@ -147,7 +147,7 @@ POST /api/users/me/email/verify
 { "email": "new@example.com", "code": "123456" }
 ```
 
-Rejects emails already linked to another account. On success, updates login email and sets `emailVerified` / `emailVerifiedAt`. Direct `PATCH /users/me` email changes are blocked — use this flow.
+Sends a 6-digit code to the **new** email via Brevo (not shown on-screen in production). Rejects emails already linked to another account. On success, updates login email and sets `emailVerified` / `emailVerifiedAt`. Direct `PATCH /users/me` email changes are blocked — use this flow.
 
 ### Change phone (verified OTP)
 

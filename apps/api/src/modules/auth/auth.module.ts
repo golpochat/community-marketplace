@@ -15,6 +15,7 @@ import { EmailIdentityService } from './services/email-identity.service';
 import { PasswordResetEmailService } from './services/password-reset-email.service';
 import { PasswordResetService } from './services/password-reset.service';
 import { JwtAuthService } from './services/jwt-auth.service';
+import { OtpEmailService } from './services/otp-email.service';
 import { OtpService } from './services/otp.service';
 import { PhoneVerificationService } from './services/phone-verification.service';
 import { SessionService } from './services/session.service';
@@ -31,6 +32,7 @@ import { SessionService } from './services/session.service';
   controllers: [AuthController],
   providers: [
     AuthService,
+    OtpEmailService,
     OtpService,
     JwtAuthService,
     EmailActivationService,

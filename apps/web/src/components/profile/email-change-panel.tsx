@@ -5,9 +5,7 @@ import { useState } from 'react';
 import { Button, Input, Label, useAppFeedback } from '@community-marketplace/ui';
 import { normalizeEmail } from '@community-marketplace/validation';
 
-import { OtpPilotNotice } from '@/components/auth/otp-pilot-notice';
 import { ContactVerifiedBadge } from '@/components/trust/contact-verified-badge';
-import { isOtpPilotMode } from '@/lib/otp-pilot-mode';
 import { userService } from '@/services/user.service';
 
 interface EmailChangePanelProps {
@@ -150,17 +148,23 @@ export function EmailChangePanel({
             </div>
           ) : (
             <div className="mt-3 space-y-3">
-              <OtpPilotNotice
-                devCode={devOtpCode}
-                className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-950"
-              />
               <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                {isOtpPilotMode() && devOtpCode
-                  ? `Enter the code shown above for ${normalizedEmail}.`
-                  : isOtpPilotMode()
-                    ? `Enter the code for ${normalizedEmail} (see notice above — not sent by email).`
-                    : `Code sent to ${normalizedEmail}`}
+                Code sent to {normalizedEmail}. Check that inbox (and spam) for a 6-digit code.
               </p>
+              {devOtpCode ? (
+                <div
+                  role="status"
+                  className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-950"
+                >
+                  <p>Development stub: email was not delivered. Use this code:</p>
+                  <p
+                    className="mt-2 font-mono text-lg font-semibold tracking-[0.2em] text-amber-950"
+                    aria-label={`Verification code ${devOtpCode.split('').join(' ')}`}
+                  >
+                    {devOtpCode}
+                  </p>
+                </div>
+              ) : null}
               <div>
                 <Label htmlFor="profile-email-otp">Verification code</Label>
                 <Input

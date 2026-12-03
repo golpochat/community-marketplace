@@ -73,7 +73,7 @@ Content-Type: application/json
 }
 ```
 
-In development, the OTP code is logged to the API console.
+Email-channel OTPs are emailed via Brevo. Phone OTPs stay in pilot mode (`OTP_PILOT_MODE`) until SMS is wired — codes are logged / returned as `devCode`. In non-production, undelivered email OTPs may also return `devCode`.
 
 ### Verify OTP (registration)
 
@@ -320,7 +320,7 @@ Zod schemas (`@community-marketplace/validation`):
 1. **Never commit `JWT_SECRET`** — use a cryptographically random value ≥ 32 bytes in production.
 2. **Access tokens** should live in memory on the client; refresh tokens use httpOnly cookies where possible.
 3. **Role cookies** (`cm-role`) on frontends are UX hints only — authorization is enforced server-side.
-4. **OTP delivery** is event-bus based in development; wire a real SMS/email provider before production.
+4. **Email OTP** delivery uses Brevo. **SMS OTP** remains pilot until Sendmode / ComReg Sender ID is live.
 5. **Session fixation** is mitigated by refresh token rotation and session revocation on logout.
 
 ---

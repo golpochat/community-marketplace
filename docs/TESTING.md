@@ -83,7 +83,7 @@ DATABASE_URL=postgresql://cm:cm_dev_password@localhost:5434/community_marketplac
 
 - **Stripe payments:** test keys in `apps/api/.env` + `pnpm stripe:listen`
 - **Search:** Meilisearch on `http://localhost:7700`
-- **OTP:** codes logged to API console when `OTP_PILOT_MODE` is on; web banner uses `NEXT_PUBLIC_OTP_PILOT_MODE`
+- **OTP:** phone codes logged / shown when `OTP_PILOT_MODE` is on; email OTPs send via Brevo. Web SMS banner uses `NEXT_PUBLIC_OTP_PILOT_MODE`
 
 ## Re-seeding
 

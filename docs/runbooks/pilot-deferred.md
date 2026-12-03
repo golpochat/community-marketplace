@@ -4,7 +4,7 @@
 > Add a row when we deliberately defer something. Move it to **Done** (or delete) when shipped.  
 > Keep rows short. Link to the unlock condition, not a full design doc.
 
-**Last updated:** 2026-12-03 (private vs dealer listing shelves deferred)
+**Last updated:** 2026-12-03 (email OTP delivery live; SMS still deferred)
 
 ## How to use
 
@@ -21,7 +21,7 @@
 
 | Item | Why | Unlock when | Owner note |
 |------|-----|-------------|------------|
-| **Real SMS (Sendmode)** | ComReg SIDO / Sender ID not approved; no IE alpha From | SIDO approved + Sendmode PA + test SMS OK | Wire `OtpService`; set `OTP_PILOT_MODE=false` + `NEXT_PUBLIC_OTP_PILOT_MODE=false`; rebuild web |
+| **Real SMS (Sendmode)** | ComReg SIDO / Sender ID not approved; no IE alpha From | SIDO approved + Sendmode PA + test SMS OK | Wire phone path in `OtpService`; set `OTP_PILOT_MODE=false` + `NEXT_PUBLIC_OTP_PILOT_MODE=false`; rebuild web. Email OTPs already send via Brevo. |
 | **ComReg SIDO + SellNearby Sender ID** | Needs Revenue self-employed/VAT or CRO proof; EDS/welfare/utility rejected | Tax/CRO docs ready → SIDO form → registry | Ops; then notify Sendmode |
 | **Twilio SMS / UK From** | Abandoned for IE alpha KYC / ComReg path | Prefer Sendmode after SIDO | Do not re-enable Twilio UK From for IE |
 | **Seller verification Phone OTP step** | No live SMS; fake “code sent” UX | Same as real SMS | Hidden while `OTP_PILOT_MODE` / `NEXT_PUBLIC_OTP_PILOT_MODE`; submit skips `phoneVerified` in pilot |
@@ -41,8 +41,8 @@
 
 | Flag | Pilot value | Meaning |
 |------|-------------|---------|
-| `OTP_PILOT_MODE` | `true` | API: log OTP, no SMS; verification submit allows unverified phone |
-| `NEXT_PUBLIC_OTP_PILOT_MODE` | `true` | Web: pilot banner; hide verification Phone step (build-time) |
+| `OTP_PILOT_MODE` | `true` | API: **SMS only** — log phone OTP, no SMS; verification submit allows unverified phone. Email-channel OTPs always attempt Brevo delivery. |
+| `NEXT_PUBLIC_OTP_PILOT_MODE` | `true` | Web: SMS pilot banner; hide verification Phone step (build-time). Email-change UI does not use this banner. |
 
 When Sendmode is live, flip both to `false` and rebuild **web** (and restart **api**).
 
