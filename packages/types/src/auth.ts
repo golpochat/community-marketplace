@@ -10,7 +10,8 @@ export type OtpPurpose =
   | 'register'
   | 'password_reset'
   | 'seller_verify'
-  | 'phone_change';
+  | 'phone_change'
+  | 'email_change';
 
 export type RegistrationAccountType = 'buyer' | 'seller';
 

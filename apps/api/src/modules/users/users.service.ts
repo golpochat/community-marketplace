@@ -9,6 +9,7 @@ import { mapUser } from './mappers/user.mapper';
 import { R2StorageService } from './services/r2-storage.service';
 import { UserAuditService } from './services/user-audit.service';
 import { UsersAdminService } from './services/users-admin.service';
+import { UsersEmailService } from './services/users-email.service';
 import { UsersPhoneService } from './services/users-phone.service';
 import { UsersPrivacyService } from './services/users-privacy.service';
 import { UsersProfileService } from './services/users-profile.service';
@@ -21,6 +22,7 @@ export class UsersService {
     private readonly apiUtils: ApiUtilsService,
     private readonly profileService: UsersProfileService,
     private readonly phoneService: UsersPhoneService,
+    private readonly emailService: UsersEmailService,
     private readonly settingsService: UsersSettingsService,
     private readonly privacyService: UsersPrivacyService,
     private readonly adminService: UsersAdminService,
@@ -80,6 +82,15 @@ export class UsersService {
     );
   }
 
+  async createStoreLogoUploadUrl(userId: string, dto: unknown) {
+    const parsed = dto as { contentType: string; fileName?: string };
+    return this.storageService.createStoreLogoUploadUrl(
+      userId,
+      parsed.contentType,
+      parsed.fileName,
+    );
+  }
+
   async confirmAvatar(actorId: string, userId: string, publicUrl: string) {
     return this.profileService.setAvatarUrl(actorId, userId, publicUrl);
   }
@@ -94,6 +105,15 @@ export class UsersService {
 
   async confirmPhoneChange(userId: string, dto: unknown) {
     await this.phoneService.confirmChange(userId, dto);
+    return this.getProfile(userId);
+  }
+
+  sendEmailChangeOtp(userId: string, dto: unknown) {
+    return this.emailService.sendChangeOtp(userId, dto);
+  }
+
+  async confirmEmailChange(userId: string, dto: unknown) {
+    await this.emailService.confirmChange(userId, dto);
     return this.getProfile(userId);
   }
 

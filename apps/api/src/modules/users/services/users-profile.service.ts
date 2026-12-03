@@ -48,8 +48,12 @@ export class UsersProfileService {
     const parsed = updateProfileSchema.parse(input);
 
     if (parsed.email) {
-      const existing = await this.emailIdentity.findUserByEmail(parsed.email);
-      this.emailIdentity.assertProfileEmailAvailable(parsed.email, existing, targetUserId);
+      const user = await this.findUserOrThrow(targetUserId);
+      if (parsed.email !== user.email) {
+        throw new BadRequestException(
+          'Use the email change flow to update your email address.',
+        );
+      }
     }
 
     if (parsed.phone) {

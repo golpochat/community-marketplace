@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 
 import type { RbacRole, UserProfile } from '@community-marketplace/types';
 import { isPrivilegedSystemRole } from '@community-marketplace/types';
-import { Input, Label, useAppFeedback } from '@community-marketplace/ui';
+import { useAppFeedback } from '@community-marketplace/ui';
 import { Card } from '@community-marketplace/ui-dashboard';
 
 import { LoadingState } from '@/components/LoadingState';
 import { ConfirmDialog } from '@/components/admin/seller-verification/confirm-dialog';
 import { ChangePasswordPanel } from '@/components/profile/change-password-panel';
+import { EmailChangePanel } from '@/components/profile/email-change-panel';
 import { PhoneChangePanel } from '@/components/seller/profile/phone-change-panel';
-import { ContactVerifiedBadge } from '@/components/trust/contact-verified-badge';
 import { userService } from '@/services/user.service';
+import { useAuthStore } from '@/store/auth.store';
 
 function isStaffRole(role?: RbacRole | string): boolean {
   return role !== undefined && (role === 'SUPER_ADMIN' || isPrivilegedSystemRole(role));
@@ -74,23 +75,16 @@ export function ProfileCredentialsSettings({
           Private account details used to sign in and receive notifications.
         </p>
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="profile-email">Email</Label>
-            <Input
-              id="profile-email"
-              type="email"
-              value={profile.email}
-              readOnly
-              disabled
-              className="bg-muted/50 text-muted-foreground"
-            />
-            {emailNote && (
-              <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">{emailNote}</p>
-            )}
-            <div className="mt-2">
-              <ContactVerifiedBadge verified={emailVerified} label="Email" />
-            </div>
-          </div>
+          <EmailChangePanel
+            currentEmail={profile.email}
+            emailVerified={emailVerified}
+            note={emailNote}
+            onEmailUpdated={(email) => {
+              setProfile((current) => (current ? { ...current, email } : current));
+              useAuthStore.getState().updateUser({ email });
+              onSaved?.();
+            }}
+          />
 
           <PhoneChangePanel
             currentPhone={profile.phone ?? ''}

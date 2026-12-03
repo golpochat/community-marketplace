@@ -3,10 +3,10 @@
 import { useRef, useState } from 'react';
 
 import { Button, BrandMediaImage } from '@community-marketplace/ui';
+import { normalizeUploadContentType } from '@community-marketplace/validation';
 
 import { sellerService } from '@/services/marketplace.service';
 import { userService } from '@/services/user.service';
-import { useAuthStore } from '@/store/auth.store';
 
 interface StoreLogoUploadProps {
   logoUrl?: string | null;
@@ -27,7 +27,8 @@ export function StoreLogoUpload({ logoUrl, storeName, storeId, onUpdated }: Stor
     event.target.value = '';
     if (!file) return;
 
-    if (!ACCEPTED_TYPES.includes(file.type)) {
+    const contentType = normalizeUploadContentType(file.type, file.name);
+    if (!ACCEPTED_TYPES.includes(contentType)) {
       setError('Use a JPEG, PNG, or WebP image.');
       return;
     }
@@ -37,18 +38,16 @@ export function StoreLogoUpload({ logoUrl, storeName, storeId, onUpdated }: Stor
       return;
     }
 
+    if (!storeId) {
+      setError('Create your storefront before uploading a logo.');
+      return;
+    }
+
     setUploading(true);
     setError(null);
     try {
-      const updated = await userService.uploadAvatar(file);
-      const nextLogoUrl = updated.avatarUrl;
-      if (!nextLogoUrl) {
-        throw new Error('Logo upload did not return a URL');
-      }
-      if (storeId) {
-        await sellerService.updateStore(storeId, { logoUrl: nextLogoUrl });
-      }
-      useAuthStore.getState().updateUser({ avatarUrl: nextLogoUrl });
+      const nextLogoUrl = await userService.uploadStoreLogo(file);
+      await sellerService.updateStore(storeId, { logoUrl: nextLogoUrl });
       onUpdated(nextLogoUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to upload logo');
@@ -70,7 +69,7 @@ export function StoreLogoUpload({ logoUrl, storeName, storeId, onUpdated }: Stor
           <input
             ref={inputRef}
             type="file"
-            accept={ACCEPTED_TYPES.join(',')}
+            accept="image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             className="hidden"
             onChange={(e) => void handleFileChange(e)}
           />
@@ -84,7 +83,8 @@ export function StoreLogoUpload({ logoUrl, storeName, storeId, onUpdated }: Stor
             {uploading ? 'Uploading…' : logoUrl ? 'Change logo' : 'Upload logo'}
           </Button>
           <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Square image recommended. JPEG, PNG, or WebP up to 5 MB.
+            Shop mark only — does not change your personal profile photo. Square image recommended.
+            JPEG, PNG, or WebP up to 5 MB.
           </p>
         </div>
       </div>

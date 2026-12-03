@@ -6,6 +6,7 @@ import { AdminUsersController } from './admin-users.controller';
 import { R2StorageService } from './services/r2-storage.service';
 import { UserAuditService } from './services/user-audit.service';
 import { UsersAdminService } from './services/users-admin.service';
+import { UsersEmailService } from './services/users-email.service';
 import { UsersPhoneService } from './services/users-phone.service';
 import { UsersPrivacyService } from './services/users-privacy.service';
 import { UsersProfileService } from './services/users-profile.service';
@@ -20,6 +21,7 @@ import { UsersService } from './users.service';
     UsersService,
     UsersProfileService,
     UsersPhoneService,
+    UsersEmailService,
     UsersPrivacyService,
     UsersSettingsService,
     UsersAdminService,

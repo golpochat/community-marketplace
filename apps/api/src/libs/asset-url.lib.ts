@@ -10,6 +10,7 @@ const STORAGE_KEY_PREFIXES = [
   'user-avatars/',
   'avatars/',
   'store-banners/',
+  'store-logos/',
   'verification-documents/',
   'dispute-evidence/',
   'system-assets/',

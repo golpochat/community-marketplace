@@ -56,7 +56,7 @@ export const userService = {
     const putResponse = await putBrowserUpload(upload.uploadUrl, file);
     if (!putResponse.ok) {
       throw new Error(
-        'We could not upload that logo. Please try again, or choose a different JPG or PNG image.',
+        'We could not upload that photo. Please try again, or choose a different JPG or PNG image.',
       );
     }
     const response = await apiClient<UserProfile>(WEB_API_ROUTES.users.meAvatar, {
@@ -92,6 +92,28 @@ export const userService = {
     return response.data;
   },
 
+  async createStoreLogoUploadUrl(file: Pick<File, 'type' | 'name'>) {
+    const response = await apiClient<ListingUploadUrlResponse>(
+      WEB_API_ROUTES.users.meStoreLogoUploadUrl,
+      {
+        method: 'POST',
+        body: JSON.stringify({ contentType: file.type, fileName: file.name }),
+      },
+    );
+    return response.data;
+  },
+
+  async uploadStoreLogo(file: File): Promise<string> {
+    const upload = await this.createStoreLogoUploadUrl(file);
+    const putResponse = await putBrowserUpload(upload.uploadUrl, file);
+    if (!putResponse.ok) {
+      throw new Error(
+        'We could not upload that logo. Please try again, or choose a different JPG or PNG image.',
+      );
+    }
+    return upload.publicUrl;
+  },
+
   async sendPhoneChangeOtp(phone: string): Promise<Pick<OtpSentResponse, 'message' | 'devCode'>> {
     const response = await apiClient<Pick<OtpSentResponse, 'message' | 'devCode'>>(
       WEB_API_ROUTES.users.mePhoneSendOtp,
@@ -107,6 +129,25 @@ export const userService = {
     const response = await apiClient<UserProfile>(WEB_API_ROUTES.users.mePhoneVerify, {
       method: 'POST',
       body: JSON.stringify({ phone, code }),
+    });
+    return response.data;
+  },
+
+  async sendEmailChangeOtp(email: string): Promise<Pick<OtpSentResponse, 'message' | 'devCode'>> {
+    const response = await apiClient<Pick<OtpSentResponse, 'message' | 'devCode'>>(
+      WEB_API_ROUTES.users.meEmailSendOtp,
+      {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      },
+    );
+    return response.data;
+  },
+
+  async verifyEmailChange(email: string, code: string): Promise<UserProfile> {
+    const response = await apiClient<UserProfile>(WEB_API_ROUTES.users.meEmailVerify, {
+      method: 'POST',
+      body: JSON.stringify({ email, code }),
     });
     return response.data;
   },

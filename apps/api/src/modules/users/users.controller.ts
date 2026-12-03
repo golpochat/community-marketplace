@@ -69,6 +69,12 @@ export class UsersController {
     return this.usersService.confirmStoreBanner(user.id, user.id, parsed.publicUrl);
   }
 
+  @Post('me/store-logo/upload-url')
+  createStoreLogoUploadUrl(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
+    const parsed = avatarUploadRequestSchema.parse(body);
+    return this.usersService.createStoreLogoUploadUrl(user.id, parsed);
+  }
+
   @Post('me/phone/send-otp')
   sendPhoneChangeOtp(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
     return this.usersService.sendPhoneChangeOtp(user.id, body);
@@ -77,6 +83,16 @@ export class UsersController {
   @Post('me/phone/verify')
   confirmPhoneChange(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
     return this.usersService.confirmPhoneChange(user.id, body);
+  }
+
+  @Post('me/email/send-otp')
+  sendEmailChangeOtp(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
+    return this.usersService.sendEmailChangeOtp(user.id, body);
+  }
+
+  @Post('me/email/verify')
+  confirmEmailChange(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
+    return this.usersService.confirmEmailChange(user.id, body);
   }
 
   @Get('me/permissions')

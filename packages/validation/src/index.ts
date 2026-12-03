@@ -123,6 +123,8 @@ export {
   confirmAvatarSchema,
   phoneChangeSendOtpSchema,
   phoneChangeVerifySchema,
+  emailChangeSendOtpSchema,
+  emailChangeVerifySchema,
   adminUserListQuerySchema,
   suspendUserSchema,
   updateMarketplaceUserStatusSchema,

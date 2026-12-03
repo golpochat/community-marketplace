@@ -8,8 +8,6 @@ import { sellerService } from '@/services/marketplace.service';
 export function SellerProfilePage() {
   const { profile, verification, loading, error, reload } = useSellerProfileData();
 
-  const emailReadOnly = verification?.sellerStatus === 'verified';
-
   return (
     <UserProfilePage
       profile={profile}
@@ -19,14 +17,12 @@ export function SellerProfilePage() {
       onSaveProfile={(body) => sellerService.updateProfile(body)}
       emailVerified={Boolean(verification?.emailVerified)}
       phoneVerified={Boolean(verification?.phoneVerified)}
-      emailNote={
-        emailReadOnly ? 'Email cannot be changed after seller verification.' : null
-      }
+      emailNote="Login email can be changed to an unused address after you verify the new one."
       onOpenVerification={() => {
         window.location.href = SELLER_ROUTES.verification;
       }}
-      editProfileDescription="Update your personal display name and bio. Your shop brand is managed in Storefront."
-      storefrontHint="Store logo, banner, and shop name are edited in Storefront — not here."
+      editProfileDescription="Update your personal display name, bio, and profile photo. Your shop logo and banner are managed in Storefront."
+      storefrontHint="Store logo, banner, and shop name are edited in Storefront — not here. Your profile photo stays separate."
     />
   );
 }

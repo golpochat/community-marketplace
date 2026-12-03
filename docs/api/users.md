@@ -128,6 +128,37 @@ PATCH /api/users/me/avatar
 
 In development without R2 credentials, a dev upload placeholder URL is returned.
 
+### Store logo upload (separate from avatar)
+
+```http
+POST /api/users/me/store-logo/upload-url
+{ "contentType": "image/jpeg", "fileName": "logo.jpg" }
+```
+
+PUT the file to `uploadUrl`, then save the returned `publicUrl` on the store with `PATCH /api/seller/stores/:id` (`logoUrl`). Store logo uploads do **not** change `users.avatar_url`.
+
+### Change email (verified OTP)
+
+```http
+POST /api/users/me/email/send-otp
+{ "email": "new@example.com" }
+
+POST /api/users/me/email/verify
+{ "email": "new@example.com", "code": "123456" }
+```
+
+Rejects emails already linked to another account. On success, updates login email and sets `emailVerified` / `emailVerifiedAt`. Direct `PATCH /users/me` email changes are blocked — use this flow.
+
+### Change phone (verified OTP)
+
+```http
+POST /api/users/me/phone/send-otp
+{ "phone": "+353871234567" }
+
+POST /api/users/me/phone/verify
+{ "phone": "+353871234567", "code": "123456" }
+```
+
 ---
 
 ## 4.3 — Seller verification
@@ -244,6 +275,8 @@ Events recorded in `user_audit_logs`:
 | `deletion_requested` | Account deletion request |
 | `data_exported` | GDPR data export download |
 | `avatar_uploaded` | Avatar confirm |
+| `email_change_otp_sent` / `email_changed` | Email change OTP flow |
+| `phone_change_otp_sent` / `phone_changed` | Phone change OTP flow |
 
 ```http
 GET /api/admin/users/audit-logs?targetUserId=uuid&eventType=profile_update&page=1&limit=50
@@ -293,7 +326,7 @@ Dashboard pages consume:
 
 ## Security notes
 
-1. Profile email/phone changes should trigger re-verification in production (future enhancement).
+1. Email and phone changes use dedicated OTP flows (`/users/me/email/*`, `/users/me/phone/*`) that re-verify before committing.
 2. Verification document URLs should use short-lived presigned R2 URLs, not public buckets.
 3. Admin actions are audit-logged; combine with `auth_login_audit` for full traceability.
 4. Account deletion requests are staged — hard delete requires a separate compliance workflow.

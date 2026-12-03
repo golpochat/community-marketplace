@@ -168,7 +168,10 @@ export const WEB_API_ROUTES = {
     meAvatar: '/users/me/avatar',
     meStoreBannerUploadUrl: '/users/me/store-banner/upload-url',
     meStoreBanner: '/users/me/store-banner',
+    meStoreLogoUploadUrl: '/users/me/store-logo/upload-url',
     mePhoneSendOtp: '/users/me/phone/send-otp',
     mePhoneVerify: '/users/me/phone/verify',
+    meEmailSendOtp: '/users/me/email/send-otp',
+    meEmailVerify: '/users/me/email/verify',
   },
 } as const;

@@ -10,6 +10,7 @@ import { buildDevUploadUrl, buildR2PublicUrl, isR2Configured } from '../../../li
 export type R2AssetCategory =
   | 'user-avatars'
   | 'store-banners'
+  | 'store-logos'
   | 'listing-images'
   | 'verification-documents'
   | 'dispute-evidence'
@@ -18,6 +19,7 @@ export type R2AssetCategory =
 const CATEGORY_PREFIX: Record<R2AssetCategory, string> = {
   'user-avatars': 'user-avatars',
   'store-banners': 'store-banners',
+  'store-logos': 'store-logos',
   'listing-images': 'listing-images',
   'verification-documents': 'verification-documents',
   'dispute-evidence': 'dispute-evidence',
@@ -132,6 +134,19 @@ export class R2StorageService {
     });
   }
 
+  async createStoreLogoUploadUrl(
+    userId: string,
+    contentType: string,
+    fileName?: string,
+  ): Promise<AvatarUploadUrlResponse> {
+    return this.createSignedUploadUrl({
+      category: 'store-logos',
+      ownerId: userId,
+      contentType,
+      fileName,
+    });
+  }
+
   async createVerificationDocumentUploadUrl(
     userId: string,
     contentType: string,
@@ -166,7 +181,8 @@ export class R2StorageService {
     return (
       key.startsWith(`user-avatars/${userId}/`) ||
       key.startsWith(`avatars/${userId}/`) ||
-      key.startsWith(`store-banners/${userId}/`)
+      key.startsWith(`store-banners/${userId}/`) ||
+      key.startsWith(`store-logos/${userId}/`)
     );
   }
 

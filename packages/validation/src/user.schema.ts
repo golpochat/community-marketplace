@@ -183,6 +183,15 @@ export const phoneChangeVerifySchema = z.object({
   code: z.string().regex(/^\d{6}$/, 'OTP must be 6 digits'),
 });
 
+export const emailChangeSendOtpSchema = z.object({
+  email: emailSchema,
+});
+
+export const emailChangeVerifySchema = z.object({
+  email: emailSchema,
+  code: z.string().regex(/^\d{6}$/, 'OTP must be 6 digits'),
+});
+
 export const adminUserListQuerySchema = z.object({
   role: rbacRoleSchema.optional(),
   status: userStatusSchema.optional(),

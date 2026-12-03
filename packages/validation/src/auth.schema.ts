@@ -13,6 +13,7 @@ export const otpPurposeSchema = z.enum([
   'password_reset',
   'seller_verify',
   'phone_change',
+  'email_change',
 ]);
 
 export const otpChannelSchema = z.enum(['email', 'phone']);

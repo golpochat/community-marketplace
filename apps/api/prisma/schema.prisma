@@ -455,6 +455,7 @@ enum OtpPurpose {
   password_reset
   seller_verify
   phone_change
+  email_change
 }
 
 enum SellerStatus {

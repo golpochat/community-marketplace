@@ -30,7 +30,10 @@ export type UserAuditEventType =
   | 'avatar_uploaded'
   | 'store_banner_uploaded'
   | 'phone_change_otp_sent'
-  | 'phone_changed';
+  | 'phone_changed'
+  | 'email_change_otp_sent'
+  | 'email_changed'
+  | 'store_logo_uploaded';
 
 export interface UserLocation {
   latitude?: number;

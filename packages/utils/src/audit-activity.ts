@@ -31,6 +31,9 @@ const USER_EVENT_LABELS: Record<string, string> = {
   store_banner_uploaded: 'Store banner uploaded',
   phone_change_otp_sent: 'Phone change verification sent',
   phone_changed: 'Phone number changed',
+  email_change_otp_sent: 'Email change verification sent',
+  email_changed: 'Email address changed',
+  store_logo_uploaded: 'Store logo uploaded',
   seller_fee_override_set: 'Seller fee override applied',
   seller_fee_override_cleared: 'Seller fee override cleared',
   identity_mfa_setup_started: 'MFA setup started',
@@ -128,6 +131,11 @@ function formatMetadataDetail(
   const phone = asString(metadata.phone);
   if (phone && (eventType === 'phone_changed' || eventType === 'phone_change_otp_sent')) {
     return `Phone: ${phone}`;
+  }
+
+  const email = asString(metadata.email);
+  if (email && (eventType === 'email_changed' || eventType === 'email_change_otp_sent')) {
+    return `Email: ${email}`;
   }
 
   if (typeof metadata.customPlatformFeePercent === 'number') {
