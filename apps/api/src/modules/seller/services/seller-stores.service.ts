@@ -154,10 +154,12 @@ export class SellerStoresService {
       blockReason = `You can own up to ${STORE_PLATFORM_MAX} storefronts on this platform.`;
     } else if (requiresVerification) {
       canCreateStore = false;
-      blockReason = 'Verify your seller account before adding another storefront.';
+      blockReason =
+        'Only your first storefront is free. Verify your seller account, then purchase an extra storefront slot to add another shop.';
     } else if (atSlotLimit) {
       canCreateStore = false;
-      blockReason = 'Store slot limit reached. Purchase an additional storefront slot to continue.';
+      blockReason =
+        'Only your first storefront is free. Purchase an additional storefront slot to add another shop.';
     }
 
     return {

@@ -188,7 +188,7 @@ export const REGISTRATION_SELLER_KIND_OPTIONS = [
 
 export const SELLER_VERIFICATION_MESSAGES = {
   NUDGE_FIRST_LISTING: 'Verified sellers get more visibility.',
-  NUDGE_THIRD_LISTING: 'Verify now to unlock unlimited listings.',
+  NUDGE_THIRD_LISTING: 'Verify now to remove the 5-listing limit.',
   NUDGE_ONE_LEFT: 'Only 1 listing left before verification is required.',
   NUDGE_LIMIT_REACHED: 'Verification required soon.',
   BLOCK_VERIFICATION_REQUIRED: 'Verification required to continue listing.',

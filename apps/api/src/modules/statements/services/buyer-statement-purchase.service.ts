@@ -13,7 +13,6 @@ import { mapPlatformPurchase } from '../../monetization/mappers/monetization.map
 import { roundMoney } from '../../monetization/lib/boost.lib';
 import { CouponService } from '../../monetization/services/coupon.service';
 import { StripeConnectService } from '../../payments/services/stripe-connect.service';
-import { statementPeriodBounds } from '../lib/account-statement.types';
 import { AccountStatementService } from './account-statement.service';
 import { BuyerStatementFulfillmentService } from './buyer-statement-fulfillment.service';
 import { formatStatementPeriodLabel } from '../lib/account-statement.types';
@@ -188,17 +187,10 @@ export class BuyerStatementPurchaseService {
     if (status.unlocked) {
       throw new BadRequestException('Statement for this period is already unlocked');
     }
-
-    const { start, end } = statementPeriodBounds(year, month);
-    const count = await this.prisma.payment.count({
-      where: {
-        buyerId,
-        status: 'succeeded',
-        createdAt: { gte: start, lte: end },
-      },
-    });
-    if (count === 0) {
-      throw new BadRequestException('No purchases found for this period');
+    if (!status.available) {
+      throw new BadRequestException(
+        status.unavailableReason ?? 'Purchase statement is not available for this period',
+      );
     }
   }
 

@@ -154,11 +154,30 @@ export class AccountStatementService {
     this.assertValidPeriod(year, month);
     const purchase = await this.findBuyerStatementPurchase(buyerId, year, month);
     const settings = await this.resolveBuyerStatementPrice();
+    const { start, end } = statementPeriodBounds(year, month);
+    const purchaseCount = await this.prisma.payment.count({
+      where: {
+        buyerId,
+        status: 'succeeded',
+        createdAt: { gte: start, lte: end },
+      },
+    });
+
+    let unavailableReason: string | undefined;
+    if (!settings.enabled) {
+      unavailableReason = 'Purchase statements are not available right now.';
+    } else if (purchaseCount === 0) {
+      unavailableReason = 'No purchases found for this period.';
+    }
+
     return {
       year,
       month,
       periodLabel: formatStatementPeriodLabel(year, month),
       unlocked: purchase?.status === 'succeeded',
+      available: !unavailableReason,
+      unavailableReason,
+      purchaseCount,
       price: settings.amount,
       currency: settings.currency,
       pendingPurchase:

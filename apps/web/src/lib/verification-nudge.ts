@@ -108,7 +108,7 @@ export function resolveVerificationNudge(
 
   return {
     tier,
-    message: message ?? 'Verify to unlock unlimited listings.',
+    message: message ?? 'Verify now to remove the 5-listing limit.',
     bannerType,
     dismissible: true,
     showProgress: true,

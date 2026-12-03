@@ -303,6 +303,10 @@ export interface BuyerStatementStatusResponse {
   month: number;
   periodLabel: string;
   unlocked: boolean;
+  /** False when the SKU is off or the month has no succeeded listing purchases. */
+  available: boolean;
+  unavailableReason?: string;
+  purchaseCount: number;
   price: number;
   currency: string;
   pendingPurchase?: {

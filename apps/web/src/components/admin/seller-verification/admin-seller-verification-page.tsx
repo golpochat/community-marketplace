@@ -548,7 +548,7 @@ export function AdminSellerVerificationPage({
       <ConfirmDialog
         open={approveRequestId != null}
         title="Approve this seller?"
-        message="The seller will be marked as verified and can create unlimited listings."
+        message="The seller will be marked as verified and the 5-listing unverified cap will be removed."
         confirmLabel="Approve verification"
         loading={acting}
         onConfirm={() => void handleApproveConfirm()}

@@ -203,6 +203,13 @@ function BuyerPurchasesContent() {
   }
 
   async function handleUnlockStatement() {
+    if (statementStatus && !statementStatus.available) {
+      setError(
+        statementStatus.unavailableReason ??
+          'A statement is not available for this period.',
+      );
+      return;
+    }
     setStatementLoading(true);
     setError(null);
     try {
@@ -311,13 +318,22 @@ function BuyerPurchasesContent() {
         >
           Pay for a listing
         </button>
-        <button
-          type="button"
-          onClick={() => setStatementModalOpen(true)}
-          className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-4 py-2 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)]"
+        <span
+          title={
+            !loading && historyTotal === 0
+              ? 'Purchase a listing first — statements need purchases to include.'
+              : undefined
+          }
         >
-          Purchase statement
-        </button>
+          <button
+            type="button"
+            onClick={() => setStatementModalOpen(true)}
+            disabled={!loading && historyTotal === 0}
+            className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-4 py-2 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Purchase statement
+          </button>
+        </span>
       </div>
 
       <DashboardCard title="Purchase history">
@@ -528,18 +544,35 @@ function BuyerPurchasesContent() {
             <button
               type="button"
               onClick={() => void handleUnlockStatement()}
-              disabled={statementLoading || Boolean(statementIntent)}
+              disabled={
+                statementLoading ||
+                Boolean(statementIntent) ||
+                Boolean(statementStatus && !statementStatus.available)
+              }
+              title={
+                statementStatus && !statementStatus.available
+                  ? statementStatus.unavailableReason
+                  : undefined
+              }
               className="rounded-lg bg-[hsl(var(--dashboard-accent))] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
             >
               {statementLoading
                 ? 'Checking…'
-                : statementStatus
+                : statementStatus?.available
                   ? `Unlock for ${formatCurrency(statementStatus.price, statementStatus.currency)}`
-                  : 'Unlock statement'}
+                  : statementStatus
+                    ? 'Unavailable'
+                    : 'Unlock statement'}
             </button>
           )}
         </div>
-        {statementIntent ? (
+        {statementStatus && !statementStatus.unlocked && !statementStatus.available ? (
+          <p className="mt-3 text-sm text-[hsl(var(--dashboard-sidebar-muted))]" role="status">
+            {statementStatus.unavailableReason ??
+              'A statement is not available for this period.'}
+          </p>
+        ) : null}
+        {statementIntent && statementStatus?.available ? (
           <div className="mt-4 border-t border-[hsl(var(--dashboard-sidebar-border))] pt-4">
             <BoostCheckoutPanel
               intent={statementIntent}

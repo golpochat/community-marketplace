@@ -85,7 +85,8 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
     <Card title="Additional storefronts">
       <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
         You are using {catalog.storeCount} of {catalog.storeSlotLimit} storefront slot
-        {catalog.storeSlotLimit === 1 ? '' : 's'}. Purchase an unlock to add another shop brand.
+        {catalog.storeSlotLimit === 1 ? '' : 's'}. Only the first storefront is free — purchase an
+        unlock to add another shop brand.
       </p>
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
       {!intent ? (

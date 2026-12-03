@@ -17,8 +17,8 @@ Canonical rules for separating **login accounts** from **storefronts**, listing 
 
 | Layer | Purpose | Examples | Visibility |
 |-------|---------|----------|------------|
-| **Account** | Login, KYC, payouts, platform limits | Email, phone, legal name, `sellerStatus` | Private / admin |
-| **Storefront** | Public shop brand | Store name, slug, logo, description | Public |
+| **Account** | Login, KYC, payouts, platform limits | Email, phone, legal name, profile photo (`avatarUrl`), `sellerStatus` | Private / admin |
+| **Storefront** | Public shop brand | Store name, slug, logo, banner, description | Public |
 
 **Rules**
 
@@ -26,6 +26,7 @@ Canonical rules for separating **login accounts** from **storefronts**, listing 
 - Legal name is captured at admin approval of verification; never shown on public storefronts.
 - Verified badge copy: **“Verified seller”** (not the legal name).
 - Buyers interact with **store names** (e.g. Hijabi Gift), not passport names.
+- **Profile photo and store logo are separate assets** (`users.avatar_url` vs `stores.logo_url`). Uploading a store logo must not overwrite the personal avatar.
 - **Buyers do not get storefronts.** Only seller accounts. Default registration role is **`MEMBER`** (unified `/account` hub).
 
 ---
@@ -87,10 +88,21 @@ Applies to the **account**, not per storefront.
 | Admin approve → active | **Block** |
 | Duplicate listing | **Block** while verification required |
 
-### After verification
+### After verification (pilot)
 
-- `sellerStatus === verified` → **unlimited** listings across all owned stores.
+- `sellerStatus === verified` → **unlimited** listings across all owned stores (every seller type).
 - Existing `sellerLimit` / gate service moves to approval-based counting (not create-based).
+
+### Intended later (deferred — Shop Shelf)
+
+Do **not** ship yet. Documented so product and monetization stay aligned:
+
+| Seller type | After verify |
+|-------------|--------------|
+| **Private / individual** | Unlimited **free** live listings |
+| **Dealer / sole trader / limited company** | Generous free live shelf (**8–10**), then Keep Live / paid shelf for extras |
+
+Classify from registration / verification business structure (not a free-text “I’m private” toggle). Pilot stays “verified = unlimited for everyone” until dealer volume justifies the shelf.
 
 ---
 
@@ -150,7 +162,7 @@ Store-slot SKUs (`store_slot_2/3`, `store_bundle_3`) are **live** alongside the 
 
 - Only **`verified`** accounts may purchase additional store slots.
 - Unverified users cannot request, attempt, or complete extra-storefront purchases.
-- First store is always included (`storeSlotLimit` default 1).
+- First store is always included (`storeSlotLimit` default 1). Extra storefronts are never free — verify, then buy a slot SKU.
 
 ### SKU shape (one-time, micro-transaction)
 

@@ -41,7 +41,8 @@ export class StoreSlotCatalogService {
 
       if (user.sellerStatus !== 'verified') {
         eligible = false;
-        reason = 'Verify your seller account before purchasing additional storefronts.';
+        reason =
+          'Verify your seller account first — extra storefronts are paid unlocks (only the first is free).';
       } else if (!enabled) {
         eligible = false;
         reason = 'This storefront option is not available right now.';

@@ -4,7 +4,7 @@
 > Add a row when we deliberately defer something. Move it to **Done** (or delete) when shipped.  
 > Keep rows short. Link to the unlock condition, not a full design doc.
 
-**Last updated:** 2026-12-03 (storefront My Listings + deferred multi-store gaps)
+**Last updated:** 2026-12-03 (private vs dealer listing shelves deferred)
 
 ## How to use
 
@@ -33,6 +33,7 @@
 | **Per-store analytics split** | Seller analytics remain account-level | Dedicated metrics work | Same as above |
 | **Sidebar “Storefronts” plural always** | Prefer dynamic singular/plural by count | Polish pass | Nav copy only |
 | **Storefront short links + share analytics** | Share uses canonical `/store/{slug}`; `ShortLink` / `ListingShare` are listing-only | Need store target on short-link schema + track | Share UI already ships |
+| **Private vs dealer live listing shelves** | Pilot keeps verified = unlimited for everyone | Real dealer volume + Shop Shelf / Keep Live pricing | Private unlimited free; dealer 8–10 free live then paid. See [storefront-model.md](../product/storefront-model.md) §4 |
 
 ---
 
