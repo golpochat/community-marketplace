@@ -35,6 +35,8 @@ import {
   resolveTheme,
 } from './sellnearby-shared.svg.js';
 
+import { encodeIco } from './encode-ico.mjs';
+
 
 
 const BRAND_DIR = path.join(ROOT, 'apps/web/public/brand/sellnearby');
@@ -74,6 +76,18 @@ async function rasterize(svg, width, height, outPath, format) {
 }
 
 
+
+async function rgbaSquare(svg, size) {
+  const { data, info } = await sharp(Buffer.from(svg))
+    .resize(size, size)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  if (info.width !== size || info.height !== size || info.channels !== 4) {
+    throw new Error(`Expected ${size}x${size} RGBA, got ${info.width}x${info.height}x${info.channels}`);
+  }
+  return { size, rgba: data };
+}
 
 async function rasterizeMaskableAppIcon(svg, size, outPath) {
   const inner = Math.round(size * 0.82);
@@ -176,11 +190,13 @@ async function main() {
 
 
 
-  await sharp(path.join(ICONS_DIR, 'favicon-32.png')).resize(32, 32).toFile(path.join(ICONS_DIR, 'favicon.ico'));
+  const faviconIco = encodeIco(
+    await Promise.all([16, 32, 48].map((size) => rgbaSquare(iconAppSvg, size))),
+  );
+  await writeFile(path.join(ICONS_DIR, 'favicon.ico'), faviconIco);
+  await writeFile(path.join(ROOT, 'apps/web/public/favicon.ico'), faviconIco);
 
-
-
-  console.log('\nInstalled favicons to apps/web/public/icons/');
+  console.log('\nInstalled favicon.ico (16, 32, 48) to apps/web/public/');
 
   console.log('Brand palette:', BRAND);
 

@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
+import { encodeIco } from '../../../scripts/brand/encode-ico.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const iconsDir = path.resolve(__dirname, '../public/icons');
 const publicDir = path.resolve(__dirname, '../public');
@@ -27,10 +29,26 @@ async function main() {
   }
 
   const favicon48 = await sharp(svg).resize(48, 48).png().toBuffer();
-  await writeFile(path.join(publicDir, 'favicon.ico'), favicon48);
-  await writeFile(path.join(iconsDir, 'favicon.ico'), favicon48);
   await writeFile(path.resolve(__dirname, '../src/app/icon.png'), favicon48);
-  console.log('Wrote favicon.ico + app/icon.png (48x48 PNG)');
+
+  const faviconIco = encodeIco(
+    await Promise.all([16, 32, 48].map((size) => rgbaSquare(svg, size))),
+  );
+  await writeFile(path.join(publicDir, 'favicon.ico'), faviconIco);
+  await writeFile(path.join(iconsDir, 'favicon.ico'), faviconIco);
+  console.log('Wrote favicon.ico (16, 32, 48) + app/icon.png');
+}
+
+async function rgbaSquare(svg, size) {
+  const { data, info } = await sharp(svg)
+    .resize(size, size)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  if (info.width !== size || info.height !== size || info.channels !== 4) {
+    throw new Error(`Expected ${size}x${size} RGBA, got ${info.width}x${info.height}x${info.channels}`);
+  }
+  return { size, rgba: data };
 }
 
 main().catch((error) => {

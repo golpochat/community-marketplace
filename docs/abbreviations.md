@@ -58,6 +58,7 @@
 | HTTP | Hypertext Transfer Protocol |
 | HTTPS | HTTP over TLS |
 | ID | Identifier |
+| ICO | Windows icon file; the favicon container at `/favicon.ico` |
 | IP | Internet Protocol address |
 | JPEG | Joint Photographic Experts Group image format; preferred verification and listing photo type |
 | JPG | Common file extension alias for JPEG; browsers may send MIME `image/jpg` |
