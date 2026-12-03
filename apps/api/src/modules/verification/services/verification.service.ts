@@ -16,6 +16,7 @@ import {
 } from '@community-marketplace/types';
 
 import { PrismaService } from '../../../database/prisma.service';
+import { isOtpPilotMode } from '../../auth/utils/otp-pilot-mode';
 import {
   buildAcceleratedSignals,
   buildPersonalDetailsSnapshot,
@@ -71,11 +72,15 @@ export class VerificationService {
 
   async assertPersonalDetailsComplete(userId: string): Promise<PersonalDetailsSnapshot> {
     const snapshot = await this.getPersonalDetailsSnapshot(userId);
-    if (!snapshot.complete) {
+    // Pilot SMS: phone OTP is deferred until Sendmode — do not block on phone.
+    const missingFields = isOtpPilotMode()
+      ? snapshot.missingFields.filter((field) => field !== 'phone')
+      : snapshot.missingFields;
+    if (missingFields.length > 0) {
       throw new BadRequestException({
         message: VERIFICATION_ONBOARDING_COPY.PERSONAL_DETAILS_REQUIRED,
         code: 'PERSONAL_DETAILS_INCOMPLETE',
-        missingFields: snapshot.missingFields,
+        missingFields,
       });
     }
     return snapshot;
@@ -182,6 +187,7 @@ export class VerificationService {
       personalDetailsNameComplete: status.personalDetailsNameComplete ?? false,
       personalDetailsComplete: status.personalDetailsComplete ?? false,
       businessDetailsComplete: status.businessDetailsComplete ?? true,
+      smsVerificationRequired: !isOtpPilotMode(),
       idVerified: status.idVerified,
       idDocumentPath: request?.idDocumentPath,
       selfiePath: request?.selfiePath,
@@ -195,11 +201,15 @@ export class VerificationService {
     personalDetailsNameComplete: boolean;
     personalDetailsComplete?: boolean;
     businessDetailsComplete?: boolean;
+    smsVerificationRequired?: boolean;
     sellerStatus: SellerVerificationStatus['sellerStatus'];
     verificationSubmitted: boolean;
     idVerified: boolean;
   }) {
-    return resolveUnifiedVerificationStage(input);
+    return resolveUnifiedVerificationStage({
+      ...input,
+      smsVerificationRequired: input.smsVerificationRequired ?? !isOtpPilotMode(),
+    });
   }
 
   resolveUnifiedState(input: {

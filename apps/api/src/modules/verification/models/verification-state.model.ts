@@ -105,6 +105,7 @@ export function resolveNextStepFromStatus(input: {
   personalDetailsNameComplete: boolean;
   personalDetailsComplete?: boolean;
   businessDetailsComplete?: boolean;
+  smsVerificationRequired?: boolean;
   idVerified: boolean;
   idDocumentPath?: string | null;
   selfiePath?: string | null;

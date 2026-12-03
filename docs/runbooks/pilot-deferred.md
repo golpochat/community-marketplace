@@ -1,0 +1,67 @@
+# Pilot deferred work
+
+> Living list of features and ops tasks **postponed for the closed pilot**.  
+> Add a row when we deliberately defer something. Move it to **Done** (or delete) when shipped.  
+> Keep rows short. Link to the unlock condition, not a full design doc.
+
+**Last updated:** 2026-12-03 (storefront My Listings + deferred multi-store gaps)
+
+## How to use
+
+| Column | Meaning |
+|--------|---------|
+| Item | What is deferred |
+| Why | Why we are not doing it now |
+| Unlock when | Concrete condition to resume |
+| Owner note | Where it lives / what to flip |
+
+---
+
+## Active deferrals
+
+| Item | Why | Unlock when | Owner note |
+|------|-----|-------------|------------|
+| **Real SMS (Sendmode)** | ComReg SIDO / Sender ID not approved; no IE alpha From | SIDO approved + Sendmode PA + test SMS OK | Wire `OtpService`; set `OTP_PILOT_MODE=false` + `NEXT_PUBLIC_OTP_PILOT_MODE=false`; rebuild web |
+| **ComReg SIDO + SellNearby Sender ID** | Needs Revenue self-employed/VAT or CRO proof; EDS/welfare/utility rejected | Tax/CRO docs ready → SIDO form → registry | Ops; then notify Sendmode |
+| **Twilio SMS / UK From** | Abandoned for IE alpha KYC / ComReg path | Prefer Sendmode after SIDO | Do not re-enable Twilio UK From for IE |
+| **Seller verification Phone OTP step** | No live SMS; fake “code sent” UX | Same as real SMS | Hidden while `OTP_PILOT_MODE` / `NEXT_PUBLIC_OTP_PILOT_MODE`; submit skips `phoneVerified` in pilot |
+| **Phone-first registration (default)** | Email-first is the pilot default | Optional forever; SMS live for secondary path | Phone path kept at `/auth/register?method=phone` |
+| **Listing OG image for non-`active` listings** | OG route 404s unless `active` | Decide if draft/share needs OG | `/api/og/listing/[id]` |
+| **Vision image classification (haram Phase E)** | Cost / provider; filename heuristics live | Budget + provider chosen | [haram-enforcement-roadmap.md](../product/haram-enforcement-roadmap.md) |
+| **AI Marketing Hub video templates + demand forecast** | Demand not proven | Usage data after pilot tools | [ai-marketing-hub.md](../product/ai-marketing-hub.md) |
+| **Reviews / ratings per storefront** | `SellerReview` is still seller-scoped | Product decision + schema move to `storeId` | [storefront-model.md](../product/storefront-model.md) |
+| **Per-store analytics split** | Seller analytics remain account-level | Dedicated metrics work | Same as above |
+| **Sidebar “Storefronts” plural always** | Prefer dynamic singular/plural by count | Polish pass | Nav copy only |
+| **Storefront short links + share analytics** | Share uses canonical `/store/{slug}`; `ShortLink` / `ListingShare` are listing-only | Need store target on short-link schema + track | Share UI already ships |
+
+---
+
+## Env / flags that encode deferrals
+
+| Flag | Pilot value | Meaning |
+|------|-------------|---------|
+| `OTP_PILOT_MODE` | `true` | API: log OTP, no SMS; verification submit allows unverified phone |
+| `NEXT_PUBLIC_OTP_PILOT_MODE` | `true` | Web: pilot banner; hide verification Phone step (build-time) |
+
+When Sendmode is live, flip both to `false` and rebuild **web** (and restart **api**).
+
+---
+
+## Resume checklist (SMS)
+
+1. Confirm tax/CRO docs; complete ComReg SIDO as Partnership/Sole Trader if no CRO.
+2. Register Sender ID **SellNearby** in the registry.
+3. Email Sendmode: SIDO approved → request PA link + SMS test.
+4. Implement Sendmode in `OtpService`; disable pilot mode; rebuild web.
+5. Smoke: register phone path + seller verification Phone step on a real handset.
+6. Mark SMS / ComReg / verification Phone rows done in this file.
+
+---
+
+## Related docs
+
+- [authentication.md](../features/authentication.md) — email-first + pilot OTP
+- [storefront-model.md](../product/storefront-model.md) — account vs storefront; multi-store UX
+- [pilot-vps-day-by-day.md](./pilot-vps-day-by-day.md) — OTP pilot on VPS
+- [pilot-testing.md](./pilot-testing.md) — OTP test expectations
+- [abbreviations.md](../abbreviations.md) — ComReg, SIDO, SMS

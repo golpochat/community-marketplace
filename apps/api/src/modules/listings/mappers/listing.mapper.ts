@@ -35,6 +35,7 @@ export const listingInclude = {
       id: true,
       name: true,
       slug: true,
+      isPrimary: true,
       location: true,
       contactSettings: true,
     },
@@ -134,6 +135,15 @@ export function mapListing(
   return {
     id: row.id,
     sellerId: row.sellerId,
+    storeId: row.storeId,
+    store: row.store
+      ? {
+          id: row.store.id,
+          name: row.store.name,
+          slug: row.store.slug,
+          isPrimary: row.store.isPrimary,
+        }
+      : undefined,
     title: row.title,
     description: row.description,
     price: Number(row.price),

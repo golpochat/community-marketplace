@@ -5,6 +5,7 @@ import { MapPin, MessageCircle } from 'lucide-react';
 
 import { SellerRatingDisplay } from '@/components/trust/seller-rating-display';
 
+import { ShareStorefrontButton } from '@/components/storefront/ShareStorefrontButton';
 import { StoreBanner } from '@/components/storefront/store-banner';
 import { StoreContactButton } from '@/components/storefront/store-contact-button';
 import {
@@ -71,12 +72,49 @@ export function StoreHeader({ store, listingCount }: StoreHeaderProps) {
               </div>
             </div>
 
-            <div className="hidden shrink-0 pb-1 lg:block">
-              <StoreContactButton
-                sellerId={store.sellerId}
-                listingId={store.contactListingId}
-                className="min-w-[11rem]"
+            <div className="flex shrink-0 flex-wrap items-center gap-2 pb-1">
+              <ShareStorefrontButton
+                slug={store.slug}
+                name={store.name}
+                description={store.tagline || store.description}
+                location={store.location}
+                linkPreview={{
+                  title: store.name,
+                  description:
+                    store.tagline ||
+                    store.description ||
+                    store.location ||
+                    'Shop on SellNearby',
+                  imageUrl: store.bannerUrl || store.logoUrl,
+                }}
+                variant="outline"
+                className="hidden sm:inline-flex"
               />
+              <ShareStorefrontButton
+                slug={store.slug}
+                name={store.name}
+                description={store.tagline || store.description}
+                location={store.location}
+                linkPreview={{
+                  title: store.name,
+                  description:
+                    store.tagline ||
+                    store.description ||
+                    store.location ||
+                    'Shop on SellNearby',
+                  imageUrl: store.bannerUrl || store.logoUrl,
+                }}
+                variant="icon"
+                className="sm:hidden"
+                label={`Share ${store.name}`}
+              />
+              <div className="hidden lg:block">
+                <StoreContactButton
+                  sellerId={store.sellerId}
+                  listingId={store.contactListingId}
+                  className="min-w-[11rem]"
+                />
+              </div>
             </div>
           </div>
         </div>

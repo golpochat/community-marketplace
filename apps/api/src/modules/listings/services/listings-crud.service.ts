@@ -235,15 +235,27 @@ export class ListingsCrudService {
 
   async findBySeller(
     sellerId: string,
-    filters: { status?: string; page?: number; limit?: number },
+    filters: { status?: string; storeId?: string; page?: number; limit?: number },
   ) {
     const { page: p, limit: l } = paginationSchema.parse({
       page: filters.page,
       limit: filters.limit,
     });
+
+    if (filters.storeId) {
+      const store = await this.prisma.store.findFirst({
+        where: { id: filters.storeId, userId: sellerId },
+        select: { id: true },
+      });
+      if (!store) {
+        throw new BadRequestException("Store not found");
+      }
+    }
+
     const where: Prisma.ListingWhereInput = {
       sellerId,
       ...(filters.status ? { status: filters.status as never } : {}),
+      ...(filters.storeId ? { storeId: filters.storeId } : {}),
     };
 
     const [rows, total] = await Promise.all([
@@ -482,6 +494,19 @@ export class ListingsCrudService {
       );
     }
 
+    let nextStoreId: string | undefined;
+    if (parsed.storeId !== undefined && parsed.storeId !== existing.storeId) {
+      if (existing.status === "reserved") {
+        throw new BadRequestException(
+          "Cannot move this listing to another storefront while it is reserved",
+        );
+      }
+      nextStoreId = await this.resolveStoreIdForSeller(
+        existing.sellerId,
+        parsed.storeId,
+      );
+    }
+
     let pricingData: {
       price?: number;
       originalPrice?: number | null;
@@ -570,6 +595,7 @@ export class ListingsCrudService {
         ...(parsed.reserveWindowHours !== undefined
           ? { reserveWindowHours: parsed.reserveWindowHours }
           : {}),
+        ...(nextStoreId !== undefined ? { storeId: nextStoreId } : {}),
         ...(parsed.location
           ? {
               locationLabel: formatLocationLabel(parsed.location.label),

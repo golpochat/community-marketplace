@@ -26,11 +26,13 @@ export class SellerListingsController {
   findMine(
     @CurrentUser() user: AuthenticatedUser,
     @Query('status') status?: string,
+    @Query('storeId') storeId?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.listingsService.findBySeller(user.id, {
       status,
+      storeId,
       page: page ? parseInt(page, 10) : 1,
       limit: limit ? parseInt(limit, 10) : 20,
     });

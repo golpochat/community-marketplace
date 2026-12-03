@@ -156,6 +156,14 @@ export interface ListingSellerSummary {
   cardCheckoutReady?: boolean;
 }
 
+/** Storefront summary attached to seller listing rows. */
+export interface ListingStoreSummary {
+  id: string;
+  name: string;
+  slug: string;
+  isPrimary: boolean;
+}
+
 export interface ListingReviewContext {
   listing: Listing;
   messages: ListingReviewMessage[];
@@ -180,6 +188,9 @@ export interface Category {
 export interface Listing {
   id: string;
   sellerId: string;
+  /** Owning storefront id (required in DB; present on API listing payloads). */
+  storeId?: string;
+  store?: ListingStoreSummary;
   seller?: ListingSellerSummary;
   title: string;
   description: string;

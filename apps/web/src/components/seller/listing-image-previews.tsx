@@ -139,7 +139,7 @@ function ExistingPhotoThumb({
       onDragOver={sortable ? onDragOver : undefined}
       onDrop={sortable ? onDrop : undefined}
       className={cn(
-        'group relative overflow-hidden rounded-lg border bg-[hsl(var(--dashboard-sidebar-active)/0.35)]',
+        'group overflow-hidden rounded-lg border bg-[hsl(var(--dashboard-sidebar-active)/0.35)]',
         isCover
           ? 'border-[hsl(var(--dashboard-accent))] ring-2 ring-[hsl(var(--dashboard-accent)/0.35)]'
           : 'border-[hsl(var(--dashboard-sidebar-border))]',
@@ -147,43 +147,45 @@ function ExistingPhotoThumb({
         dragging && 'opacity-50',
       )}
     >
-      <ListingMediaImage
-        image={image}
-        variant="tiny"
-        alt={`Listing photo ${index + 1}`}
-        rounded="none"
-        className="aspect-square w-full"
-      />
-      {isCover && (
-        <span className="absolute left-2 top-2 rounded bg-[hsl(var(--dashboard-accent))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-          Cover
-        </span>
-      )}
-      <div className="absolute right-2 top-2 flex flex-col gap-1">
+      <div className="relative">
+        <ListingMediaImage
+          image={image}
+          variant="tiny"
+          alt={`Listing photo ${index + 1}`}
+          rounded="none"
+          className="aspect-square w-full"
+        />
+        {isCover && (
+          <span className="absolute left-2 top-2 rounded bg-[hsl(var(--dashboard-accent))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+            Cover
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-1 border-t border-[hsl(var(--dashboard-sidebar-border))] p-1.5">
+        {sortable && !isCover && (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-7 px-2 text-xs"
+            disabled={removeDisabled || reordering}
+            onClick={onSetCover}
+          >
+            Set as cover
+          </Button>
+        )}
         {onRemove && (
           <Button
             type="button"
             variant="outline"
-            className="h-7 bg-white/95 px-2 text-xs shadow-sm"
+            className="h-7 px-2 text-xs"
             disabled={removeDisabled || removing}
             onClick={() => onRemove(image.id)}
           >
             {removing ? '…' : 'Remove'}
           </Button>
         )}
-        {sortable && !isCover && (
-          <Button
-            type="button"
-            variant="outline"
-            className="h-7 bg-white/95 px-2 text-xs shadow-sm"
-            disabled={removeDisabled || reordering}
-            onClick={onSetCover}
-          >
-            Set as Cover
-          </Button>
-        )}
       </div>
-      <figcaption className="truncate px-2 py-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+      <figcaption className="truncate px-2 pb-1.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
         Photo {index + 1}
       </figcaption>
     </figure>
@@ -271,7 +273,7 @@ export function SelectedFilePreviews({
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => handleDrop(index)}
             className={cn(
-              'group relative overflow-hidden rounded-lg border bg-[hsl(var(--dashboard-sidebar-active)/0.35)]',
+              'group overflow-hidden rounded-lg border bg-[hsl(var(--dashboard-sidebar-active)/0.35)]',
               index === 0
                 ? 'border-[hsl(var(--dashboard-accent))] ring-2 ring-[hsl(var(--dashboard-accent)/0.35)]'
                 : 'border-[hsl(var(--dashboard-sidebar-border))]',
@@ -279,49 +281,51 @@ export function SelectedFilePreviews({
               dragIndex === index && 'opacity-50',
             )}
           >
-            {isReady ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={previewSrc}
-                alt={file.name}
-                className="aspect-square w-full object-cover"
-              />
-            ) : (
-              <div className="flex aspect-square w-full items-center justify-center bg-[hsl(var(--dashboard-sidebar-active)/0.5)] text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                Loading…
-              </div>
-            )}
-            {index === 0 && (
-              <span className="absolute left-2 top-2 rounded bg-[hsl(var(--dashboard-accent))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                Cover
-              </span>
-            )}
-            <div className="absolute right-2 top-2 flex flex-col gap-1">
+            <div className="relative">
+              {isReady ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previewSrc}
+                  alt={file.name}
+                  className="aspect-square w-full object-cover"
+                />
+              ) : (
+                <div className="flex aspect-square w-full items-center justify-center bg-[hsl(var(--dashboard-sidebar-active)/0.5)] text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Loading…
+                </div>
+              )}
+              {index === 0 && (
+                <span className="absolute left-2 top-2 rounded bg-[hsl(var(--dashboard-accent))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                  Cover
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1 border-t border-[hsl(var(--dashboard-sidebar-border))] p-1.5">
+              {onReorder && index > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => handleSetCover(index)}
+                >
+                  Set as cover
+                </Button>
+              )}
               {onRemove && (
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-7 bg-white/95 px-2 text-xs shadow-sm"
+                  className="h-7 px-2 text-xs"
                   aria-label={`Remove ${file.name}`}
                   onClick={() => onRemove(index)}
                 >
                   Remove
                 </Button>
               )}
-              {onReorder && index > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 bg-white/95 px-2 text-xs shadow-sm"
-                  onClick={() => handleSetCover(index)}
-                >
-                  Set as Cover
-                </Button>
-              )}
             </div>
-            <figcaption className="truncate px-2 py-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+            <figcaption className="truncate px-2 pb-1.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
               {file.name}
             </figcaption>
           </figure>

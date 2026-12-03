@@ -309,7 +309,7 @@ export class SellerVerificationStatusService {
       sellerStatus: user.sellerStatus,
       verificationSubmitted,
       idVerified: user.idVerified,
-    });
+    }); // smsVerificationRequired resolved inside resolveStage via OTP pilot mode
 
     const nudgeMessage =
       user.sellerStatus === 'unverified'

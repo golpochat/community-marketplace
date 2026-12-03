@@ -93,6 +93,8 @@ export function resolveUnifiedVerificationNextStep(input: {
   personalDetailsComplete?: boolean;
   /** Ltd company fields (or true for non-ltd). Defaults true when omitted. */
   businessDetailsComplete?: boolean;
+  /** When false (OTP pilot / no SMS), phone step is deferred until Sendmode is live. */
+  smsVerificationRequired?: boolean;
   idVerified: boolean;
   idDocumentPath?: string | null;
   selfiePath?: string | null;
@@ -103,7 +105,7 @@ export function resolveUnifiedVerificationNextStep(input: {
   if (!input.personalDetailsNameComplete || input.businessDetailsComplete === false) {
     return 'personal_details';
   }
-  if (!input.phoneVerified) return 'phone';
+  if (input.smsVerificationRequired !== false && !input.phoneVerified) return 'phone';
   if (!input.emailVerified) return 'email';
   if (!input.idDocumentPath) return 'id_document';
   if (!input.selfiePath) return 'selfie';
@@ -118,6 +120,8 @@ export function resolveUnifiedVerificationStage(input: {
   /** @deprecated Not used to gate stage before phone. */
   personalDetailsComplete?: boolean;
   businessDetailsComplete?: boolean;
+  /** When false (OTP pilot / no SMS), phone is not required for stage progress. */
+  smsVerificationRequired?: boolean;
   sellerStatus: SellerStatus;
   verificationSubmitted: boolean;
   idVerified: boolean;
@@ -127,7 +131,7 @@ export function resolveUnifiedVerificationStage(input: {
   if (!input.personalDetailsNameComplete || input.businessDetailsComplete === false) {
     return 'phone';
   }
-  if (!input.phoneVerified) return 'phone';
+  if (input.smsVerificationRequired !== false && !input.phoneVerified) return 'phone';
   if (!input.emailVerified) return 'email';
   return 'identity';
 }

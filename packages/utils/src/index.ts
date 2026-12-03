@@ -117,9 +117,11 @@ export {
 } from './pricing';
 export {
   generateShareText,
+  generateStoreShareText,
   generateShortCode,
   getShortLinkUrl,
   type ShareTextInput,
+  type StoreShareTextInput,
 } from './share';
 export {
   buildListingImageVariantUrls,

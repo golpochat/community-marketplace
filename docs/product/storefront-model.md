@@ -1,7 +1,7 @@
 # Storefront & Account Model (v1)
 
 > **Status:** Implemented (v1) — core rules live in API + `/account/storefront`  
-> **Last updated:** 2026-07-22
+> **Last updated:** 2026-12-03
 
 Canonical rules for separating **login accounts** from **storefronts**, listing limits, verification, and paid store slots.
 
@@ -58,8 +58,9 @@ Seller-facing and public APIs treat account and storefront as distinct resources
 | First storefront | **Free and mandatory** for sellers; must set store name **before creating** the first listing (draft or submit) |
 | Additional storefronts | **Verified accounts only** + paid store slot |
 | Default limit | `storeSlotLimit = 1` on account |
-| Multi-store UX | Partially shipped — storefront settings support tabs / create / slots; listing-create store picker may still polish |
-| Per-store isolation | Separate listings, reviews/ratings, analytics, slug, branding, policies |
+| Multi-store UX | Storefront settings (tabs / create / slots); listing-create store picker; **My Listings** storefront column + filter when 2+ stores; edit can reassign `storeId` |
+| Share storefront | Sellers and buyers can share `/store/{slug}` (WhatsApp, copy, QR, native share) from account storefront, Promote hub, and the public store header. Uses the canonical URL (listing short-links remain listing-only for now) |
+| Per-store isolation | Listings + public branding per storefront. Reviews/ratings and analytics still account/seller-scoped until a later phase |
 
 ---
 

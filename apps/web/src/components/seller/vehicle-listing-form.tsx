@@ -596,7 +596,10 @@ export function VehicleListingForm({
       try {
         const input = pricingInputFromForm(data.salePrice, data.originalPrice);
         const preview = await pricingService.previewUpdate(listingId!, input);
-        setPricingPreview(preview);
+        setPricingPreview({
+          ...preview,
+          coverImage: preview.coverImage ?? existingImages[0],
+        });
         setShowPricingPreview(true);
         return;
       } catch {
@@ -1314,6 +1317,11 @@ export function VehicleListingForm({
       <PricingPreviewModal
         open={showPricingPreview}
         preview={pricingPreview}
+        draftCoverFile={
+          existingImages[0] || pricingPreview?.coverImage
+            ? null
+            : data.images[0] ?? null
+        }
         loading={pricingSubmitting}
         onClose={() => setShowPricingPreview(false)}
         onConfirm={() => void confirmPricingSave()}

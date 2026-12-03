@@ -75,6 +75,7 @@ import {
   listingGateBlockMessage,
   useSellerListingGate,
 } from "@/hooks/use-seller-listing-gate";
+import { useSellerStoreData } from "@/hooks/use-seller-store-data";
 import { resolveVerificationNudge } from "@/lib/verification-nudge";
 import { WEB_APP_ROUTES } from "@/lib/rbac-routes";
 import {
@@ -264,7 +265,10 @@ export function SellerListingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState("");
+  const [storeFilter, setStoreFilter] = useState("");
   const [showGateModal, setShowGateModal] = useState(false);
+  const { stores } = useSellerStoreData();
+  const showStoreFilter = stores.length > 1;
   const { tooltip: listingGateMessage, duplicateBlocked, suspended: sellerSuspended, blockMessage: sellerBlockMessage, status: sellerVerificationStatus } =
     useSellerListingGate();
   const [packageDialog, setPackageDialog] = useState<{
@@ -290,6 +294,7 @@ export function SellerListingsPage() {
         1,
         100,
         statusFilter || undefined,
+        storeFilter || undefined,
       );
       setListings(result.data);
       const sampleId = result.data[0]?.id;
@@ -306,7 +311,7 @@ export function SellerListingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, storeFilter]);
 
   useEffect(() => {
     void load();
@@ -471,23 +476,55 @@ export function SellerListingsPage() {
                 </option>
               ))}
             </select>
-            {statusFilter ? (
-              <DashboardClearFiltersButton onClick={() => setStatusFilter("")} />
+            {showStoreFilter ? (
+              <select
+                value={storeFilter}
+                onChange={(e) => setStoreFilter(e.target.value)}
+                className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+                aria-label="Filter by storefront"
+              >
+                <option value="">All storefronts</option>
+                {stores.map((store) => (
+                  <option key={store.id} value={store.id}>
+                    {store.name}
+                    {store.isPrimary ? " (primary)" : ""}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            {statusFilter || storeFilter ? (
+              <DashboardClearFiltersButton
+                onClick={() => {
+                  setStatusFilter("");
+                  setStoreFilter("");
+                }}
+              />
             ) : null}
           </div>
           <CreateListingButton label="Create listing" />
         </div>
         <DashboardTableBody
           isEmpty={listings.length === 0}
-          emptyTitle={statusFilter ? "No listings match this filter" : "No listings yet"}
+          emptyTitle={
+            statusFilter || storeFilter
+              ? "No listings match this filter"
+              : "No listings yet"
+          }
           emptyDescription={
-            statusFilter
+            statusFilter || storeFilter
               ? undefined
               : "Create your first listing to start selling."
           }
-          hasActiveFilters={Boolean(statusFilter)}
-          onClearFilters={() => setStatusFilter("")}
-          emptyAction={statusFilter ? undefined : <CreateListingButton label="Create listing" />}
+          hasActiveFilters={Boolean(statusFilter || storeFilter)}
+          onClearFilters={() => {
+            setStatusFilter("");
+            setStoreFilter("");
+          }}
+          emptyAction={
+            statusFilter || storeFilter ? undefined : (
+              <CreateListingButton label="Create listing" />
+            )
+          }
         >
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
@@ -495,6 +532,7 @@ export function SellerListingsPage() {
               <tr className="text-left text-[hsl(var(--dashboard-main-fg))]">
                 <th className="px-3 py-2 font-medium">Photo</th>
                 <th className="px-3 py-2 font-medium">Title</th>
+                <th className="px-3 py-2 font-medium">Storefront</th>
                 <th className="px-3 py-2 font-medium">Price</th>
                 <th className="px-3 py-2 font-medium">Status</th>
                 <th className="px-3 py-2 font-medium">Listed</th>
@@ -517,6 +555,23 @@ export function SellerListingsPage() {
                       />
                       <BoostedBadge boostedUntil={listing.boostedUntil} />
                     </div>
+                  </td>
+                  <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
+                    {listing.store?.id ? (
+                      <Link
+                        href={`${WEB_APP_ROUTES.accountStorefront}?storeId=${listing.store.id}`}
+                        className="font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
+                      >
+                        {listing.store.name}
+                        {listing.store.isPrimary ? (
+                          <span className="ml-1 text-xs font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
+                            primary
+                          </span>
+                        ) : null}
+                      </Link>
+                    ) : (
+                      <span className="text-[hsl(var(--dashboard-sidebar-muted))]">—</span>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
                     <ListingPriceDisplay
@@ -1491,6 +1546,7 @@ export function SellerEditListingPage({
   const [vehicleInitialData, setVehicleInitialData] =
     useState<Partial<VehicleFormData> | null>(null);
   const [initialCategoryId, setInitialCategoryId] = useState<string | undefined>();
+  const [initialStoreId, setInitialStoreId] = useState<string | undefined>();
   const [listingStatus, setListingStatus] = useState<string | null>(null);
   const [moderationNotes, setModerationNotes] = useState<string | undefined>();
   const [review, setReview] = useState<ListingReviewContext | null>(null);
@@ -1557,6 +1613,7 @@ export function SellerEditListingPage({
         setDeliverySelections(listing.deliveryOptions ?? []);
 
         setInitialCategoryId(listing.categoryId);
+        setInitialStoreId(listing.storeId ?? listing.store?.id);
         let editorTitle = listing.title;
         let pricingFields = formPricingFromFields({
           price: listing.price,
@@ -1611,6 +1668,7 @@ export function SellerEditListingPage({
             originalPrice: pricingFields.originalPrice,
             condition: listing.condition,
             categoryId: listing.categoryId,
+            storeId: listing.storeId ?? listing.store?.id,
             location: listing.location.label,
             reserveWindowHours:
               listing.reserveWindowHours === 4 ||
@@ -1904,6 +1962,7 @@ export function SellerEditListingPage({
           <ListingFormRouter
             categories={categories}
             initialCategoryId={initialCategoryId}
+            initialStoreId={initialStoreId}
             genericInitialData={initialData ?? undefined}
             vehicleInitialData={vehicleInitialData ?? undefined}
             initialDeliverySelections={deliverySelections}

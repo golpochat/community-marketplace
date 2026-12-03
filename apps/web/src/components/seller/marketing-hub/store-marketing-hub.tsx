@@ -14,6 +14,7 @@ import {
   MarketingHubShell,
   MarketingHubWidget,
 } from "@/components/seller/marketing-hub/marketing-hub-shell";
+import { ShareStorefrontButton } from "@/components/storefront/ShareStorefrontButton";
 import { isStorefrontComplete } from "@/hooks/use-seller-store-data";
 import { getPublicStorefrontPath } from "@/lib/storefront-path";
 
@@ -78,10 +79,24 @@ export function StoreMarketingHub({
 
       <MarketingHubWidget
         title="Shop link"
-        description="Copy your public storefront URL for bios, stories, and group posts"
+        description="Share or copy your public storefront for bios, stories, and group posts"
         badge="Free"
       >
         <div className="flex flex-wrap items-center gap-2">
+          <ShareStorefrontButton
+            slug={store.slug}
+            name={title}
+            description={body}
+            location={place}
+            linkPreview={{
+              title,
+              description: body || place || "Shop on SellNearby",
+              imageUrl: store.bannerUrl || store.logoUrl,
+            }}
+            variant="outline"
+            size="sm"
+            label="Share storefront"
+          />
           <Button type="button" size="sm" variant="outline" onClick={() => void copyShopUrl()}>
             Copy shop URL
           </Button>

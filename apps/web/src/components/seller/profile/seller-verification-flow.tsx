@@ -22,17 +22,27 @@ import { BoostCheckoutPanel } from '@/components/payments/boost-checkout-panel';
 import { monetizationService } from '@/services/monetization.service';
 import { sellerVerificationService } from '@/services/seller-verification.service';
 import { SellerProfileStatusBadge } from '@/components/seller/profile/seller-profile-status-badge';
+import { isOtpPilotMode } from '@/lib/otp-pilot-mode';
 import { verificationStepIndex } from '@/lib/wizard-deep-links';
 
 import { SellerStatusHistoryPanel } from './seller-status-history-panel';
 
-const STEPS = [
-  { id: 1, label: 'Details' },
-  { id: 2, label: 'Phone' },
-  { id: 3, label: 'ID' },
-  { id: 4, label: 'Address' },
-  { id: 5, label: 'Submit' },
+/** Logical wizard indices stay 0–4; Phone (1) is omitted from the UI while SMS is deferred. */
+const ALL_STEPS = [
+  { logical: 0, label: 'Details' },
+  { logical: 1, label: 'Phone' },
+  { logical: 2, label: 'ID' },
+  { logical: 3, label: 'Address' },
+  { logical: 4, label: 'Submit' },
 ] as const;
+
+const SMS_VERIFICATION_DEFERRED = isOtpPilotMode();
+
+function visibleSteps() {
+  return SMS_VERIFICATION_DEFERRED
+    ? ALL_STEPS.filter((step) => step.logical !== 1)
+    : [...ALL_STEPS];
+}
 
 /** Details step is done when legal name (+ ltd company fields) are saved — not phone/email. */
 function isDetailsFormComplete(status: SellerVerificationStatus | null): boolean {
@@ -40,12 +50,16 @@ function isDetailsFormComplete(status: SellerVerificationStatus | null): boolean
   return Boolean(status.personalDetailsNameComplete) && Boolean(status.businessDetailsComplete);
 }
 
+function phoneStepSatisfied(status: SellerVerificationStatus): boolean {
+  return SMS_VERIFICATION_DEFERRED || status.phoneVerified;
+}
+
 /** Furthest incomplete step index (0–4). */
 function incompleteStepIndex(status: SellerVerificationStatus | null): number {
   if (!status) return 0;
   if (status.sellerStatus === 'verified' || status.verificationRequestedAt) return 4;
   if (!isDetailsFormComplete(status)) return 0;
-  if (!status.phoneVerified) return 1;
+  if (!phoneStepSatisfied(status)) return 1;
   if (!status.idVerified && (!status.pendingRequest?.idDocumentPath || !status.pendingRequest?.selfiePath)) {
     return 2;
   }
@@ -60,7 +74,7 @@ function maxUnlockedStep(
   if (!status) return 0;
   if (status.sellerStatus === 'verified' || status.verificationRequestedAt) return 4;
   if (!isDetailsFormComplete(status)) return 0;
-  if (!status.phoneVerified) return 1;
+  if (!phoneStepSatisfied(status)) return 1;
 
   const hasId =
     Boolean(status.pendingRequest?.idDocumentPath) || Boolean(files.idDocument);
@@ -69,6 +83,10 @@ function maxUnlockedStep(
   if (!hasId || !hasSelfie) return 2;
 
   return 4;
+}
+
+function stepAfterDetails(): number {
+  return SMS_VERIFICATION_DEFERRED ? 2 : 1;
 }
 
 function FilePreview({ file, label }: { file?: File; label: string }) {
@@ -100,6 +118,12 @@ function FilePreview({ file, label }: { file?: File; label: string }) {
 }
 
 function StatusSummary({ status }: { status: SellerVerificationStatus }) {
+  const phoneLabel = status.phoneVerified
+    ? 'Phone verified'
+    : SMS_VERIFICATION_DEFERRED
+      ? 'Phone later (SMS not live)'
+      : 'Phone required';
+
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
       <span className="inline-flex items-center gap-1.5">
@@ -108,7 +132,7 @@ function StatusSummary({ status }: { status: SellerVerificationStatus }) {
       <span aria-hidden>·</span>
       <span>{status.emailVerified ? 'Email verified' : 'Email required'}</span>
       <span aria-hidden>·</span>
-      <span>{status.phoneVerified ? 'Phone verified' : 'Phone required'}</span>
+      <span>{phoneLabel}</span>
     </div>
   );
 }
@@ -305,7 +329,9 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
         // Prefer notification deep link; otherwise open the first incomplete step.
         // Deep-linked steps may be beyond the unlocked gate so sellers can see what to fix.
         if (deepLinkStep != null) {
-          setSelectedStep(deepLinkStep);
+          setSelectedStep(
+            SMS_VERIFICATION_DEFERRED && deepLinkStep === 1 ? 2 : deepLinkStep,
+          );
         } else {
           setSelectedStep(incompleteStepIndex(verificationStatus));
         }
@@ -322,12 +348,30 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
     // eslint-disable-next-line react-hooks/exhaustive-deps -- initial load only
   }, []);
 
+  const deepLinkLogical =
+    deepLinkStep != null && SMS_VERIFICATION_DEFERRED && deepLinkStep === 1
+      ? 2
+      : deepLinkStep;
   const unlocked =
-    deepLinkStep != null ? Math.max(maxUnlockedStep(status, files), deepLinkStep) : maxUnlockedStep(status, files);
-  const step = Math.min(selectedStep, unlocked);
+    deepLinkLogical != null
+      ? Math.max(maxUnlockedStep(status, files), deepLinkLogical)
+      : maxUnlockedStep(status, files);
+  const rawStep = Math.min(selectedStep, unlocked);
+  const step =
+    SMS_VERIFICATION_DEFERRED && rawStep === 1 ? Math.min(2, unlocked) : rawStep;
+
+  useEffect(() => {
+    if (SMS_VERIFICATION_DEFERRED && selectedStep === 1) {
+      setSelectedStep(2);
+    }
+  }, [selectedStep]);
 
   function goToStep(index: number) {
     if (index < 0 || index > unlocked) return;
+    if (SMS_VERIFICATION_DEFERRED && index === 1) {
+      setSelectedStep(2);
+      return;
+    }
     setSelectedStep(index);
   }
 
@@ -355,7 +399,7 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
           status.croNumber?.trim() === croNumber.trim()));
 
     if (unchanged) {
-      setSelectedStep(1);
+      setSelectedStep(stepAfterDetails());
       return true;
     }
 
@@ -372,7 +416,7 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
       });
       feedback.success('Legal details saved');
       await load({ syncStep: false });
-      setSelectedStep(1);
+      setSelectedStep(stepAfterDetails());
       return true;
     } catch (err) {
       feedback.error(err instanceof Error ? err.message : 'Failed to save personal details');
@@ -505,7 +549,7 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
       return;
     }
     if (step === 1) {
-      if (status.phoneVerified) {
+      if (SMS_VERIFICATION_DEFERRED || status.phoneVerified) {
         setSelectedStep(2);
         return;
       }
@@ -615,16 +659,17 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
           ) : null}
 
           <ol className="flex flex-wrap gap-1.5" aria-label="Verification steps">
-            {STEPS.map((item, index) => {
-              const enabled = index <= unlocked;
-              const isActive = index === step;
-              const isDone = index < incompleteStepIndex(status);
+            {visibleSteps().map((item, displayIndex) => {
+              const logical = item.logical;
+              const enabled = logical <= unlocked;
+              const isActive = logical === step;
+              const isDone = logical < incompleteStepIndex(status);
               return (
-                <li key={item.id}>
+                <li key={item.label}>
                   <button
                     type="button"
                     disabled={!enabled || flowLocked}
-                    onClick={() => goToStep(index)}
+                    onClick={() => goToStep(logical)}
                     className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                       isActive
                         ? 'bg-[hsl(var(--dashboard-accent))] text-white'
@@ -633,7 +678,7 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
                           : 'bg-[hsl(var(--dashboard-sidebar-active)/0.5)] text-[hsl(var(--dashboard-sidebar-muted))]'
                     } disabled:cursor-not-allowed disabled:opacity-50`}
                   >
-                    {item.id}. {item.label}
+                    {displayIndex + 1}. {item.label}
                   </button>
                 </li>
               );
@@ -731,7 +776,7 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
                 </div>
               )}
 
-              {step === 1 && (
+              {step === 1 && !SMS_VERIFICATION_DEFERRED && (
                 <div className="space-y-3">
                   <div className="space-y-1">
                     <h3 className="text-sm font-semibold">Phone verification</h3>

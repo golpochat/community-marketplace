@@ -144,6 +144,7 @@ export type {
   ListingReviewMessage,
   ListingReviewContext,
   ListingSellerSummary,
+  ListingStoreSummary,
   Category,
   Listing,
   ListingSummary,

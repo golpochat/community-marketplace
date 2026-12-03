@@ -17,6 +17,7 @@ import { Card } from '@community-marketplace/ui-dashboard';
 import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs';
 import { IrelandCountySelect } from '@/components/seller/ireland-location-fields';
 import { StoreMarketingHub } from '@/components/seller/marketing-hub/store-marketing-hub';
+import { ShareStorefrontButton } from '@/components/storefront/ShareStorefrontButton';
 import { formatStoreLimits } from '@/hooks/use-seller-store-data';
 import { matchIrelandCounty } from '@/lib/ireland-locations';
 import { getPublicStorefrontPath } from '@/lib/storefront-path';
@@ -369,14 +370,35 @@ export function SellerStorefrontSettings({
                     <span className="mx-1.5 text-[hsl(var(--dashboard-sidebar-muted))]">·</span>
                     <span className="text-[hsl(var(--dashboard-main-fg))]">{activeStore.name}</span>
                   </p>
-                  <Link
-                    href={getPublicStorefrontPath(activeStore.slug)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0 text-sm font-medium text-[hsl(var(--dashboard-accent))] hover:underline"
-                  >
-                    View public storefront →
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ShareStorefrontButton
+                      slug={activeStore.slug}
+                      name={name.trim() || activeStore.name}
+                      description={description.trim() || activeStore.description}
+                      location={location.trim() || activeStore.location}
+                      linkPreview={{
+                        title: name.trim() || activeStore.name,
+                        description:
+                          description.trim() ||
+                          activeStore.description ||
+                          location.trim() ||
+                          activeStore.location ||
+                          'Shop on SellNearby',
+                        imageUrl: activeStore.bannerUrl || activeStore.logoUrl,
+                      }}
+                      variant="outline"
+                      size="sm"
+                      label="Share"
+                    />
+                    <Link
+                      href={getPublicStorefrontPath(activeStore.slug)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 text-sm font-medium text-[hsl(var(--dashboard-accent))] hover:underline"
+                    >
+                      View public storefront →
+                    </Link>
+                  </div>
                 </div>
 
                 <DashboardSectionTabs

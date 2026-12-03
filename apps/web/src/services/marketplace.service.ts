@@ -18,7 +18,12 @@ import { normalizePaginated } from '@/lib/normalize-api-response';
 import { USER_FACING_ERRORS } from '@/lib/user-facing-error';
 
 export const sellerService = {
-  async getListings(page = 1, limit = 20, status?: string): Promise<PaginatedResult<Listing>> {
+  async getListings(
+    page = 1,
+    limit = 20,
+    status?: string,
+    storeId?: string,
+  ): Promise<PaginatedResult<Listing>> {
     const response = await apiClient<Listing[] | PaginatedResult<Listing>>(
       WEB_API_ROUTES.seller.listings,
       {
@@ -26,6 +31,7 @@ export const sellerService = {
           page: String(page),
           limit: String(limit),
           ...(status ? { status } : {}),
+          ...(storeId ? { storeId } : {}),
         },
       },
     );

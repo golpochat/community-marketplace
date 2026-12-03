@@ -96,7 +96,7 @@ export class ListingsService {
 
   findBySeller(
     sellerId: string,
-    filters: { status?: string; page?: number; limit?: number },
+    filters: { status?: string; storeId?: string; page?: number; limit?: number },
   ) {
     return this.crud.findBySeller(sellerId, filters);
   }

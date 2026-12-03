@@ -7,7 +7,7 @@
 - **Email-first registration (default):** name + email → activation link → password; phone not required at signup
 - **Phone OTP registration (kept, secondary):** `/auth/register?method=phone` or “Register with phone verification” — verify phone before activation email (pilot SMS / on-screen codes until ComReg Sender ID is live)
 - Email activation JWT after `register/complete` (user created on activation with **password** + `confirmPassword`)
-- Selling / listing gates still require **phone verified** (SMS) when that path is enforced by seller verification
+- Selling / listing: **phone OTP deferred in pilot** — seller verification hides the Phone step and submit skips `phoneVerified` while OTP pilot mode is on (see [pilot-deferred.md](../runbooks/pilot-deferred.md))
 - Default role **`MEMBER`** → redirect `/account` (`appTarget: web`)
 - Email/password and OTP login for existing users
 - Password forgot / reset / change endpoints
@@ -17,7 +17,7 @@
 - HTTP-only refresh cookie (`cm_refresh_token`) optional
 - Admin / super-admin login still uses `apps/web` (`/admin/dashboard`, `/super-admin/dashboard`)
 - Admin invitation accept flow (`/api/auth/admin-invite/*`)
-- OTP pilot mode: `OTP_PILOT_MODE` (API) + `NEXT_PUBLIC_OTP_PILOT_MODE` (web banner)
+- OTP pilot mode: `OTP_PILOT_MODE` (API) + `NEXT_PUBLIC_OTP_PILOT_MODE` (web banner) — no live SMS until Sendmode
 
 ## Non-functional requirements
 
@@ -47,7 +47,7 @@ flowchart TD
   G --> H[Set password]
   H --> I[Account created]
   I --> sell{Want to sell?}
-  sell -->|Yes| phoneGate[Require phone verified]
+  sell -->|Yes| phoneGate[Phone OTP when SMS live / deferred in pilot]
 ```
 
 ## Edge cases

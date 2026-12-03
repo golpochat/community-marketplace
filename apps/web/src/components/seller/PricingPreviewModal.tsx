@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 import type { PricingPreview } from '@community-marketplace/types';
 import { Button } from '@community-marketplace/ui';
 import { formatCurrency } from '@community-marketplace/utils';
@@ -11,6 +13,8 @@ import { ListingMediaImage } from '@/components/listings/listing-media-image';
 interface PricingPreviewModalProps {
   open: boolean;
   preview: PricingPreview | null;
+  /** Pending cover file when the listing has no uploaded image yet. */
+  draftCoverFile?: File | null;
   loading?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -24,13 +28,28 @@ function formatPrice(value?: number, currency = 'EUR') {
 export function PricingPreviewModal({
   open,
   preview,
+  draftCoverFile = null,
   loading = false,
   onConfirm,
   onClose,
 }: PricingPreviewModalProps) {
+  const [draftCoverUrl, setDraftCoverUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open || !draftCoverFile) {
+      setDraftCoverUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(draftCoverFile);
+    setDraftCoverUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [open, draftCoverFile]);
+
   if (!open || !preview) return null;
 
   const currency = 'EUR';
+  const coverImage =
+    preview.coverImage ?? (draftCoverUrl ? { url: draftCoverUrl } : undefined);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -136,9 +155,9 @@ export function PricingPreviewModal({
                   Featured image badge preview
                 </p>
                 <div className="relative mt-2 aspect-[4/3] overflow-hidden rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-active)/0.6)]">
-                  {preview.coverImage ? (
+                  {coverImage ? (
                     <ListingMediaImage
-                      image={preview.coverImage}
+                      image={coverImage}
                       variant="card"
                       alt={preview.listingTitle}
                       className="h-full w-full"

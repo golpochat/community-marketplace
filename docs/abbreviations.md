@@ -96,6 +96,7 @@
 | S3 | Amazon Simple Storage Service; R2 speaks the same API |
 | SAQ | Self-assessment questionnaire; PCI SAQ A because we do not store card numbers |
 | SEO | Search engine optimization |
+| Sendmode | Intended IE SMS provider after ComReg SIDO; not wired while OTP pilot mode is on |
 | SES | Amazon Simple Email Service; optional transactional email adapter next to Brevo and SendGrid |
 | Shop Shelf | Free live listing cap per storefront; over-cap uses Keep Live |
 | SIDO | Sender ID Owner; ComReg registry role for a brand that sends SMS |

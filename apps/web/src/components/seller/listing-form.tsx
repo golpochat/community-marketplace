@@ -528,7 +528,10 @@ export function ListingForm({
       const input = pricingInputFromForm(data.salePrice, data.originalPrice);
       if (listingId && isLiveListing) {
         const preview = await pricingService.previewUpdate(listingId, input);
-        setPricingPreview(preview);
+        setPricingPreview({
+          ...preview,
+          coverImage: preview.coverImage ?? existingImages[0],
+        });
       } else {
         setPricingPreview(buildLocalPricingPreview());
       }
@@ -1235,6 +1238,11 @@ export function ListingForm({
       <PricingPreviewModal
         open={showPricingPreview}
         preview={pricingPreview}
+        draftCoverFile={
+          existingImages[0] || pricingPreview?.coverImage
+            ? null
+            : data.images[0] ?? null
+        }
         loading={pricingSubmitting}
         onConfirm={() => void confirmPricingSave()}
         onClose={() => setShowPricingPreview(false)}

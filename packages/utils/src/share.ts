@@ -55,6 +55,30 @@ export function generateShareText(
   return lines.join('\n');
 }
 
+export interface StoreShareTextInput {
+  name: string;
+  description?: string;
+  location?: string;
+}
+
+export function generateStoreShareText(
+  store: StoreShareTextInput,
+  storeUrl: string,
+  marketplaceName: string = DEFAULT_MARKETPLACE_NAME,
+): string {
+  const name = store.name.trim() || 'Shop';
+  const place = store.location?.trim();
+  const blurb = store.description?.trim();
+  const lines = [
+    `Check out this shop on ${marketplaceName}:`,
+    place ? `${name} · ${place}` : name,
+    blurb ? (blurb.length > 140 ? `${blurb.slice(0, 137)}…` : blurb) : '',
+    storeUrl,
+  ].filter((line) => line.length > 0);
+
+  return lines.join('\n');
+}
+
 const SHORT_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 export function generateShortCode(length = 7): string {

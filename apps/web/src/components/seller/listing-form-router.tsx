@@ -38,6 +38,8 @@ interface ListingFormRouterProps {
   initialCategoryId?: string;
   genericInitialData?: Partial<ListingFormData>;
   vehicleInitialData?: Partial<VehicleFormData>;
+  /** Prefer listing's store on edit; create flow falls back to primary. */
+  initialStoreId?: string;
   initialDeliverySelections?: ListingDeliverySelection[];
   existingImages?: ListingImage[];
   listingId?: string;
@@ -71,6 +73,7 @@ export function ListingFormRouter({
   initialCategoryId,
   genericInitialData,
   vehicleInitialData,
+  initialStoreId,
   initialDeliverySelections = [],
   existingImages = [],
   listingId,
@@ -99,7 +102,14 @@ export function ListingFormRouter({
 }: ListingFormRouterProps) {
   const router = useRouter();
   const { stores, loading: storesLoading } = useSellerStoreData();
-  const [storeId, setStoreId] = useState(() => pickDefaultListingStoreId(stores));
+  const preferredStoreId =
+    initialStoreId ||
+    genericInitialData?.storeId ||
+    vehicleInitialData?.storeId ||
+    '';
+  const [storeId, setStoreId] = useState(
+    () => preferredStoreId || pickDefaultListingStoreId(stores),
+  );
   const isCreateFlow = !listingId;
 
   const defaultCategoryId =
@@ -116,9 +126,12 @@ export function ListingFormRouter({
       if (current && stores.some((store) => store.id === current)) {
         return current;
       }
+      if (preferredStoreId && stores.some((store) => store.id === preferredStoreId)) {
+        return preferredStoreId;
+      }
       return pickDefaultListingStoreId(stores);
     });
-  }, [stores]);
+  }, [stores, preferredStoreId]);
 
   useEffect(() => {
     if (categoryId && categories.some((category) => category.id === categoryId)) {
@@ -146,8 +159,10 @@ export function ListingFormRouter({
 
   const resolvedStoreId =
     storeId ||
+    (preferredStoreId && stores.some((store) => store.id === preferredStoreId)
+      ? preferredStoreId
+      : '') ||
     pickDefaultListingStoreId(stores) ||
-    genericInitialData?.storeId ||
     '';
 
   const selectedStore = stores.find((store) => store.id === resolvedStoreId);

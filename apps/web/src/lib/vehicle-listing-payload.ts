@@ -233,6 +233,7 @@ export function vehicleFormDataFromListing(
 
   return {
     categoryId: listing.categoryId,
+    storeId: listing.storeId ?? listing.store?.id,
     location: listing.location.label,
     make: attrs.make ?? '',
     model: attrs.model ?? '',

@@ -117,7 +117,8 @@ export function ListingCreateContext({
               ))}
             </Select>
             <p className={FIELD_HINT_CLASS}>
-              This listing will appear on the selected storefront&apos;s public page.
+              Choose which storefront this listing belongs to. You can move it later
+              from Edit listing.
             </p>
           </div>
         ) : (

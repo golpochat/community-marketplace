@@ -36,6 +36,7 @@ import { PrismaService } from '../../../database/prisma.service';
 import { resolveOptionalAssetPublicUrl } from '../../../libs/asset-url.lib';
 import { EventBusService } from '../../../events/event-bus.service';
 import { OtpService } from '../../auth/services/otp.service';
+import { isOtpPilotMode } from '../../auth/utils/otp-pilot-mode';
 import { R2StorageService } from '../../users/services/r2-storage.service';
 import { UserAuditService } from '../../users/services/user-audit.service';
 import { FastTrackFulfillmentService } from '../../monetization/services/fast-track-fulfillment.service';
@@ -165,7 +166,7 @@ export class SellerVerificationService {
 
     await this.verification.assertPersonalDetailsComplete(userId);
 
-    if (!status.phoneVerified) {
+    if (!status.phoneVerified && !isOtpPilotMode()) {
       throw new BadRequestException('Phone verification is required before submitting documents');
     }
     if (!status.emailVerified) {
