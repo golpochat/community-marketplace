@@ -14,6 +14,7 @@ Step-by-step procedures for deployments and incidents.
 | **[Dispute & refund playbook](./dispute-refund-playbook.md)** | 48h card review, refunds, cash out of scope, bans |
 | **[Path A → BEP checklist](./path-a-bep-checklist.md)** | Week-0 pipes: deploy, Stripe live, transactional email (Brevo default), R2, €1–€5 smoke |
 | **[Concierge GTM](./pilot-concierge-gtm.md)** | Dublin wedge: verify → Connect → first card sale → ops BEP |
+| **[Search Console & Bing](./seo-search-console.md)** | GSC verify, sitemap submit, Bing import, optional GA4 env |
 
 **Other:**
 

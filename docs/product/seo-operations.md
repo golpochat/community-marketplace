@@ -1,7 +1,7 @@
 # SellNearby.ie — SEO keyword priority & monthly operations
 
 > **See also:** [SEO audit & technical roadmap](./seo-audit.md) · [Launch checklist](./launch-checklist.md)  
-> **Audience:** Founder / ops · **Market:** Ireland (en-IE) · **Updated:** 2026-11-29
+> **Audience:** Founder / ops · **Market:** Ireland (en-IE) · **Updated:** 2026-12-03
 
 This document is the **operational layer** on top of the technical SEO already live on `sellnearby.ie`. It does not use `<meta name="keywords">` (Google ignores it). Keywords are targeted via **titles, descriptions, H1 copy, URLs, and content pages**.
 
@@ -11,10 +11,11 @@ This document is the **operational layer** on top of the technical SEO already l
 
 | Item | Owner | Status |
 |------|-------|--------|
-| Verify GSC property + submit `sitemap.xml` | Founder | Open |
-| Set GA4 and/or Plausible + site verification env | Dev + deploy | Open |
-| Bing Webmaster Tools + sitemap | Founder | Open |
-| Add active store URLs to sitemap | Eng | Open |
+| Verify GSC property + submit `sitemap.xml` | Founder | Open — follow [seo-search-console.md](../runbooks/seo-search-console.md) |
+| Set GA4 and/or Plausible + site verification env | Dev + deploy | Open — set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_GA_MEASUREMENT_ID` on VPS |
+| Bing Webmaster Tools + sitemap | Founder | Open — same runbook |
+| Add active store URLs to sitemap | Eng | **Shipped** — `GET /stores/index` + sitemap entries (`/store/{slug}`) |
+| P1 Dublin/furniture cross-links + city hubs | Eng | **Shipped** — location related links, category “Browse by area”, footer cities |
 | Split sitemap index before scale | Eng | Open |
 | Listing LCP via `next/image` | Eng | Open |
 | 1–2 guides / month + real success stories | Founder / content | Ongoing |
@@ -51,10 +52,10 @@ Priority legend: **P1** = ship now (page exists) · **P2** = strengthen copy / i
 
 | Priority | Target query                 | Canonical URL / surface              | Action                                           |
 | -------- | ---------------------------- | ------------------------------------ | ------------------------------------------------ |
-| P1       | buy sell dublin              | `/listings/dublin`                   | City intro copy + internal links from footer/hub |
-| P1       | second hand furniture dublin | `/listings/dublin` + category filter | Cross-link from `/categories/furniture`          |
-| P1       | buy sell cork                | `/listings/cork`                     | Same pattern                                     |
-| P1       | buy sell galway              | `/listings/galway`                   | Same pattern                                     |
+| P1       | buy sell dublin              | `/listings/dublin`                   | City intro + footer/hub links **shipped**; reinforce via GSC once verified |
+| P1       | second hand furniture dublin | `/listings/dublin` + `/categories/furniture?area=Dublin` | Cross-links **shipped** on location + category pages |
+| P1       | buy sell cork                | `/listings/cork`                     | Same pattern (footer + hub)                      |
+| P1       | buy sell galway              | `/listings/galway`                   | Same pattern (footer + hub)                      |
 | P2       | local listings limerick      | `/listings/limerick`                 | Add 2–3 internal links from `/local/limerick`    |
 | P2       | used items waterford         | `/listings/waterford`                | Encourage sellers to tag area in listings        |
 
@@ -166,10 +167,10 @@ Maps to [launch-checklist.md](./launch-checklist.md) marketing/SEO row:
 
 | Launch item                                 | This doc section | Owner             | Status (2026-11-29) |
 | ------------------------------------------- | ---------------- | ----------------- | ------------------- |
-| GSC property verified                       | Week 1           | Founder           | Open                |
-| Sitemap submitted                           | Week 1           | Founder           | Open                |
+| GSC property verified                       | Week 1           | Founder           | Open — [runbook](../runbooks/seo-search-console.md) |
+| Sitemap submitted                           | Week 1           | Founder           | Open — same runbook |
 | GA4 `NEXT_PUBLIC_GA_MEASUREMENT_ID`         | Week 4           | Dev + deploy      | Open                |
-| Store URLs in sitemap                       | Eng tracker      | Eng               | Open                |
+| Store URLs in sitemap                       | Eng tracker      | Eng               | **Shipped** (2026-12-03) |
 | Contact/support email correct on `/contact` | Brand P1         | Dev + deploy      | Check on deploy     |
 | 50–100 listings in one geo                  | Week 3 monthly   | Ops / growth      | Ongoing             |
 | Guides content velocity                     | Week 2 monthly   | Founder / content | Seeded (4); ongoing |

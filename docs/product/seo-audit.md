@@ -29,8 +29,8 @@
 
 | Gap | Priority | Notes |
 |-----|----------|-------|
-| GSC + Bing + GA4/Plausible env | P0 | Hooks exist; ops registration manual |
-| Active stores in sitemap | P0 | Store page SEO + LocalBusiness exist; discovery weak |
+| GSC + Bing + GA4/Plausible env | P0 | Hooks exist; ops registration manual — [seo-search-console.md](../runbooks/seo-search-console.md) |
+| Active stores in sitemap | P0 | **Shipped** (2026-12-03) — `GET /stores/index` + sitemap `/store/{slug}` |
 | Split sitemap index | P1 | Monolithic `sitemap.ts` only |
 | Listing LCP via `next/image` | P1 | Docs previously overstated; use `BrandMediaImage` today |
 | Faceted / thin URL noindex policy | P1 | Beyond current browse canonicals |
@@ -526,20 +526,20 @@ NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=your-verification-code
 | Check | Result |
 |-------|--------|
 | `https://sellnearby.ie/robots.txt` | ✅ Live — private routes disallowed; sitemap referenced |
-| `https://sellnearby.ie/sitemap.xml` | ✅ Live — static, cities, counties, guides, categories, listings |
-| Store URLs in sitemap | ❌ Missing |
+| `https://sellnearby.ie/sitemap.xml` | ✅ Live — static, cities, counties, guides, categories, listings, **stores** (after 2026-12-03 deploy) |
+| Store URLs in sitemap | ✅ Shipped — active stores via `GET /stores/index` |
 | `https://sellnearby.ie/llms.txt` | ✅ Live |
 | Phases 0–4 technical surfaces | ✅ In production |
-| GSC / Bing / GA4 | ⚠️ Manual — not confirmed in this re-audit |
+| GSC / Bing / GA4 | ⚠️ Manual — founder runbook [seo-search-console.md](../runbooks/seo-search-console.md) |
 | Enterprise maturity | Solid mid-market / near-enterprise tech; not full enterprise |
 
-**Open engineering follow-ups:** store sitemap entries · split sitemap index · listing `next/image` · faceted noindex policy.
+**Open engineering follow-ups:** split sitemap index · listing `next/image` · faceted noindex policy.
 
 ---
 
 ## Final honest recommendation
 
-**For pilot (now):** SEO infrastructure is **live in production**. Complete Search Console + GA4 setup, add stores to the sitemap, then focus on seller density in one geographic area (e.g. Dublin west). Organic discovery will compound as listings grow.
+**For pilot (now):** SEO infrastructure is **live in production** (including store sitemap entries). Complete Search Console + Bing + optional GA4 via the founder runbook, then focus on seller density in one geographic area (e.g. Dublin west). Organic discovery will compound as listings grow.
 
 **For enterprise ranking:** Expect 6–12 months of consistent content + local authority building. Technical eligibility is largely done; **measurement-driven iteration**, **crawl-scale hygiene**, and **off-page links** are the remaining levers.
 

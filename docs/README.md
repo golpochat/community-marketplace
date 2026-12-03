@@ -100,6 +100,7 @@ The [feature catalog](./features/README.md) is the current list (commerce rules,
 | [Deploy Runbook](./runbooks/deploy.md) | Optional K8s-oriented notes |
 | [OVH VPS deploy](./runbooks/ovh-vps-deploy.md) | Live Compose host for `sellnearby.ie` |
 | [Pilot deferred work](./runbooks/pilot-deferred.md) | Living list of postponed pilot items (SMS, ComReg, Phone OTP, …) |
+| [Search Console & Bing](./runbooks/seo-search-console.md) | GSC verify, sitemap submit, Bing, optional GA4 |
 | [Path A → BEP](./runbooks/path-a-bep-checklist.md) | Stripe live, email, R2, first card purchase |
 | [Dispute and refund playbook](./runbooks/dispute-refund-playbook.md) | 48-hour card review |
 | [Rollback Runbook](./runbooks/rollback.md) | Revert deployments |

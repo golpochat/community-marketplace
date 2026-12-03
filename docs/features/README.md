@@ -121,7 +121,7 @@ Background jobs: listing expiry, reserve expiry, boost expiry, featured expiry, 
 
 Phases 0–4 are **live** on `sellnearby.ie`: robots, sitemap, canonicals, listing and store metadata, category and county landing pages, guides, success stories, JSON-LD, `llms.txt`, and listing Open Graph images. Maturity: solid mid-market / near-enterprise technical SEO — **not** full enterprise.
 
-Open gaps: Search Console / Bing / GA4 (manual), store URLs missing from sitemap, listing gallery still `BrandMediaImage` (not `next/image`), off-page authority not started. See [seo-audit](../product/seo-audit.md) (Part 12) and [seo-operations](../product/seo-operations.md).
+Open gaps: Search Console / Bing / GA4 (manual — [seo-search-console.md](../runbooks/seo-search-console.md)), listing gallery still `BrandMediaImage` (not `next/image`), off-page authority not started. Store URLs are included in the sitemap when stores have active listings. See [seo-audit](../product/seo-audit.md) (Part 12) and [seo-operations](../product/seo-operations.md).
 
 ## Explicitly not built
 
