@@ -118,6 +118,16 @@ Month-3 gate: **fewer than 5 card sales** → shrink again. **Do not** launch a 
 
 ## Outreach (copy you can paste)
 
+### Admin → Seller Outreach (email)
+
+Use **Admin → Seller Outreach** (or Super Admin → Seller Outreach) for cold/local business invites:
+
+- Pick a saved template (or write/save your own), fill name / business / email, preview, send
+- Bulk: paste up to **50** CSV rows (`email,firstName,businessName`)
+- **From** = transactional `noreply@…` via Brevo; **Reply-To** = platform support email (`support@sellnearby.ie`) — replies land in Outlook, not the app
+- Prefer **WhatsApp** for warm leads you can meet; use email for colder/local business contacts you obtained legitimately
+- Do not blast nationally; keep the Dublin wedge and the weekly 3–5 seller loop
+
 **Seller invite (WhatsApp):**
 
 > I’m running a small Dublin pilot on SellNearby — free to list, optional card checkout so buyers get a receipt. I’ll help you verify, set up payouts, and get the first listing live. Cash collection still works in chat. Your first successful card sale has no seller service fee; after that the verified rate is lower than the standard rate. Interested in listing [item type] this week?

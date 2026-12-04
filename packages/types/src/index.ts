@@ -436,6 +436,16 @@ export type {
   EmailSendOutcome,
 } from './email';
 export type {
+  OutreachEmailSendStatus,
+  OutreachEmailTemplate,
+  OutreachRecipient,
+  OutreachEmailSend,
+  OutreachPreviewResult,
+  OutreachSendResult,
+  OutreachBulkSendResult,
+  OutreachSendListResponse,
+} from './outreach';
+export type {
   NotificationType,
   NotificationChannel,
   NotificationDeliveryStatus,

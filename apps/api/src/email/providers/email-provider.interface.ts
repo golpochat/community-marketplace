@@ -16,6 +16,8 @@ export interface OutboundEmail {
   subject: string;
   html: string;
   text?: string;
+  /** Optional Reply-To (e.g. support@) so transactional From stays noreply@. */
+  replyTo?: string;
   attachments?: EmailAttachment[];
 }
 

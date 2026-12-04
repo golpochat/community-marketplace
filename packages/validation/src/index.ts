@@ -467,6 +467,23 @@ export {
 } from './email.schema';
 
 export {
+  outreachMergeFieldsSchema,
+  outreachRecipientSchema,
+  outreachTemplateCreateSchema,
+  outreachTemplateUpdateSchema,
+  outreachPreviewSchema,
+  outreachSendSchema,
+  outreachBulkSendSchema,
+  outreachSendListQuerySchema,
+  type OutreachTemplateCreateInput,
+  type OutreachTemplateUpdateInput,
+  type OutreachPreviewInput,
+  type OutreachSendInput,
+  type OutreachBulkSendInput,
+  type OutreachSendListQueryInput,
+} from './outreach.schema';
+
+export {
   platformGovernanceUpdateSchema,
   type PlatformGovernanceUpdateInput,
 } from './platform-governance.schema';

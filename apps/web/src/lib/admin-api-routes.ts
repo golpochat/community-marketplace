@@ -47,6 +47,7 @@ function superAdminUsesAdminNamespace(path: string): boolean {
     path.startsWith('/monetization') ||
     path.startsWith('/finance') ||
     path.startsWith('/email') ||
+    path.startsWith('/outreach') ||
     path.startsWith('/disputes') ||
     path.startsWith('/fraud') ||
     path.startsWith('/users')

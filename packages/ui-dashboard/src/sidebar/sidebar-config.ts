@@ -241,6 +241,13 @@ export const SUPER_ADMIN_SIDEBAR: SidebarNavItem[] = [
     icon: 'compass',
     permission: PERMISSIONS.MANAGE_SEARCH_INDEX,
   },
+  {
+    id: 'outreach',
+    label: 'Seller Outreach',
+    href: '/super-admin/outreach',
+    icon: 'mail',
+    permission: PERMISSIONS.SEND_SELLER_OUTREACH,
+  },
 ];
 
 export const ADMIN_SIDEBAR: SidebarNavItem[] = [
@@ -308,6 +315,13 @@ export const ADMIN_SIDEBAR: SidebarNavItem[] = [
     href: '/admin/notifications',
     icon: 'bell',
     permission: PERMISSIONS.MANAGE_NOTIFICATIONS,
+  },
+  {
+    id: 'outreach',
+    label: 'Seller Outreach',
+    href: '/admin/outreach',
+    icon: 'mail',
+    permission: PERMISSIONS.SEND_SELLER_OUTREACH,
   },
 ];
 

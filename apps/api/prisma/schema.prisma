@@ -588,6 +588,8 @@ model User {
   listingReservesAsSeller    ListingReserve[]    @relation("ListingReserveSeller")
   couponsCreated             Coupon[]            @relation("CouponCreator")
   couponRedemptions          CouponRedemption[]
+  outreachTemplatesCreated   OutreachEmailTemplate[] @relation("OutreachTemplateCreator")
+  outreachEmailsSent         OutreachEmailSend[]     @relation("OutreachEmailSender")
 
   @@index([primaryRoleId])
   @@index([status])
@@ -2091,4 +2093,58 @@ model ListingReserve {
   @@index([status, pendingExpiresAt])
   @@index([status, expiresAt])
   @@map("listing_reserves")
+}
+
+enum OutreachEmailSendStatus {
+  queued
+  sent
+  failed
+}
+
+/// Saved admin/staff templates for seller outreach invites.
+model OutreachEmailTemplate {
+  id              String   @id @default(uuid())
+  name            String   @db.VarChar(120)
+  subject         String   @db.VarChar(200)
+  bodyHtml        String   @map("body_html") @db.Text
+  bodyText        String   @map("body_text") @db.Text
+  isSystem        Boolean  @default(false) @map("is_system")
+  createdByUserId String?  @map("created_by_user_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  createdBy User?               @relation("OutreachTemplateCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  sends     OutreachEmailSend[]
+
+  @@index([isSystem, name])
+  @@index([updatedAt(sort: Desc)])
+  @@map("outreach_email_templates")
+}
+
+/// Log of outbound seller outreach emails (single or bulk batch rows).
+model OutreachEmailSend {
+  id                String                   @id @default(uuid())
+  templateId        String?                  @map("template_id")
+  toEmail           String                   @map("to_email") @db.VarChar(320)
+  toFirstName       String?                  @map("to_first_name") @db.VarChar(120)
+  toBusinessName    String?                  @map("to_business_name") @db.VarChar(200)
+  subject           String                   @db.VarChar(200)
+  bodyHtml          String                   @map("body_html") @db.Text
+  status            OutreachEmailSendStatus  @default(queued)
+  providerMessageId String?                  @map("provider_message_id") @db.VarChar(200)
+  error             String?                  @db.Text
+  sentByUserId      String                   @map("sent_by_user_id")
+  batchId           String?                  @map("batch_id") @db.Uuid
+  createdAt         DateTime                 @default(now()) @map("created_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+
+  template OutreachEmailTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  sentBy   User                   @relation("OutreachEmailSender", fields: [sentByUserId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([toEmail])
+  @@index([batchId])
+  @@index([sentByUserId, createdAt(sort: Desc)])
+  @@index([status])
+  @@map("outreach_email_sends")
 }

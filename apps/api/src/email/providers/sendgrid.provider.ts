@@ -31,11 +31,13 @@ export class SendGridEmailProvider implements EmailProvider {
     }
     content.push({ type: 'text/html', value: message.html });
 
+    const replyTo = message.replyTo?.trim();
     const body: Record<string, unknown> = {
       personalizations: [{ to: [{ email: message.to }] }],
       from: { email: from.email, name: from.name },
       subject: message.subject,
       content,
+      ...(replyTo ? { reply_to: { email: replyTo } } : {}),
     };
 
     if (message.attachments?.length) {

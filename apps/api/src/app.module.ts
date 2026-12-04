@@ -26,6 +26,7 @@ import { HealthModule } from './modules/health/health.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { ListingsModule } from './modules/listings/listings.module';
 import { MonetizationModule } from './modules/monetization/monetization.module';
+import { OutreachModule } from './modules/outreach/outreach.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { StatementsModule } from './modules/statements/statements.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
@@ -63,6 +64,7 @@ import { UtilsModule } from './utils/utils.module';
     PaymentsModule,
     MonetizationModule,
     PlatformModule,
+    OutreachModule,
     StatementsModule,
     NotificationsModule,
     SearchModule,

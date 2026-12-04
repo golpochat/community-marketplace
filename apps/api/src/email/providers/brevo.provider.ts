@@ -28,12 +28,14 @@ export class BrevoEmailProvider implements EmailProvider {
       return { sent: false, provider: this.id, mode: 'stub' as const };
     }
 
+    const replyTo = message.replyTo?.trim();
     const response = await client.transactionalEmails.sendTransacEmail({
       sender: { email: from.email, name: from.name },
       to: [{ email: message.to }],
       subject: message.subject,
       htmlContent: message.html,
       textContent: message.text,
+      ...(replyTo ? { replyTo: { email: replyTo } } : {}),
     });
 
     return {

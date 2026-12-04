@@ -160,6 +160,9 @@ export const PERMISSIONS = {
   SEND_NOTIFICATION: 'send_notification',
   MANAGE_NOTIFICATIONS: 'manage_notifications',
 
+  // Seller outreach (admin/staff invites)
+  SEND_SELLER_OUTREACH: 'send_seller_outreach',
+
   // Search
   MANAGE_SEARCH_INDEX: 'manage_search_index',
   REINDEX_SEARCH: 'reindex_search',
@@ -186,6 +189,7 @@ export type PermissionResource =
   | 'reviews'
   | 'chat'
   | 'notifications'
+  | 'seller_outreach'
   | 'search'
   | 'platform';
 
@@ -252,6 +256,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Readonly<Record<RbacRole, readonly Permis
     PERMISSIONS.MANAGE_FRAUD,
     PERMISSIONS.SEND_NOTIFICATION,
     PERMISSIONS.MANAGE_NOTIFICATIONS,
+    PERMISSIONS.SEND_SELLER_OUTREACH,
     PERMISSIONS.MANAGE_SEARCH_INDEX,
     PERMISSIONS.REINDEX_SEARCH,
     PERMISSIONS.VIEW_PLATFORM_STATS,
