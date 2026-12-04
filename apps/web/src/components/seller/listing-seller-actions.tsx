@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import type { Listing, ListingPackageType, ListingStatus } from '@community-marketplace/types';
 import { IconActionButton, IconActionGroup } from '@community-marketplace/ui-dashboard';
 
@@ -78,11 +80,12 @@ export function ListingSellerActions({
     />
   );
 
+  const showContinue = status === 'draft' || status === 'rejected';
+
   const actions: React.ReactNode[] = [];
 
   switch (status) {
     case 'draft':
-      actions.push(editButton);
       actions.push(
         <IconActionButton
           key="submit"
@@ -215,7 +218,6 @@ export function ListingSellerActions({
       actions.push(duplicateButton('duplicate'));
       break;
     case 'rejected':
-      actions.push(editButton);
       actions.push(
         <IconActionButton
           key="resubmit"
@@ -260,7 +262,19 @@ export function ListingSellerActions({
     );
   }
 
-  return <IconActionGroup>{actions}</IconActionGroup>;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {showContinue ? (
+        <Link
+          href={`/account/listings/${listing.id}/edit`}
+          className="inline-flex items-center rounded-md bg-[hsl(var(--dashboard-accent))] px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+        >
+          Continue
+        </Link>
+      ) : null}
+      <IconActionGroup>{actions}</IconActionGroup>
+    </div>
+  );
 }
 
 export const DEFAULT_RENEW_PACKAGE: ListingPackageType = 'FREE';

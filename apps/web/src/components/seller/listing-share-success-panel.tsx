@@ -42,6 +42,7 @@ export function ListingShareSuccessPanel({
   onImagesChange,
 }: ListingShareSuccessPanelProps) {
   const [images, setImages] = useState(context.images);
+  const isPendingReview = context.listingStatus === "pending_review";
   const canSubmit =
     Boolean(onSubmitForReview) &&
     context.listingStatus === "draft" &&
@@ -57,14 +58,15 @@ export function ListingShareSuccessPanel({
       <Card className="space-y-3 p-5">
         <div>
           <p className="text-base font-semibold text-[hsl(var(--dashboard-main-fg))]">
-            Draft saved
+            {isPendingReview ? "Submitted for review" : "Draft saved"}
           </p>
           <p className="mt-1 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
             {context.message}
           </p>
           <p className="mt-2 text-sm text-[hsl(var(--dashboard-main-fg))]">
-            You can prepare captions and creatives now. An admin reviews the listing
-            only after you submit. Boost is available once it is live.
+            {isPendingReview
+              ? "An admin will check your listing before it goes live. You can prepare captions and creatives while you wait. Boost is available once it is live."
+              : "You can prepare captions and creatives now. An admin reviews the listing only after you submit. Boost is available once it is live."}
           </p>
         </div>
 
@@ -89,7 +91,7 @@ export function ListingShareSuccessPanel({
           </Button>
         </div>
 
-        {!images.length && (
+        {!images.length && !isPendingReview && (
           <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
             Add at least one photo (via Edit) before submitting for review.
           </p>

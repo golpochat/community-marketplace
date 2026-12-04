@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -32,7 +32,7 @@ import {
   ListingStatusBadge,
   TruncatedText,
 } from "@community-marketplace/ui-dashboard";
-import { useAppFeedback } from "@community-marketplace/ui";
+import { cn, useAppFeedback } from "@community-marketplace/ui";
 
 import {
   DashboardPageShell,
@@ -62,6 +62,11 @@ import {
 import { BoostedBadge } from "@/components/listings/boosted-badge";
 import { FeaturedBadge } from "@/components/listings/featured-badge";
 import { LISTING_PACKAGE_OPTIONS } from "@/lib/listing-package-options";
+import {
+  listingNeedsAttentionRowTone,
+  partitionSellerListings,
+  type SellerListingsBucket,
+} from "@/lib/seller-listings-buckets";
 import { ListingReviewThread } from "@/components/dashboard/listing-review-thread";
 import { SellerConnectBanner } from "@/components/seller/seller-connect-banner";
 import { SellerPendingReservesPanel } from "@/components/seller/seller-pending-reserves-panel";
@@ -89,8 +94,11 @@ import {
 import type { VehicleFormData } from "@/components/seller/vehicle-listing-form";
 import {
   clearGenericListingDraft,
+  clearGenericListingEditDraft,
   clearVehicleListingDraft,
+  clearVehicleListingEditDraft,
 } from "@/lib/listing-form-draft";
+import type { ListingWizardSubmitIntent } from "@/lib/listing-wizard-submit";
 import { buildVehicleDeliverySelections } from "@/components/seller/vehicle-delivery.helpers";
 import {
   buildVehicleListingCreatePayload,
@@ -258,16 +266,73 @@ function SellerListingThumb({ listing }: { listing: Listing }) {
   );
 }
 
+function sellerListingRowClass(status: Listing["status"]): string {
+  const tone = listingNeedsAttentionRowTone(status);
+  if (tone === "draft") {
+    return "border-l-4 border-l-amber-500 bg-amber-50/50";
+  }
+  if (tone === "review") {
+    return "border-l-4 border-l-sky-500 bg-sky-50/40";
+  }
+  if (tone === "alert") {
+    return "border-l-4 border-l-red-400 bg-red-50/40";
+  }
+  return "";
+}
+
+function SellerListingsBucketChip({
+  active,
+  label,
+  count,
+  onClick,
+}: {
+  active: boolean;
+  label: string;
+  count?: number;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+        active
+          ? "border-[hsl(var(--dashboard-accent))] bg-[hsl(var(--dashboard-accent)/0.12)] text-[hsl(var(--dashboard-main-fg))]"
+          : "border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)] hover:text-[hsl(var(--dashboard-main-fg))]",
+      )}
+      aria-pressed={active}
+    >
+      {label}
+      {typeof count === "number" ? (
+        <span
+          className={cn(
+            "rounded-full px-1.5 py-0.5 text-xs tabular-nums",
+            active
+              ? "bg-[hsl(var(--dashboard-accent))] text-white"
+              : "bg-[hsl(var(--dashboard-sidebar-active))] text-[hsl(var(--dashboard-main-fg))]",
+          )}
+        >
+          {count}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
 export function SellerListingsPage() {
   const router = useRouter();
   const feedback = useAppFeedback();
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
+  const [bucketFilter, setBucketFilter] = useState<SellerListingsBucket>("all");
   const [statusFilter, setStatusFilter] = useState("");
   const [storeFilter, setStoreFilter] = useState("");
   const [showGateModal, setShowGateModal] = useState(false);
+  const hasLoadedOnceRef = useRef(false);
   const { stores } = useSellerStoreData();
   const showStoreFilter = stores.length > 1;
   const { tooltip: listingGateMessage, duplicateBlocked, suspended: sellerSuspended, blockMessage: sellerBlockMessage, status: sellerVerificationStatus } =
@@ -289,16 +354,23 @@ export function SellerListingsPage() {
   );
 
   const load = useCallback(async () => {
-    setLoading(true);
+    // Status/bucket filters are client-side only. Network reloads (store filter,
+    // after actions) soft-refresh so filters + table chrome stay mounted.
+    if (hasLoadedOnceRef.current) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     setError(null);
     try {
       const result = await sellerService.getListings(
         1,
         100,
-        statusFilter || undefined,
+        undefined,
         storeFilter || undefined,
       );
       setListings(result.data);
+      hasLoadedOnceRef.current = true;
       const sampleId = result.data[0]?.id;
       if (sampleId) {
         const [boostCatalog, featuredCatalog] = await Promise.all([
@@ -312,12 +384,49 @@ export function SellerListingsPage() {
       setError(err instanceof Error ? err.message : "Failed to load listings");
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }, [statusFilter, storeFilter]);
+  }, [storeFilter]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const partitioned = useMemo(
+    () => partitionSellerListings(listings),
+    [listings],
+  );
+
+  const visibleSections = useMemo(() => {
+    const matchesStatus = (listing: Listing) =>
+      !statusFilter || listing.status === statusFilter;
+
+    const attention = partitioned.attention.filter(matchesStatus);
+    const live = partitioned.live.filter(matchesStatus);
+    const other = partitioned.other.filter(matchesStatus);
+
+    if (bucketFilter === "attention") {
+      return { attention, live: [] as Listing[], other: [] as Listing[] };
+    }
+    if (bucketFilter === "live") {
+      return { attention: [] as Listing[], live, other: [] as Listing[] };
+    }
+    return { attention, live, other };
+  }, [bucketFilter, partitioned, statusFilter]);
+
+  const visibleCount =
+    visibleSections.attention.length +
+    visibleSections.live.length +
+    visibleSections.other.length;
+
+  const hasClientFilters =
+    bucketFilter !== "all" || Boolean(statusFilter) || Boolean(storeFilter);
+
+  function clearListingFilters() {
+    setBucketFilter("all");
+    setStatusFilter("");
+    setStoreFilter("");
+  }
 
   async function runAction(listingId: string, action: SellerListingAction) {
     setActionId(listingId);
@@ -476,7 +585,7 @@ export function SellerListingsPage() {
   return (
     <DashboardPageShell
       title="My Listings"
-      description="Manage your active and draft listings."
+      description="Unfinished drafts stay under Needs attention so they are easy to spot."
       loading={loading}
       error={error}
       empty={!loading && !error && listings.length === 0}
@@ -489,211 +598,314 @@ export function SellerListingsPage() {
         listingPriceEur={listings.reduce((max, listing) => Math.max(max, listing.price ?? 0), 0)}
       />
       <SellerPendingReservesPanel onChanged={() => void load()} />
-      <Card>
+      <Card className={cn(refreshing && "opacity-80 transition-opacity")}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
-              aria-label="Filter by status"
-            >
-              {STATUS_FILTER_OPTIONS.map((option) => (
-                <option key={option.value || "all"} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            {showStoreFilter ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Listing groups">
+              <SellerListingsBucketChip
+                active={bucketFilter === "all" && !statusFilter}
+                label="All"
+                count={listings.length}
+                onClick={() => {
+                  setBucketFilter("all");
+                  setStatusFilter("");
+                }}
+              />
+              <SellerListingsBucketChip
+                active={bucketFilter === "attention" && !statusFilter}
+                label="Needs attention"
+                count={partitioned.attention.length}
+                onClick={() => {
+                  setBucketFilter("attention");
+                  setStatusFilter("");
+                }}
+              />
+              <SellerListingsBucketChip
+                active={bucketFilter === "live" && !statusFilter}
+                label="Live"
+                count={partitioned.live.length}
+                onClick={() => {
+                  setBucketFilter("live");
+                  setStatusFilter("");
+                }}
+              />
+              {refreshing ? (
+                <span className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]" role="status">
+                  Updating…
+                </span>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
               <select
-                value={storeFilter}
-                onChange={(e) => setStoreFilter(e.target.value)}
+                value={statusFilter}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setStatusFilter(next);
+                  if (!next) return;
+                  if (
+                    [
+                      "draft",
+                      "rejected",
+                      "pending_review",
+                      "flagged",
+                      "under_investigation",
+                    ].includes(next)
+                  ) {
+                    setBucketFilter("attention");
+                  } else if (["active", "paused", "reserved"].includes(next)) {
+                    setBucketFilter("live");
+                  } else {
+                    setBucketFilter("all");
+                  }
+                }}
                 className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
-                aria-label="Filter by storefront"
+                aria-label="Filter by status"
               >
-                <option value="">All storefronts</option>
-                {stores.map((store) => (
-                  <option key={store.id} value={store.id}>
-                    {store.name}
-                    {store.isPrimary ? " (primary)" : ""}
+                {STATUS_FILTER_OPTIONS.map((option) => (
+                  <option key={option.value || "all"} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
               </select>
-            ) : null}
-            {statusFilter || storeFilter ? (
-              <DashboardClearFiltersButton
-                onClick={() => {
-                  setStatusFilter("");
-                  setStoreFilter("");
-                }}
-              />
-            ) : null}
+              {showStoreFilter ? (
+                <select
+                  value={storeFilter}
+                  onChange={(e) => setStoreFilter(e.target.value)}
+                  className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+                  aria-label="Filter by storefront"
+                >
+                  <option value="">All storefronts</option>
+                  {stores.map((store) => (
+                    <option key={store.id} value={store.id}>
+                      {store.name}
+                      {store.isPrimary ? " (primary)" : ""}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              {hasClientFilters ? (
+                <DashboardClearFiltersButton onClick={clearListingFilters} />
+              ) : null}
+            </div>
           </div>
           <CreateListingButton label="Create listing" />
         </div>
         <DashboardTableBody
-          isEmpty={listings.length === 0}
+          isEmpty={visibleCount === 0}
           emptyTitle={
-            statusFilter || storeFilter
+            hasClientFilters
               ? "No listings match this filter"
               : "No listings yet"
           }
           emptyDescription={
-            statusFilter || storeFilter
+            hasClientFilters
               ? undefined
               : "Create your first listing to start selling."
           }
-          hasActiveFilters={Boolean(statusFilter || storeFilter)}
-          onClearFilters={() => {
-            setStatusFilter("");
-            setStoreFilter("");
-          }}
+          hasActiveFilters={hasClientFilters}
+          onClearFilters={clearListingFilters}
           emptyAction={
-            statusFilter || storeFilter ? undefined : (
+            hasClientFilters ? undefined : (
               <CreateListingButton label="Create listing" />
             )
           }
         >
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
-            <thead>
-              <tr className="text-left text-[hsl(var(--dashboard-main-fg))]">
-                <th className="px-3 py-2 font-medium">Photo</th>
-                <th className="px-3 py-2 font-medium">Title</th>
-                <th className="px-3 py-2 font-medium">Storefront</th>
-                <th className="px-3 py-2 font-medium">Price</th>
-                <th className="px-3 py-2 font-medium">Status</th>
-                <th className="px-3 py-2 font-medium">Listed</th>
-                <th className="px-3 py-2 font-medium">Views</th>
-                <th className="px-3 py-2 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))]">
-              {listings.map((listing) => (
-                <tr key={listing.id}>
-                  <td className="px-3 py-2">
-                    <SellerListingThumb listing={listing} />
-                  </td>
-                  <td className="max-w-xs px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <TruncatedText text={listing.title} />
-                      <FeaturedBadge
-                        featuredUntil={listing.featuredUntil}
-                        isFeatured={listing.isFeatured}
-                      />
-                      <BoostedBadge boostedUntil={listing.boostedUntil} />
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                    {listing.store?.id ? (
-                      <Link
-                        href={`${WEB_APP_ROUTES.accountStorefront}?storeId=${listing.store.id}`}
-                        className="font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
-                      >
-                        {listing.store.name}
-                        {listing.store.isPrimary ? (
-                          <span className="ml-1 text-xs font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
-                            primary
-                          </span>
-                        ) : null}
-                      </Link>
-                    ) : (
-                      <span className="text-[hsl(var(--dashboard-sidebar-muted))]">—</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                    <ListingPriceDisplay
-                      price={listing.price}
-                      originalPrice={listing.originalPrice}
-                      salePrice={listing.salePrice}
-                      discountPercent={listing.discountPercent}
-                      currency={listing.currency}
-                      size="sm"
-                    />
-                  </td>
-                  <td className="px-3 py-2">
-                    <ListingStatusBadge status={listing.status} />
-                    {(listing.status === "active" ||
-                      listing.status === "paused") &&
-                      listing.expiresAt && (
-                        <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                          {formatExpiresIn(listing.expiresAt)}
-                        </p>
-                      )}
-                    {listing.status === "expired" && listing.expiresAt && (
-                      <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                        {formatExpiredAgo(listing.expiresAt)}
-                      </p>
-                    )}
-                    {listing.status === "removed" && listing.removalReason && (
-                      <p className="mt-1 text-xs text-destructive">
-                        {listing.removalReason}
-                      </p>
-                    )}
-                    {listing.status === "rejected" &&
-                      listing.rejectionReason && (
-                        <p className="mt-1 text-xs text-destructive">
-                          {listing.rejectionReason}
-                        </p>
-                      )}
-                    {(listing.status === "flagged" ||
-                      listing.status === "under_investigation" ||
-                      listing.status === "pending_review") &&
-                      listing.moderationNotes && (
-                        <p className="mt-1 text-xs text-amber-700">
-                          {listing.moderationNotes}
-                        </p>
-                      )}
-                    {listing.status === "suspended_seller" && (
-                      <p className="mt-1 text-xs text-destructive">
-                        Unavailable while your seller account is suspended.
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                    <p>
-                      {formatListedAgo(
-                        resolveListingListedAt(
-                          listing.createdAt,
-                          listing.activatedAt,
-                        ),
-                      )}
+          <div className="space-y-8">
+            {(
+              [
+                {
+                  key: "attention",
+                  title: "Needs attention",
+                  description:
+                    "Drafts, rejected listings, and items waiting on review.",
+                  rows: visibleSections.attention,
+                },
+                {
+                  key: "live",
+                  title: "Live",
+                  description: "Listings buyers can see or that are paused/reserved.",
+                  rows: visibleSections.live,
+                },
+                {
+                  key: "other",
+                  title: "Other",
+                  description: "Sold, ended, expired, or removed listings.",
+                  rows: visibleSections.other,
+                },
+              ] as const
+            )
+              .filter((section) => section.rows.length > 0)
+              .map((section) => (
+                <section key={section.key} className="space-y-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[hsl(var(--dashboard-main-fg))]">
+                      {section.title}{" "}
+                      <span className="font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
+                        ({section.rows.length})
+                      </span>
+                    </h3>
+                    <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                      {section.description}
                     </p>
-                    <p className="mt-1">
-                      Listed on{" "}
-                      {new Date(
-                        resolveListingListedAt(
-                          listing.createdAt,
-                          listing.activatedAt,
-                        ),
-                      ).toLocaleDateString()}
-                    </p>
-                    <p className="mt-1">
-                      {formatUpdatedAgo(listing.updatedAt)}
-                    </p>
-                  </td>
-                  <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                    {listing.viewCount}
-                  </td>
-                  <td className="px-3 py-2">
-                    <ListingSellerActions
-                      listing={listing}
-                      actionId={actionId}
-                      onAction={(id, action) => void runAction(id, action)}
-                      listingActionsBlocked={sellerSuspended}
-                      listingActionsBlockedReason={sellerBlockMessage}
-                      duplicateBlocked={duplicateBlocked}
-                      duplicateBlockedReason={listingGateMessage}
-                      sellerVerified={isSellerVerified(sellerVerificationStatus?.sellerStatus)}
-                      boostsEnabled={boostsEnabled}
-                      featuredEnabled={featuredEnabled}
-                    />
-                  </td>
-                </tr>
+                  </div>
+                  <div className="overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
+                    <table className="min-w-full divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
+                      <thead>
+                        <tr className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-left text-[hsl(var(--dashboard-main-fg))]">
+                          <th className="px-3 py-2 font-medium">Photo</th>
+                          <th className="px-3 py-2 font-medium">Title</th>
+                          <th className="px-3 py-2 font-medium">Storefront</th>
+                          <th className="px-3 py-2 font-medium">Price</th>
+                          <th className="px-3 py-2 font-medium">Status</th>
+                          <th className="px-3 py-2 font-medium">Listed</th>
+                          <th className="px-3 py-2 font-medium">Views</th>
+                          <th className="px-3 py-2 font-medium">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))]">
+                        {section.rows.map((listing) => (
+                          <tr
+                            key={listing.id}
+                            className={sellerListingRowClass(listing.status)}
+                          >
+                            <td className="px-3 py-2">
+                              <SellerListingThumb listing={listing} />
+                            </td>
+                            <td className="max-w-xs px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <TruncatedText text={listing.title} />
+                                <FeaturedBadge
+                                  featuredUntil={listing.featuredUntil}
+                                  isFeatured={listing.isFeatured}
+                                />
+                                <BoostedBadge boostedUntil={listing.boostedUntil} />
+                              </div>
+                              {listing.status === "draft" ? (
+                                <p className="mt-1 text-xs font-normal text-amber-800">
+                                  Not visible to buyers yet
+                                </p>
+                              ) : null}
+                            </td>
+                            <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
+                              {listing.store?.id ? (
+                                <Link
+                                  href={`${WEB_APP_ROUTES.accountStorefront}?storeId=${listing.store.id}`}
+                                  className="font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
+                                >
+                                  {listing.store.name}
+                                  {listing.store.isPrimary ? (
+                                    <span className="ml-1 text-xs font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
+                                      primary
+                                    </span>
+                                  ) : null}
+                                </Link>
+                              ) : (
+                                <span className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                                  —
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
+                              <ListingPriceDisplay
+                                price={listing.price}
+                                originalPrice={listing.originalPrice}
+                                salePrice={listing.salePrice}
+                                discountPercent={listing.discountPercent}
+                                currency={listing.currency}
+                                size="sm"
+                              />
+                            </td>
+                            <td className="px-3 py-2">
+                              <ListingStatusBadge status={listing.status} />
+                              {(listing.status === "active" ||
+                                listing.status === "paused") &&
+                                listing.expiresAt && (
+                                  <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                                    {formatExpiresIn(listing.expiresAt)}
+                                  </p>
+                                )}
+                              {listing.status === "expired" &&
+                                listing.expiresAt && (
+                                  <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                                    {formatExpiredAgo(listing.expiresAt)}
+                                  </p>
+                                )}
+                              {listing.status === "removed" &&
+                                listing.removalReason && (
+                                  <p className="mt-1 text-xs text-destructive">
+                                    {listing.removalReason}
+                                  </p>
+                                )}
+                              {listing.status === "rejected" &&
+                                listing.rejectionReason && (
+                                  <p className="mt-1 text-xs text-destructive">
+                                    {listing.rejectionReason}
+                                  </p>
+                                )}
+                              {(listing.status === "flagged" ||
+                                listing.status === "under_investigation" ||
+                                listing.status === "pending_review") &&
+                                listing.moderationNotes && (
+                                  <p className="mt-1 text-xs text-amber-700">
+                                    {listing.moderationNotes}
+                                  </p>
+                                )}
+                              {listing.status === "suspended_seller" && (
+                                <p className="mt-1 text-xs text-destructive">
+                                  Unavailable while your seller account is
+                                  suspended.
+                                </p>
+                              )}
+                            </td>
+                            <td className="px-3 py-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                              <p>
+                                {formatListedAgo(
+                                  resolveListingListedAt(
+                                    listing.createdAt,
+                                    listing.activatedAt,
+                                  ),
+                                )}
+                              </p>
+                              <p className="mt-1">
+                                Listed on{" "}
+                                {new Date(
+                                  resolveListingListedAt(
+                                    listing.createdAt,
+                                    listing.activatedAt,
+                                  ),
+                                ).toLocaleDateString()}
+                              </p>
+                              <p className="mt-1">
+                                {formatUpdatedAgo(listing.updatedAt)}
+                              </p>
+                            </td>
+                            <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
+                              {listing.viewCount}
+                            </td>
+                            <td className="px-3 py-2">
+                              <ListingSellerActions
+                                listing={listing}
+                                actionId={actionId}
+                                onAction={(id, action) => void runAction(id, action)}
+                                listingActionsBlocked={sellerSuspended}
+                                listingActionsBlockedReason={sellerBlockMessage}
+                                duplicateBlocked={duplicateBlocked}
+                                duplicateBlockedReason={listingGateMessage}
+                                sellerVerified={isSellerVerified(
+                                  sellerVerificationStatus?.sellerStatus,
+                                )}
+                                boostsEnabled={boostsEnabled}
+                                featuredEnabled={featuredEnabled}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
               ))}
-            </tbody>
-          </table>
-        </div>
+          </div>
         </DashboardTableBody>
       </Card>
       <ListingPackageDialog
@@ -1235,9 +1447,13 @@ export function SellerCreateListingPage() {
     };
   }, []);
 
-  async function handleGenericSubmit(data: ListingFormData) {
+  async function handleGenericSubmit(
+    data: ListingFormData,
+    intent: ListingWizardSubmitIntent = "save_draft",
+  ) {
+    const submitForReview = intent === "submit_for_review";
     setSubmitting(true);
-    setSubmitStatus("Saving draft…");
+    setSubmitStatus(submitForReview ? "Saving listing…" : "Saving draft…");
     setError(null);
     setSuccess(null);
     setShareSuccess(null);
@@ -1277,13 +1493,29 @@ export function SellerCreateListingPage() {
         }
       }
 
+      let listingStatus: string = "draft";
+      if (submitForReview) {
+        if (photoUploadFailed || data.images.length === 0) {
+          throw new Error(
+            "Add at least one photo before submitting for review. Your draft was saved — open Edit to add photos, then submit.",
+          );
+        }
+        setSubmitStatus("Submitting for review…");
+        await sellerService.submitForReview(listingId);
+        listingStatus = "pending_review";
+      }
+
       setSubmitStatus("Finishing…");
 
       const message = photoUploadFailed
         ? USER_FACING_ERRORS.draftSavedPhotoFailed
-        : nudge
-          ? `Draft saved. ${nudge}`
-          : "Draft saved. It is not in the review queue yet — tap Submit for review when you are ready.";
+        : listingStatus === "pending_review"
+          ? nudge
+            ? `Submitted for review. ${nudge}`
+            : "Submitted for review. An admin will check it before it goes live."
+          : nudge
+            ? `Draft saved. ${nudge}`
+            : "Draft saved. It is not in the review queue yet — submit when you are ready.";
       setSuccess(message);
       if (photoUploadFailed) {
         setError({ message: USER_FACING_ERRORS.draftSavedPhotoFailed });
@@ -1291,7 +1523,7 @@ export function SellerCreateListingPage() {
       clearGenericListingDraft();
       setShareSuccess({
         listingId,
-        listingStatus: "draft",
+        listingStatus,
         title: data.title.trim(),
         description: data.description.trim(),
         categoryId: data.categoryId || categories[0]?.id,
@@ -1315,8 +1547,27 @@ export function SellerCreateListingPage() {
     } catch (err) {
       if (createdListingId) {
         clearGenericListingDraft();
-        setError({ message: USER_FACING_ERRORS.draftSavedPhotoFailed });
-        setSuccess(USER_FACING_ERRORS.draftSavedPhotoFailed);
+        const savedButFailed =
+          err instanceof Error
+            ? err.message
+            : USER_FACING_ERRORS.draftSavedPhotoFailed;
+        setError({ message: savedButFailed });
+        setSuccess(savedButFailed);
+        setShareSuccess({
+          listingId: createdListingId,
+          listingStatus: "draft",
+          title: data.title.trim(),
+          description: data.description.trim(),
+          categoryId: data.categoryId || categories[0]?.id,
+          categoryName: categories.find(
+            (c) => c.id === (data.categoryId || categories[0]?.id),
+          )?.name,
+          condition: data.condition,
+          location: data.location.trim() || "Ireland",
+          price: data.salePrice,
+          images: [],
+          message: savedButFailed,
+        });
         return;
       }
       if (err instanceof ApiClientError && err.status === 403) {
@@ -1325,7 +1576,7 @@ export function SellerCreateListingPage() {
         setBlockMessage(err.message);
       }
       setError(
-        sellerFormErrorFromUnknown(err, "We could not save your draft. Please try again."),
+        sellerFormErrorFromUnknown(err, "We could not save your listing. Please try again."),
       );
     } finally {
       setSubmitting(false);
@@ -1333,13 +1584,20 @@ export function SellerCreateListingPage() {
     }
   }
 
-  async function handleVehicleSubmit(data: VehicleFormData) {
+  async function handleVehicleSubmit(
+    data: VehicleFormData,
+    intent: ListingWizardSubmitIntent = "save_draft",
+  ) {
+    const submitForReview = intent === "submit_for_review";
     setSubmitting(true);
-    setSubmitStatus("Saving draft…");
+    setSubmitStatus(submitForReview ? "Saving listing…" : "Saving draft…");
     setError(null);
     setSuccess(null);
     setShareSuccess(null);
     let createdListingId: string | undefined;
+    const title =
+      [data.year, data.make, data.model].filter(Boolean).join(" ").trim() ||
+      "Vehicle listing";
     try {
       const categoryId =
         data.categoryId || categories.find((c) => isVehicleCategory(c))?.id;
@@ -1383,16 +1641,29 @@ export function SellerCreateListingPage() {
         }
       }
 
+      let listingStatus: string = "draft";
+      if (submitForReview) {
+        if (photoUploadFailed || data.images.length === 0) {
+          throw new Error(
+            "Add at least one photo before submitting for review. Your draft was saved — open Edit to add photos, then submit.",
+          );
+        }
+        setSubmitStatus("Submitting for review…");
+        await sellerService.submitForReview(listingId);
+        listingStatus = "pending_review";
+      }
+
       setSubmitStatus("Finishing…");
 
-      const title =
-        [data.year, data.make, data.model].filter(Boolean).join(" ").trim() ||
-        "Vehicle listing";
       const message = photoUploadFailed
         ? USER_FACING_ERRORS.draftSavedPhotoFailed
-        : nudge
-          ? `Draft saved. ${nudge}`
-          : "Draft saved. It is not in the review queue yet — tap Submit for review when you are ready.";
+        : listingStatus === "pending_review"
+          ? nudge
+            ? `Submitted for review. ${nudge}`
+            : "Submitted for review. An admin will check it before it goes live."
+          : nudge
+            ? `Draft saved. ${nudge}`
+            : "Draft saved. It is not in the review queue yet — submit when you are ready.";
       setSuccess(message);
       if (photoUploadFailed) {
         setError({ message: USER_FACING_ERRORS.draftSavedPhotoFailed });
@@ -1400,7 +1671,7 @@ export function SellerCreateListingPage() {
       clearVehicleListingDraft();
       setShareSuccess({
         listingId,
-        listingStatus: "draft",
+        listingStatus,
         title,
         description: data.sellerNotes.trim(),
         categoryId,
@@ -1423,8 +1694,27 @@ export function SellerCreateListingPage() {
     } catch (err) {
       if (createdListingId) {
         clearVehicleListingDraft();
-        setError({ message: USER_FACING_ERRORS.draftSavedPhotoFailed });
-        setSuccess(USER_FACING_ERRORS.draftSavedPhotoFailed);
+        const savedButFailed =
+          err instanceof Error
+            ? err.message
+            : USER_FACING_ERRORS.draftSavedPhotoFailed;
+        setError({ message: savedButFailed });
+        setSuccess(savedButFailed);
+        setShareSuccess({
+          listingId: createdListingId,
+          listingStatus: "draft",
+          title,
+          description: data.sellerNotes.trim(),
+          categoryId:
+            data.categoryId || categories.find((c) => isVehicleCategory(c))?.id,
+          categoryName: "Vehicles",
+          condition: data.condition || data.customCondition || undefined,
+          location: data.location.trim() || "Ireland",
+          price: data.salePrice,
+          images: [],
+          isVehicle: true,
+          message: savedButFailed,
+        });
         return;
       }
       if (err instanceof ApiClientError && err.status === 403) {
@@ -1433,7 +1723,7 @@ export function SellerCreateListingPage() {
         setBlockMessage(err.message);
       }
       setError(
-        sellerFormErrorFromUnknown(err, "We could not save your draft. Please try again."),
+        sellerFormErrorFromUnknown(err, "We could not save your listing. Please try again."),
       );
     } finally {
       setSubmitting(false);
@@ -1556,8 +1846,8 @@ export function SellerCreateListingPage() {
             submitting
           }
           submitLabel="Save draft"
-          onGenericSubmit={(data) => void handleGenericSubmit(data)}
-          onVehicleSubmit={(data) => void handleVehicleSubmit(data)}
+          onGenericSubmit={(data, intent) => void handleGenericSubmit(data, intent)}
+          onVehicleSubmit={(data, intent) => void handleVehicleSubmit(data, intent)}
         />
       </Card>
         </>
@@ -1783,7 +2073,11 @@ export function SellerEditListingPage({
     }
   }
 
-  async function handleGenericSubmit(data: ListingFormData) {
+  async function handleGenericSubmit(
+    data: ListingFormData,
+    intent: ListingWizardSubmitIntent = "save_draft",
+  ) {
+    const submitForReview = intent === "submit_for_review";
     setSubmitting(true);
     setError(null);
     let detailsSaved = false;
@@ -1805,6 +2099,7 @@ export function SellerEditListingPage({
       );
       await sellerService.updateListing(listingId, payload);
       detailsSaved = true;
+      clearGenericListingEditDraft(listingId);
       if (
         titleAmendRequired &&
         liveTitle &&
@@ -1831,12 +2126,27 @@ export function SellerEditListingPage({
           return;
         }
       }
+      if (submitForReview) {
+        await sellerService.submitForReview(listingId);
+        feedback.success(
+          "Submitted for review",
+          "An admin will check your listing before it goes live.",
+        );
+      } else {
+        feedback.success(
+          listingStatus === "draft" || listingStatus === "rejected"
+            ? "Draft saved"
+            : "Listing updated",
+        );
+      }
       router.push("/account/listings");
     } catch (err) {
       if (detailsSaved) {
         setError({
           message:
-            "Your listing details were saved, but we could not upload the new photo. Try adding the photo again.",
+            err instanceof Error
+              ? err.message
+              : "Your listing details were saved, but we could not finish the next step. Try again from My listings.",
         });
         return;
       }
@@ -1848,7 +2158,11 @@ export function SellerEditListingPage({
     }
   }
 
-  async function handleVehicleSubmit(data: VehicleFormData) {
+  async function handleVehicleSubmit(
+    data: VehicleFormData,
+    intent: ListingWizardSubmitIntent = "save_draft",
+  ) {
+    const submitForReview = intent === "submit_for_review";
     setSubmitting(true);
     setError(null);
     let detailsSaved = false;
@@ -1878,6 +2192,7 @@ export function SellerEditListingPage({
       );
       await sellerService.updateListing(listingId, payload);
       detailsSaved = true;
+      clearVehicleListingEditDraft(listingId);
       if (titleAmendRequired && liveTitle) {
         const fullPayload = buildVehicleListingUpdatePayload(
           data,
@@ -1915,12 +2230,27 @@ export function SellerEditListingPage({
           return;
         }
       }
+      if (submitForReview) {
+        await sellerService.submitForReview(listingId);
+        feedback.success(
+          "Submitted for review",
+          "An admin will check your listing before it goes live.",
+        );
+      } else {
+        feedback.success(
+          listingStatus === "draft" || listingStatus === "rejected"
+            ? "Draft saved"
+            : "Listing updated",
+        );
+      }
       router.push("/account/listings");
     } catch (err) {
       if (detailsSaved) {
         setError({
           message:
-            "Your listing details were saved, but we could not upload the new photo. Try adding the photo again.",
+            err instanceof Error
+              ? err.message
+              : "Your listing details were saved, but we could not finish the next step. Try again from My listings.",
         });
         return;
       }
@@ -2017,8 +2347,8 @@ export function SellerEditListingPage({
             titleReviewNotes={titleReviewNotes}
             submitLabel="Save changes"
             stepSlug={stepSlug}
-            onGenericSubmit={(data) => void handleGenericSubmit(data)}
-            onVehicleSubmit={(data) => void handleVehicleSubmit(data)}
+            onGenericSubmit={(data, intent) => void handleGenericSubmit(data, intent)}
+            onVehicleSubmit={(data, intent) => void handleVehicleSubmit(data, intent)}
             onDeliveryUpdated={({ message }) => {
               feedback.success(message);
               setDeliveryReviewStatus(

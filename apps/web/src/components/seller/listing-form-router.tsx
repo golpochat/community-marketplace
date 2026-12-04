@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
   ListingDeliverySelection,
@@ -22,6 +22,8 @@ import {
   type VehicleFormData,
 } from '@/components/seller/vehicle-listing-form';
 import { useSellerStoreData } from '@/hooks/use-seller-store-data';
+import { peekCreateListingDraft } from '@/lib/listing-form-draft';
+import type { ListingWizardSubmitIntent } from '@/lib/listing-wizard-submit';
 import { SELLER_ROUTES } from '@/lib/seller-routes';
 import { isVehicleCategory } from '@/lib/vehicle-catalog';
 import {
@@ -31,7 +33,7 @@ import {
 
 import type { SellerCategoryOption } from '@/components/seller/listing-create-context';
 
-export type { SellerCategoryOption };
+export type { SellerCategoryOption, ListingWizardSubmitIntent };
 
 interface ListingFormRouterProps {
   categories: SellerCategoryOption[];
@@ -54,8 +56,14 @@ interface ListingFormRouterProps {
   titleReviewNotes?: string;
   submitLabel?: string;
   disabled?: boolean;
-  onGenericSubmit?: (data: ListingFormData) => void;
-  onVehicleSubmit?: (data: VehicleFormData) => void;
+  onGenericSubmit?: (
+    data: ListingFormData,
+    intent: ListingWizardSubmitIntent,
+  ) => void;
+  onVehicleSubmit?: (
+    data: VehicleFormData,
+    intent: ListingWizardSubmitIntent,
+  ) => void;
   onDeliveryUpdated?: (result: { status: string; message: string }) => void;
   onPricingUpdated?: (result: { status: string; message: string }) => void;
   onRemoveExistingImage?: (imageId: string) => void | Promise<void>;
@@ -107,39 +115,76 @@ export function ListingFormRouter({
     genericInitialData?.storeId ||
     vehicleInitialData?.storeId ||
     '';
-  const [storeId, setStoreId] = useState(
-    () => preferredStoreId || pickDefaultListingStoreId(stores),
-  );
   const isCreateFlow = !listingId;
+  const createDraftPeekRef = useRef(
+    isCreateFlow ? peekCreateListingDraft() : null,
+  );
+  const createDraftPeek = createDraftPeekRef.current;
+
+  const [storeId, setStoreId] = useState(
+    () =>
+      (isCreateFlow && createDraftPeek?.storeId) ||
+      preferredStoreId ||
+      pickDefaultListingStoreId(stores),
+  );
 
   const defaultCategoryId =
     initialCategoryId ??
     genericInitialData?.categoryId ??
     vehicleInitialData?.categoryId ??
+    (isCreateFlow ? createDraftPeek?.categoryId : undefined) ??
     categories[0]?.id ??
     '';
 
   const [categoryId, setCategoryId] = useState(defaultCategoryId);
+  const createDraftCategoryAppliedRef = useRef(false);
 
   useEffect(() => {
     setStoreId((current) => {
       if (current && stores.some((store) => store.id === current)) {
         return current;
       }
+      const draftStoreId = isCreateFlow ? createDraftPeek?.storeId : undefined;
+      if (draftStoreId && stores.some((store) => store.id === draftStoreId)) {
+        return draftStoreId;
+      }
       if (preferredStoreId && stores.some((store) => store.id === preferredStoreId)) {
         return preferredStoreId;
       }
       return pickDefaultListingStoreId(stores);
     });
-  }, [stores, preferredStoreId]);
+  }, [stores, preferredStoreId, isCreateFlow, createDraftPeek?.storeId]);
 
   useEffect(() => {
+    if (
+      isCreateFlow &&
+      !createDraftCategoryAppliedRef.current &&
+      createDraftPeek?.categoryId &&
+      categories.some((category) => category.id === createDraftPeek.categoryId)
+    ) {
+      createDraftCategoryAppliedRef.current = true;
+      setCategoryId(createDraftPeek.categoryId);
+      return;
+    }
     if (categoryId && categories.some((category) => category.id === categoryId)) {
       return;
     }
-    const fallback = categories[0]?.id ?? '';
+    const fallback =
+      initialCategoryId ??
+      genericInitialData?.categoryId ??
+      vehicleInitialData?.categoryId ??
+      categories[0]?.id ??
+      '';
     if (fallback) setCategoryId(fallback);
-  }, [categories, categoryId]);
+  }, [
+    categories,
+    categoryId,
+    isCreateFlow,
+    createDraftPeek?.categoryId,
+    initialCategoryId,
+    genericInitialData?.categoryId,
+    vehicleInitialData?.categoryId,
+  ]);
 
   useEffect(() => {
     if (!storesLoading && isCreateFlow && stores.length === 0) {
@@ -214,7 +259,7 @@ export function ListingFormRouter({
       {isVehicle ? (
         <VehicleListingForm
           categoryId={categoryId}
-          initialData={vehicleInitialData}
+          initialData={{ ...vehicleInitialData, storeId: resolvedStoreId }}
           defaultStoreLocation={isCreateFlow ? defaultStoreLocation : undefined}
           initialDeliverySelections={initialDeliverySelections}
           existingImages={existingImages}
@@ -230,7 +275,9 @@ export function ListingFormRouter({
           titleReviewNotes={titleReviewNotes}
           submitLabel={submitLabel}
           disabled={formDisabled}
-          onSubmit={(data) => onVehicleSubmit?.(withStoreId(data))}
+          onSubmit={(data, intent) =>
+            onVehicleSubmit?.(withStoreId(data), intent)
+          }
           onDeliveryUpdated={onDeliveryUpdated}
           onPricingUpdated={onPricingUpdated}
           onRemoveExistingImage={onRemoveExistingImage}
@@ -244,7 +291,11 @@ export function ListingFormRouter({
       ) : (
         <ListingForm
           categories={categories}
-          initialData={{ ...genericInitialData, categoryId }}
+          initialData={{
+            ...genericInitialData,
+            categoryId,
+            storeId: resolvedStoreId,
+          }}
           defaultStoreLocation={isCreateFlow ? defaultStoreLocation : undefined}
           initialDeliverySelections={initialDeliverySelections}
           existingImages={existingImages}
@@ -260,7 +311,9 @@ export function ListingFormRouter({
           titleReviewNotes={titleReviewNotes}
           submitLabel={submitLabel}
           disabled={formDisabled}
-          onSubmit={(data) => onGenericSubmit?.(withStoreId(data))}
+          onSubmit={(data, intent) =>
+            onGenericSubmit?.(withStoreId(data), intent)
+          }
           onDeliveryUpdated={onDeliveryUpdated}
           onPricingUpdated={onPricingUpdated}
           onRemoveExistingImage={onRemoveExistingImage}

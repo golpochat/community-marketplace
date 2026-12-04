@@ -61,9 +61,12 @@ import {
 } from "@/components/seller/ireland-location-fields";
 import {
   clearGenericListingDraft,
+  clearGenericListingEditDraft,
   loadGenericListingDraft,
+  loadGenericListingEditDraft,
   sanitizeAiPreviews,
   saveGenericListingDraft,
+  saveGenericListingEditDraft,
   type ListingAiPreviewMap,
 } from "@/lib/listing-form-draft";
 import { parseIrelandLocationLabel } from "@/lib/ireland-locations";
@@ -77,8 +80,14 @@ import {
   listingPhotoSlotsHelperText,
   selectListingPhotos,
 } from "@/lib/listing-photo-selection";
+import {
+  listingAllowsReviewSubmitChoices,
+  type ListingWizardSubmitIntent,
+} from "@/lib/listing-wizard-submit";
 
 const STEPS = ["Details", "Pricing", "Pickup & delivery", "Photos", "Review"];
+
+export type { ListingWizardSubmitIntent };
 
 export interface ListingFormData {
   title: string;
@@ -154,7 +163,7 @@ interface ListingFormProps {
   titleReviewNotes?: string;
   submitLabel?: string;
   disabled?: boolean;
-  onSubmit?: (data: ListingFormData) => void;
+  onSubmit?: (data: ListingFormData, intent: ListingWizardSubmitIntent) => void;
   onDeliveryUpdated?: (result: { status: string; message: string }) => void;
   onPricingUpdated?: (result: { status: string; message: string }) => void;
   onRemoveExistingImage?: (imageId: string) => void | Promise<void>;
@@ -198,9 +207,14 @@ export function ListingForm({
 }: ListingFormProps) {
   const { catalog, loading: catalogLoading } = useDeliveryCatalog();
   const isCreateFlow = !listingId;
+  const showReviewChoices = listingAllowsReviewSubmitChoices(
+    isCreateFlow,
+    listingStatus,
+  );
   const draftHydratedRef = useRef(false);
   const suppressDraftPersistRef = useRef(false);
   const locationTouchedRef = useRef(Boolean(initialData?.location?.trim()));
+  const pendingSubmitIntentRef = useRef<ListingWizardSubmitIntent>("save_draft");
 
   const [step, setStep] = useState(() => {
     if (typeof initialStep === 'number' && initialStep >= 0 && initialStep < STEPS.length) {
@@ -247,13 +261,21 @@ export function ListingForm({
   }, [listingId, initialDeliveryKey]);
 
   useEffect(() => {
-    if (!isCreateFlow || draftHydratedRef.current) return;
+    draftHydratedRef.current = false;
+    setResumedDraft(false);
+  }, [listingId]);
+
+  useEffect(() => {
+    if (draftHydratedRef.current) return;
     draftHydratedRef.current = true;
-    const draft = loadGenericListingDraft<PersistedListingFormData>();
+    const draft = listingId
+      ? loadGenericListingEditDraft<PersistedListingFormData>(listingId)
+      : loadGenericListingDraft<PersistedListingFormData>();
     if (!draft?.data) return;
-    setStep(
-      Math.min(Math.max(0, draft.step), STEPS.length - 1),
-    );
+    // Deep-link ?step= wins over draft step when present.
+    if (typeof initialStep !== "number") {
+      setStep(Math.min(Math.max(0, draft.step), STEPS.length - 1));
+    }
     setHighestCompletedStep(
       Math.min(Math.max(-1, draft.highestCompletedStep), STEPS.length - 1),
     );
@@ -271,7 +293,7 @@ export function ListingForm({
     if (draft.data.delivery?.selectedOptionIds?.length) {
       deliverySeededRef.current = true;
     }
-  }, [isCreateFlow]);
+  }, [listingId, initialStep]);
 
   useEffect(() => {
     if (!isCreateFlow || !defaultStoreLocation) return;
@@ -300,44 +322,73 @@ export function ListingForm({
   }, [isCreateFlow, defaultStoreLocation]);
 
   useEffect(() => {
-    if (!isCreateFlow || !draftHydratedRef.current || suppressDraftPersistRef.current) {
+    if (!draftHydratedRef.current || suppressDraftPersistRef.current) {
       return;
     }
     const { images: _images, ...persistable } = data;
     const timer = window.setTimeout(() => {
       if (suppressDraftPersistRef.current) return;
-      saveGenericListingDraft({
+      const payload = {
         step,
         highestCompletedStep,
         data: persistable,
         aiPreviews,
-      });
+      };
+      if (listingId) {
+        saveGenericListingEditDraft(listingId, payload);
+      } else {
+        saveGenericListingDraft(payload);
+      }
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [isCreateFlow, step, highestCompletedStep, data, aiPreviews]);
+  }, [listingId, step, highestCompletedStep, data, aiPreviews]);
 
   function discardResumedDraft() {
     suppressDraftPersistRef.current = true;
-    clearGenericListingDraft();
+    if (listingId) {
+      clearGenericListingEditDraft(listingId);
+    } else {
+      clearGenericListingDraft();
+    }
     setResumedDraft(false);
     setAiPreviews({});
-    locationTouchedRef.current = false;
-    setStep(0);
+    locationTouchedRef.current = Boolean(initialData?.location?.trim());
+    setStep(
+      typeof initialStep === "number" &&
+        initialStep >= 0 &&
+        initialStep < STEPS.length
+        ? initialStep
+        : 0,
+    );
     setHighestCompletedStep(-1);
     setValidationError(null);
     setPhotosNotice(null);
     setData({
       ...INITIAL,
-      categoryId: categories[0]?.id ?? "",
+      ...normalizeInitialData(initialData),
+      categoryId: initialData?.categoryId || categories[0]?.id || "",
       delivery: EMPTY_DELIVERY,
       location:
-        defaultListingLocationFromStore(defaultStoreLocation)?.label ?? "",
+        initialData?.location?.trim() ||
+        defaultListingLocationFromStore(defaultStoreLocation)?.label ||
+        "",
     });
     deliverySeededRef.current = false;
-    // Allow autosave again for the blank form
+    // Allow autosave again for the blank / server form
     window.setTimeout(() => {
       suppressDraftPersistRef.current = false;
     }, 0);
+  }
+
+  function clearPersistedDraft() {
+    suppressDraftPersistRef.current = true;
+    if (listingId) {
+      clearGenericListingEditDraft(listingId);
+    } else {
+      clearGenericListingDraft();
+    }
+    setResumedDraft(false);
+    setAiPreviews({});
   }
 
   useEffect(() => {
@@ -381,6 +432,14 @@ export function ListingForm({
       );
     }
   }, [categories, initialData?.categoryId]);
+
+  useEffect(() => {
+    const nextStoreId = initialData?.storeId;
+    if (!nextStoreId) return;
+    setData((prev) =>
+      prev.storeId === nextStoreId ? prev : { ...prev, storeId: nextStoreId },
+    );
+  }, [initialData?.storeId]);
 
   function update(patch: Partial<ListingFormData>) {
     setData((prev) => ({ ...prev, ...patch }));
@@ -557,14 +616,9 @@ export function ListingForm({
               : "Your price changes are pending review. Buyers still see your current prices.",
         });
       }
-      if (isCreateFlow) {
-        suppressDraftPersistRef.current = true;
-        clearGenericListingDraft();
-        setResumedDraft(false);
-        setAiPreviews({});
-      }
+      clearPersistedDraft();
       setShowPricingPreview(false);
-      onSubmit?.(data);
+      onSubmit?.(data, pendingSubmitIntentRef.current);
     } catch (err) {
       setValidationError(
         err instanceof Error ? err.message : "Failed to save pricing",
@@ -583,10 +637,21 @@ export function ListingForm({
     return false;
   }
 
-  async function finalizeSubmit() {
-    const error = validateAllSteps();
+  function validateSubmitIntent(intent: ListingWizardSubmitIntent): string | null {
+    if (intent === "submit_for_review" && totalPhotoCount < 1) {
+      return "Add at least one photo before submitting for review.";
+    }
+    return null;
+  }
+
+  async function finalizeSubmit(intent: ListingWizardSubmitIntent) {
+    pendingSubmitIntentRef.current = intent;
+    const error = validateAllSteps() ?? validateSubmitIntent(intent);
     if (error) {
       setValidationError(error);
+      if (intent === "submit_for_review" && totalPhotoCount < 1) {
+        setStep(3);
+      }
       return;
     }
     if (shouldSkipPricingPreview()) {
@@ -608,7 +673,9 @@ export function ListingForm({
       setStep(step + 1);
       return;
     }
-    void finalizeSubmit();
+    void finalizeSubmit(
+      showReviewChoices ? "submit_for_review" : "save_draft",
+    );
   }
 
   function handleBack() {
@@ -687,24 +754,35 @@ export function ListingForm({
         onStepClick={handleStepClick}
       />
 
-      {isCreateFlow && resumedDraft && (
+      {resumedDraft && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
-          <p className="text-[hsl(var(--dashboard-main-fg))]">
-            Resuming an unfinished create form from this browser
-            {data.title.trim() ? (
-              <>
-                {" "}
-                (<span className="font-medium">({data.title.trim()})</span>
-              </>
-            ) : null}
-            . This is not your live listing.
-          </p>
+          <div className="min-w-0 space-y-1 text-[hsl(var(--dashboard-main-fg))]">
+            <p>
+              {isCreateFlow
+                ? "Resuming your unfinished listing from this browser"
+                : "Resuming unsaved edits from this browser"}
+              {data.title.trim() ? (
+                <>
+                  {" "}
+                  (
+                  <span className="font-medium">{data.title.trim()}</span>
+                  )
+                </>
+              ) : null}
+              .
+            </p>
+            <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+              {isCreateFlow
+                ? "Photos selected earlier are not stored here — add them again on the Photos step."
+                : "New photos you picked earlier need to be chosen again; existing listing photos are still on the listing."}
+            </p>
+          </div>
           <button
             type="button"
             onClick={discardResumedDraft}
             className="shrink-0 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-1.5 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)]"
           >
-            Start fresh
+            {isCreateFlow ? "Start fresh" : "Discard unsaved edits"}
           </button>
         </div>
       )}
@@ -1183,6 +1261,12 @@ export function ListingForm({
               </>
             )}
           </p>
+          {showReviewChoices ? (
+            <p className="mb-3 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+              Save as draft to finish later, or submit for review when photos and
+              details are ready. An admin must approve before the listing goes live.
+            </p>
+          ) : null}
           <div className="space-y-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-active)/0.35)] p-4 text-sm text-[hsl(var(--dashboard-main-fg))]">
             <p>
               <span className="font-medium">Title:</span> {data.title || "—"}
@@ -1265,7 +1349,7 @@ export function ListingForm({
         >
           Back
         </Button>
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
           {step === STEPS.length - 1 && (
             <Button
               type="button"
@@ -1277,13 +1361,35 @@ export function ListingForm({
               Preview listing
             </Button>
           )}
-          <Button
-            onClick={handleNext}
-            disabled={disabled || catalogLoading || pricingSubmitting}
-            className="w-full sm:w-auto"
-          >
-            {step === STEPS.length - 1 ? submitLabel : "Next"}
-          </Button>
+          {step === STEPS.length - 1 && showReviewChoices ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void finalizeSubmit("save_draft")}
+                disabled={disabled || catalogLoading || pricingSubmitting}
+                className="w-full sm:w-auto"
+              >
+                Save as draft
+              </Button>
+              <Button
+                type="button"
+                onClick={() => void finalizeSubmit("submit_for_review")}
+                disabled={disabled || catalogLoading || pricingSubmitting}
+                className="w-full sm:w-auto"
+              >
+                Save and submit for review
+              </Button>
+            </>
+          ) : (
+            <Button
+              onClick={handleNext}
+              disabled={disabled || catalogLoading || pricingSubmitting}
+              className="w-full sm:w-auto"
+            >
+              {step === STEPS.length - 1 ? submitLabel : "Next"}
+            </Button>
+          )}
         </div>
       </div>
     </div>

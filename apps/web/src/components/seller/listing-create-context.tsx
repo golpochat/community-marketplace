@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useMemo } from 'react';
 
 import type { SellerStore } from '@community-marketplace/types';
 import { Label, Select } from '@community-marketplace/ui';
@@ -11,6 +12,19 @@ export type SellerCategoryOption = {
   name: string;
   slug?: string;
 };
+
+function sortCategoriesForPicker(
+  categories: SellerCategoryOption[],
+): SellerCategoryOption[] {
+  return [...categories].sort((a, b) => {
+    const aOther =
+      a.slug?.toLowerCase() === 'other' || a.name.trim().toLowerCase() === 'other';
+    const bOther =
+      b.slug?.toLowerCase() === 'other' || b.name.trim().toLowerCase() === 'other';
+    if (aOther !== bOther) return aOther ? 1 : -1;
+    return a.name.localeCompare(b.name, 'en-IE');
+  });
+}
 
 const FIELD_HINT_CLASS = 'mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]';
 const READONLY_VALUE_CLASS =
@@ -68,6 +82,10 @@ export function ListingCreateContext({
 }: ListingCreateContextProps) {
   const selectedStore = stores.find((store) => store.id === storeId);
   const selectedCategory = categories.find((category) => category.id === categoryId);
+  const sortedCategories = useMemo(
+    () => sortCategoriesForPicker(categories),
+    [categories],
+  );
   const formHint = isVehicle
     ? 'Vehicle listings use the structured step-by-step form below.'
     : 'Standard listings use the general item form below.';
@@ -134,7 +152,7 @@ export function ListingCreateContext({
           />
         )}
 
-        {categories.length > 0 &&
+        {sortedCategories.length > 0 &&
           (showCategoryPicker ? (
             <div>
               <Label htmlFor="listing-category">Category</Label>
@@ -145,7 +163,7 @@ export function ListingCreateContext({
                 disabled={disabled}
                 className="mt-1 w-full"
               >
-                {categories.map((category) => (
+                {sortedCategories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
                   </option>

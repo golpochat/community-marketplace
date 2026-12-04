@@ -6,14 +6,14 @@ const STATUS_CONFIG: Record<
   { label: string; pillClass: string; dotClass: string }
 > = {
   draft: {
-    label: 'Draft',
-    pillClass: 'bg-slate-100 text-slate-700',
-    dotClass: 'bg-slate-500',
+    label: 'Draft · not listed',
+    pillClass: 'bg-amber-100 text-amber-950',
+    dotClass: 'bg-amber-500',
   },
   pending_review: {
-    label: 'Pending review',
-    pillClass: 'bg-amber-100 text-amber-900',
-    dotClass: 'bg-amber-500',
+    label: 'In review',
+    pillClass: 'bg-sky-100 text-sky-900',
+    dotClass: 'bg-sky-500',
   },
   active: {
     label: 'Live',

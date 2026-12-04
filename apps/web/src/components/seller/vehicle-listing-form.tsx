@@ -45,9 +45,12 @@ import {
 } from "@/components/seller/ireland-location-fields";
 import {
   clearVehicleListingDraft,
+  clearVehicleListingEditDraft,
   loadVehicleListingDraft,
+  loadVehicleListingEditDraft,
   sanitizeAiPreviews,
   saveVehicleListingDraft,
+  saveVehicleListingEditDraft,
   type ListingAiPreviewMap,
 } from "@/lib/listing-form-draft";
 import { parseIrelandLocationLabel } from "@/lib/ireland-locations";
@@ -92,6 +95,12 @@ import {
   listingPhotoSlotsHelperText,
   selectListingPhotos,
 } from "@/lib/listing-photo-selection";
+import {
+  listingAllowsReviewSubmitChoices,
+  type ListingWizardSubmitIntent,
+} from "@/lib/listing-wizard-submit";
+
+export type { ListingWizardSubmitIntent };
 
 const STEPS = [
   "Overview",
@@ -193,7 +202,7 @@ interface VehicleListingFormProps {
   titleReviewNotes?: string;
   submitLabel?: string;
   disabled?: boolean;
-  onSubmit?: (data: VehicleFormData) => void;
+  onSubmit?: (data: VehicleFormData, intent: ListingWizardSubmitIntent) => void;
   onDeliveryUpdated?: (result: { status: string; message: string }) => void;
   onPricingUpdated?: (result: { status: string; message: string }) => void;
   onRemoveExistingImage?: (imageId: string) => void | Promise<void>;
@@ -241,10 +250,15 @@ export function VehicleListingForm({
   initialStep,
 }: VehicleListingFormProps) {
   const { catalog, loading: catalogLoading } = useDeliveryCatalog();
-  const isCreateFlow = !listingId && !initialData;
+  const isCreateFlow = !listingId;
+  const showReviewChoices = listingAllowsReviewSubmitChoices(
+    isCreateFlow,
+    listingStatus,
+  );
   const draftHydratedRef = useRef(false);
   const suppressDraftPersistRef = useRef(false);
   const locationTouchedRef = useRef(Boolean(initialData?.location?.trim()));
+  const pendingSubmitIntentRef = useRef<ListingWizardSubmitIntent>("save_draft");
   const [step, setStep] = useState(() => {
     if (typeof initialStep === 'number' && initialStep >= 0 && initialStep < STEPS.length) {
       return initialStep;
@@ -252,6 +266,7 @@ export function VehicleListingForm({
     return 0;
   });
   const [highestCompletedStep, setHighestCompletedStep] = useState(-1);
+  const [resumedDraft, setResumedDraft] = useState(false);
   const [aiPreviews, setAiPreviews] = useState<ListingAiPreviewMap>({});
   const [data, setData] = useState<VehicleFormData>({
     ...INITIAL,
@@ -326,18 +341,35 @@ export function VehicleListingForm({
   }, [categoryId]);
 
   useEffect(() => {
-    if (!isCreateFlow || draftHydratedRef.current) return;
+    const nextStoreId = initialData?.storeId;
+    if (!nextStoreId) return;
+    setData((prev) =>
+      prev.storeId === nextStoreId ? prev : { ...prev, storeId: nextStoreId },
+    );
+  }, [initialData?.storeId]);
+
+  useEffect(() => {
+    draftHydratedRef.current = false;
+    setResumedDraft(false);
+  }, [listingId]);
+
+  useEffect(() => {
+    if (draftHydratedRef.current) return;
     draftHydratedRef.current = true;
-    const draft = loadVehicleListingDraft<PersistedVehicleFormData>();
+    const draft = listingId
+      ? loadVehicleListingEditDraft<PersistedVehicleFormData>(listingId)
+      : loadVehicleListingDraft<PersistedVehicleFormData>();
     if (!draft?.data) return;
-    setStep(Math.min(Math.max(0, draft.step), STEPS.length - 1));
+    if (typeof initialStep !== "number") {
+      setStep(Math.min(Math.max(0, draft.step), STEPS.length - 1));
+    }
     setHighestCompletedStep(
       Math.min(Math.max(-1, draft.highestCompletedStep), STEPS.length - 1),
     );
     setData((prev) => ({
       ...prev,
       ...draft.data,
-      categoryId: draft.data.categoryId || categoryId,
+      categoryId: draft.data.categoryId || categoryId || prev.categoryId,
       images: prev.images,
     }));
     const restoredAi = sanitizeAiPreviews(draft.aiPreviews);
@@ -345,7 +377,8 @@ export function VehicleListingForm({
     if (draft.data.location?.trim()) {
       locationTouchedRef.current = true;
     }
-  }, [isCreateFlow, categoryId]);
+    setResumedDraft(true);
+  }, [listingId, categoryId, initialStep]);
 
   useEffect(() => {
     if (!isCreateFlow || !defaultStoreLocation) return;
@@ -373,21 +406,68 @@ export function VehicleListingForm({
   }, [isCreateFlow, defaultStoreLocation]);
 
   useEffect(() => {
-    if (!isCreateFlow || !draftHydratedRef.current || suppressDraftPersistRef.current) {
+    if (!draftHydratedRef.current || suppressDraftPersistRef.current) {
       return;
     }
     const { images: _images, ...persistable } = data;
     const timer = window.setTimeout(() => {
       if (suppressDraftPersistRef.current) return;
-      saveVehicleListingDraft({
+      const payload = {
         step,
         highestCompletedStep,
         data: persistable,
         aiPreviews,
-      });
+      };
+      if (listingId) {
+        saveVehicleListingEditDraft(listingId, payload);
+      } else {
+        saveVehicleListingDraft(payload);
+      }
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [isCreateFlow, step, highestCompletedStep, data, aiPreviews]);
+  }, [listingId, step, highestCompletedStep, data, aiPreviews]);
+
+  function discardResumedDraft() {
+    suppressDraftPersistRef.current = true;
+    if (listingId) {
+      clearVehicleListingEditDraft(listingId);
+    } else {
+      clearVehicleListingDraft();
+    }
+    setResumedDraft(false);
+    setAiPreviews({});
+    locationTouchedRef.current = Boolean(initialData?.location?.trim());
+    setStep(
+      typeof initialStep === "number" &&
+        initialStep >= 0 &&
+        initialStep < STEPS.length
+        ? initialStep
+        : 0,
+    );
+    setHighestCompletedStep(-1);
+    setValidationError(null);
+    setPhotosNotice(null);
+    setData({
+      ...INITIAL,
+      ...initialData,
+      categoryId: initialData?.categoryId || categoryId,
+    });
+    deliverySeededRef.current = false;
+    window.setTimeout(() => {
+      suppressDraftPersistRef.current = false;
+    }, 0);
+  }
+
+  function clearPersistedDraft() {
+    suppressDraftPersistRef.current = true;
+    if (listingId) {
+      clearVehicleListingEditDraft(listingId);
+    } else {
+      clearVehicleListingDraft();
+    }
+    setResumedDraft(false);
+    setAiPreviews({});
+  }
 
   useEffect(() => {
     deliverySeededRef.current = false;
@@ -570,12 +650,8 @@ export function VehicleListingForm({
         });
       }
       setShowPricingPreview(false);
-      if (isCreateFlow) {
-        suppressDraftPersistRef.current = true;
-        clearVehicleListingDraft();
-        setAiPreviews({});
-      }
-      onSubmit?.(data);
+      clearPersistedDraft();
+      onSubmit?.(data, pendingSubmitIntentRef.current);
     } catch (err) {
       setValidationError(
         err instanceof Error ? err.message : "Failed to save pricing",
@@ -585,10 +661,26 @@ export function VehicleListingForm({
     }
   }
 
-  async function finalizeSubmit() {
-    const error = validateAllSteps();
-    if (error) {
-      setValidationError(error);
+  function validateSubmitIntent(intent: ListingWizardSubmitIntent): string | null {
+    if (intent === "submit_for_review" && totalPhotoCount < 1) {
+      return "Add at least one photo before submitting for review.";
+    }
+    return null;
+  }
+
+  async function finalizeSubmit(intent: ListingWizardSubmitIntent) {
+    pendingSubmitIntentRef.current = intent;
+    const stepError = validateAllSteps();
+    if (stepError) {
+      setValidationError(stepError);
+      return;
+    }
+    const intentError = validateSubmitIntent(intent);
+    if (intentError) {
+      setValidationError(intentError);
+      if (intent === "submit_for_review" && totalPhotoCount < 1) {
+        setStep(5);
+      }
       return;
     }
     const sale = Number(data.salePrice);
@@ -623,7 +715,9 @@ export function VehicleListingForm({
       setStep(step + 1);
       return;
     }
-    void finalizeSubmit();
+    void finalizeSubmit(
+      showReviewChoices ? "submit_for_review" : "save_draft",
+    );
   }
 
   function handleBack() {
@@ -686,6 +780,10 @@ export function VehicleListingForm({
       ? data.customDeliveryLabel
       : deliveryLabels[data.deliveryMode as Exclude<VehicleDeliveryMode, "custom">];
 
+  const resumeTitle =
+    [data.year, data.make, data.model].filter(Boolean).join(" ").trim() ||
+    previewTitle;
+
   return (
     <div className="w-full">
       <ListingFormSteps
@@ -694,6 +792,39 @@ export function VehicleListingForm({
         highestCompletedStep={highestCompletedStep}
         onStepClick={handleStepClick}
       />
+
+      {resumedDraft && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
+          <div className="min-w-0 space-y-1 text-[hsl(var(--dashboard-main-fg))]">
+            <p>
+              {isCreateFlow
+                ? "Resuming your unfinished vehicle listing from this browser"
+                : "Resuming unsaved vehicle edits from this browser"}
+              {resumeTitle ? (
+                <>
+                  {" "}
+                  (
+                  <span className="font-medium">{resumeTitle}</span>
+                  )
+                </>
+              ) : null}
+              .
+            </p>
+            <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+              {isCreateFlow
+                ? "Photos selected earlier are not stored here — add them again on the Photos step."
+                : "New photos you picked earlier need to be chosen again; existing listing photos are still on the listing."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={discardResumedDraft}
+            className="shrink-0 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-1.5 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)]"
+          >
+            {isCreateFlow ? "Start fresh" : "Discard unsaved edits"}
+          </button>
+        </div>
+      )}
 
       {validationError && (
         <p className="mb-4 text-sm text-destructive">{validationError}</p>
@@ -1228,6 +1359,12 @@ export function VehicleListingForm({
 
       {step === 6 && (
         <div className="space-y-4 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-4 text-sm">
+          {showReviewChoices ? (
+            <p className="text-[hsl(var(--dashboard-sidebar-muted))]">
+              Save as draft to finish later, or submit for review when photos and
+              details are ready. An admin must approve before the listing goes live.
+            </p>
+          ) : null}
           <VehicleReviewCover
             existingCover={existingImages[0]}
             pendingCoverFile={
@@ -1301,9 +1438,38 @@ export function VehicleListingForm({
         >
           Back
         </Button>
-        <Button type="button" onClick={handleNext} disabled={disabled} className="w-full sm:w-auto">
-          {step === STEPS.length - 1 ? submitLabel : 'Next'}
-        </Button>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+          {step === STEPS.length - 1 && showReviewChoices ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void finalizeSubmit("save_draft")}
+                disabled={disabled || catalogLoading || pricingSubmitting}
+                className="w-full sm:w-auto"
+              >
+                Save as draft
+              </Button>
+              <Button
+                type="button"
+                onClick={() => void finalizeSubmit("submit_for_review")}
+                disabled={disabled || catalogLoading || pricingSubmitting}
+                className="w-full sm:w-auto"
+              >
+                Save and submit for review
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="button"
+              onClick={handleNext}
+              disabled={disabled || catalogLoading || pricingSubmitting}
+              className="w-full sm:w-auto"
+            >
+              {step === STEPS.length - 1 ? submitLabel : "Next"}
+            </Button>
+          )}
+        </div>
       </div>
 
       <DeliveryPreviewModal
