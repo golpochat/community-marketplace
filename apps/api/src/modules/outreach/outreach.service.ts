@@ -29,6 +29,7 @@ import { PlatformGovernanceService } from '../platform/platform-governance.servi
 import {
   applyOutreachMerge,
   buildOutreachEmailDocument,
+  resolveOutreachSupportEmail,
 } from './outreach-content';
 import { OUTREACH_SYSTEM_TEMPLATES } from './outreach-system-templates';
 
@@ -123,7 +124,7 @@ export class OutreachService implements OnModuleInit {
 
   async preview(input: OutreachPreviewInput): Promise<OutreachPreviewResult> {
     const resolved = await this.resolveContent(input);
-    const supportEmail = await this.governance.getSupportEmail();
+    const supportEmail = resolveOutreachSupportEmail(await this.governance.getSupportEmail());
     const document = buildOutreachEmailDocument({
       subject: resolved.subject,
       bodyHtml: resolved.bodyHtml,
@@ -232,7 +233,7 @@ export class OutreachService implements OnModuleInit {
     batchId: string | null,
   ): Promise<OutreachEmailSend> {
     const resolved = await this.resolveContent(input);
-    const supportEmail = await this.governance.getSupportEmail();
+    const supportEmail = resolveOutreachSupportEmail(await this.governance.getSupportEmail());
     const document = buildOutreachEmailDocument({
       subject: resolved.subject,
       bodyHtml: resolved.bodyHtml,

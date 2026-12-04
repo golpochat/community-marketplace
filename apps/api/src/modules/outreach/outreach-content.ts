@@ -37,7 +37,7 @@ export function buildOutreachEmailDocument(input: {
 }): { subject: string; html: string; text: string } {
   const c = BRAND_COLORS;
   const appName = input.appName?.trim() || 'SellNearby';
-  const supportEmail = input.supportEmail.trim() || 'support@sellnearby.ie';
+  const supportEmail = resolveOutreachSupportEmail(input.supportEmail);
   const webAppUrl = (input.webAppUrl ?? 'https://sellnearby.ie').replace(/\/$/, '');
   const signupUrl = `${webAppUrl}/auth/register`;
   const year = new Date().getFullYear();
@@ -86,4 +86,13 @@ export function buildOutreachEmailDocument(input: {
   ].join('\n');
 
   return { subject, html, text };
+}
+
+/** Prefer a real inbox; never advertise noreply@ as a reply address. */
+export function resolveOutreachSupportEmail(raw: string | null | undefined): string {
+  const value = raw?.trim() || '';
+  if (!value || /^noreply@/i.test(value) || /^no-reply@/i.test(value)) {
+    return 'support@sellnearby.ie';
+  }
+  return value;
 }

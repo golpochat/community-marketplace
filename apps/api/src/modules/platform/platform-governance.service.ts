@@ -39,10 +39,9 @@ export class PlatformGovernanceService {
   getEnvDefaults(): PlatformGovernanceEnvDefaults {
     return {
       platformName: APP_SHORT_NAME,
+      // Never fall back to EMAIL_FROM (noreply@) — that address is send-only.
       supportEmail:
-        this.config.get<string>('SUPPORT_EMAIL')?.trim() ||
-        this.config.get<string>('EMAIL_FROM')?.trim() ||
-        'support@sellnearby.ie',
+        this.config.get<string>('SUPPORT_EMAIL')?.trim() || 'support@sellnearby.ie',
       defaultCurrency: PLATFORM_CURRENCY,
     };
   }

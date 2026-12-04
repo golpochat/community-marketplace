@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyOutreachMerge,
   buildOutreachEmailDocument,
+  resolveOutreachSupportEmail,
 } from '../src/modules/outreach/outreach-content';
 
 describe('outreach-content', () => {
@@ -26,5 +27,18 @@ describe('outreach-content', () => {
     expect(doc.html).toContain('support@sellnearby.ie');
     expect(doc.text).toContain('Reply STOP');
     expect(doc.html).toContain('/auth/register');
+  });
+
+  it('never advertises noreply as the support address', () => {
+    expect(resolveOutreachSupportEmail('noreply@sellnearby.ie')).toBe('support@sellnearby.ie');
+    const doc = buildOutreachEmailDocument({
+      subject: 'Hello',
+      bodyHtml: '<p>Hi</p>',
+      bodyText: 'Hi',
+      supportEmail: 'noreply@sellnearby.ie',
+      webAppUrl: 'https://sellnearby.ie',
+    });
+    expect(doc.html).toContain('support@sellnearby.ie');
+    expect(doc.html).not.toContain('noreply@sellnearby.ie');
   });
 });
