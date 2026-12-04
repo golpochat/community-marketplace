@@ -89,7 +89,7 @@ export function ListingSellerActions({
       actions.push(
         <IconActionButton
           key="submit"
-          icon="eye"
+          icon="send"
           label="Submit for review"
           disabled={busy}
           onClick={() => onAction(listing.id, 'submit')}
@@ -221,8 +221,8 @@ export function ListingSellerActions({
       actions.push(
         <IconActionButton
           key="resubmit"
-          icon="eye"
-          label="Edit and resubmit"
+          icon="send"
+          label="Resubmit for review"
           disabled={busy}
           onClick={() => onAction(listing.id, 'submit')}
         />,
@@ -269,7 +269,7 @@ export function ListingSellerActions({
           href={`/account/listings/${listing.id}/edit`}
           className="inline-flex items-center rounded-md bg-[hsl(var(--dashboard-accent))] px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-90"
         >
-          Continue
+          Edit draft
         </Link>
       ) : null}
       <IconActionGroup>{actions}</IconActionGroup>

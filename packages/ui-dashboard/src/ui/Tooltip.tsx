@@ -116,7 +116,9 @@ export function Tooltip({
               transform: coords.transform,
             }}
             className={cn(
-              'pointer-events-none z-[9999] rounded-md bg-[hsl(var(--dashboard-main-fg))] px-2 py-1 text-xs leading-snug text-[hsl(var(--dashboard-topbar-bg))] shadow-md',
+              // Use :root foreground/background — dashboard tokens are scoped to
+              // [data-dashboard-role] and are missing when this portals to document.body.
+              'pointer-events-none z-[9999] rounded-md bg-foreground px-2 py-1 text-xs font-medium leading-snug text-background shadow-md',
               multiline ? 'max-w-xs whitespace-normal' : 'whitespace-nowrap',
             )}
           >
