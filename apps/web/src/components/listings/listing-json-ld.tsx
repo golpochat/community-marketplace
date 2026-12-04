@@ -1,7 +1,11 @@
 import type { Listing } from '@community-marketplace/types';
 
 import { JsonLd } from '@/components/seo/json-ld';
-import { buildListingBreadcrumbSchema } from '@/lib/seo/schema';
+import {
+  buildListingBreadcrumbSchema,
+  buildListingMerchantReturnPolicy,
+  buildListingShippingDetails,
+} from '@/lib/seo/schema';
 import { getListingPageUrl } from '@/lib/site-url';
 
 interface ListingJsonLdProps {
@@ -30,6 +34,8 @@ export function ListingJsonLd({ listing }: ListingJsonLdProps) {
           ? 'https://schema.org/InStock'
           : 'https://schema.org/OutOfStock',
       url: pageUrl,
+      shippingDetails: buildListingShippingDetails(listing),
+      hasMerchantReturnPolicy: buildListingMerchantReturnPolicy(),
     },
     ...(listing.seller?.displayName
       ? {

@@ -4,7 +4,7 @@
 > Add a row when we deliberately defer something. Move it to **Done** (or delete) when shipped.  
 > Keep rows short. Link to the unlock condition, not a full design doc.
 
-**Last updated:** 2026-12-03 (email OTP delivery live; SMS still deferred)
+**Last updated:** 2026-12-04 (GSC product-snippet review fields deferred; Merchant shipping/return schema shipped)
 
 ## How to use
 
@@ -30,6 +30,7 @@
 | **Vision image classification (haram Phase E)** | Cost / provider; filename heuristics live | Budget + provider chosen | [haram-enforcement-roadmap.md](../product/haram-enforcement-roadmap.md) |
 | **AI Marketing Hub video templates + demand forecast** | Demand not proven | Usage data after pilot tools | [ai-marketing-hub.md](../product/ai-marketing-hub.md) |
 | **Reviews / ratings per storefront** | `SellerReview` is still seller-scoped | Product decision + schema move to `storeId` | [storefront-model.md](../product/storefront-model.md) |
+| **Product-level `review` / `aggregateRating` for GSC Product snippets** | Reviews today are seller-scoped; Google wants product reviews visible on the page. Inventing ratings violates guidelines. Missing-field warnings are non-critical while `offers` exist. | Real product (or listing) reviews exist, are shown on the listing page, and can be nested under Product JSON-LD | Keep seller `aggregateRating` only when review count is positive. Do not fake `review`. Tracked in [seo-operations.md](../product/seo-operations.md) |
 | **Per-store analytics split** | Seller analytics remain account-level | Dedicated metrics work | Same as above |
 | **Sidebar “Storefronts” plural always** | Prefer dynamic singular/plural by count | Polish pass | Nav copy only |
 | **Storefront short links + share analytics** | Share uses canonical `/store/{slug}`; `ShortLink` / `ListingShare` are listing-only | Need store target on short-link schema + track | Share UI already ships |

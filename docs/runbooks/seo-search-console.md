@@ -94,6 +94,17 @@ Update the open tracker in [seo-operations.md](../product/seo-operations.md):
 
 ---
 
+## 5. Structured data — Merchant listings (after deploy)
+
+GSC may email **non-critical** Merchant listings issues (`shippingDetails`, `hasMerchantReturnPolicy`). Listing Offer JSON-LD now includes both. Product snippets “missing `aggregateRating` / `review`” are **deferred** (do not invent reviews) — see [seo-operations.md](../product/seo-operations.md) and [pilot-deferred.md](./pilot-deferred.md).
+
+1. Deploy web with the updated Product JSON-LD.
+2. [Rich Results Test](https://search.google.com/test/rich-results) → paste one live listing URL → confirm Product / Merchant listing has shipping + return policy (no critical errors).
+3. GSC → **Merchant listings** (or email “Fix …” link) → **Validate fix** for shipping/return issues.
+4. Leave Product snippets review warnings until real product reviews exist.
+
+---
+
 ## Smoke checks
 
 ```bash

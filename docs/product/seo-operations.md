@@ -18,6 +18,9 @@ This document is the **operational layer** on top of the technical SEO already l
 | P1 Dublin/furniture cross-links + city hubs | Eng | **Shipped** — location related links, category “Browse by area”, footer cities |
 | Split sitemap index before scale | Eng | Open |
 | Listing LCP via `next/image` | Eng | Open |
+| GSC Merchant listings: `shippingDetails` + `hasMerchantReturnPolicy` on Offer | Eng | **Shipped** — listing Product JSON-LD (`listing-json-ld.tsx` / `schema.ts`) |
+| GSC Product snippets: missing `aggregateRating` / `review` | Eng | **Deferred** — non-critical; do not invent product reviews. Seller `aggregateRating` only when real seller reviews exist. Resume when product-level reviews exist and are visible on the listing page. See [pilot-deferred.md](../runbooks/pilot-deferred.md) |
+| After deploy: Rich Results Test + GSC “Validate fix” on Merchant listings | Founder | Open — [seo-search-console.md](../runbooks/seo-search-console.md) |
 | 1–2 guides / month + real success stories | Founder / content | Ongoing |
 | Local community / PR links | Founder | Not started |
 

@@ -49,7 +49,7 @@ This is genuinely good work for a marketplace at pilot stage:
 
 - **Server-rendered metadata** via `generateMetadata` on `/listings/[id]`
 - **Rich social previews**: price, sale badges, delivery hints, custom 1200×630 OG images (`/api/og/listing/[id]`)
-- **Product JSON-LD** (`schema.org/Product` + `Offer` + optional `Brand`)
+- **Product JSON-LD** (`schema.org/Product` + `Offer` with shipping/return policy + optional `Brand` / seller `AggregateRating`)
 - **Server-side initial fetch** so crawlers get real title/description in HTML
 - **On-demand cache revalidation** when listings update
 - **Short links** (`/l/{code}`) for sharing, with redirect to canonical listing URL
@@ -328,6 +328,8 @@ Direct competitors for local classifieds/marketplace search:
 |--------|--------|-------|
 | Programmatic location pages — `/listings/dublin`, `/listings/cork` | ✅ | 10 cities via `listings/[id]` location slug |
 | `AggregateRating` schema when review volume supports it | ✅ | Listings (seller reviews) + stores |
+| Offer `shippingDetails` + `hasMerchantReturnPolicy` (Merchant listings) | ✅ | Listing Product JSON-LD; clears GSC Merchant non-critical warnings |
+| Product-level `review` nodes for Product snippets | ⏸ Deferred | Do not invent; GSC “missing review / aggregateRating” stay non-critical until product reviews exist — [pilot-deferred.md](../runbooks/pilot-deferred.md) |
 | Core Web Vitals monitoring | ✅ | `WebVitalsReporter` → GA4 (when env set) |
 | `next/image` for listing LCP media | ⚠️ Partial | Hero/brand use `next/image`; listing media still `BrandMediaImage` (raw `<img>`) |
 | Store URLs in sitemap | ❌ Open | Store `generateMetadata` + LocalBusiness live; not in `sitemap-data.ts` |

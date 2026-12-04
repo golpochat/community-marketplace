@@ -1,8 +1,14 @@
-import type { Listing, SellerStorefront } from '@community-marketplace/types';
+import type {
+  DeliveryZone,
+  Listing,
+  ListingDeliverySelection,
+  SellerStorefront,
+} from '@community-marketplace/types';
 
 import {
   APP_NAME,
   APP_SHORT_NAME,
+  PLATFORM_COUNTRY_CODE,
   PLATFORM_COUNTRY_NAME,
 } from '@community-marketplace/config';
 
@@ -12,6 +18,106 @@ import { HELP_FAQ_ITEMS } from '@/lib/seo/help-faq';
 import { buildListingPath } from '@/lib/listing-slug';
 import { PLATFORM_SUPPORT_EMAIL } from '@/lib/constants';
 import { getAppUrl } from '@/lib/site-url';
+
+/** Aligns with DEFAULT_STORE_POLICIES (“within 14 days”). */
+const LISTING_RETURN_WINDOW_DAYS = 14;
+
+type DayRange = { minValue: number; maxValue: number };
+
+function shippingDayRange(zone?: DeliveryZone): {
+  handlingTime: DayRange;
+  transitTime: DayRange;
+} {
+  switch (zone) {
+    case 'COLLECTION':
+      return {
+        handlingTime: { minValue: 0, maxValue: 1 },
+        transitTime: { minValue: 0, maxValue: 0 },
+      };
+    case 'LOCAL':
+      return {
+        handlingTime: { minValue: 0, maxValue: 1 },
+        transitTime: { minValue: 0, maxValue: 2 },
+      };
+    case 'NATIONAL':
+      return {
+        handlingTime: { minValue: 1, maxValue: 2 },
+        transitTime: { minValue: 1, maxValue: 5 },
+      };
+    case 'CUSTOM':
+    default:
+      return {
+        handlingTime: { minValue: 0, maxValue: 2 },
+        transitTime: { minValue: 0, maxValue: 5 },
+      };
+  }
+}
+
+function buildOfferShippingDetails(
+  currency: string,
+  option?: ListingDeliverySelection,
+): Record<string, unknown> {
+  const zone = option?.zone ?? 'COLLECTION';
+  const rate = option?.customPrice ?? option?.price ?? 0;
+  const { handlingTime, transitTime } = shippingDayRange(zone);
+
+  return {
+    '@type': 'OfferShippingDetails',
+    shippingRate: {
+      '@type': 'MonetaryAmount',
+      value: rate,
+      currency,
+    },
+    shippingDestination: {
+      '@type': 'DefinedRegion',
+      addressCountry: PLATFORM_COUNTRY_CODE,
+    },
+    deliveryTime: {
+      '@type': 'ShippingDeliveryTime',
+      handlingTime: {
+        '@type': 'QuantitativeValue',
+        ...handlingTime,
+        unitCode: 'DAY',
+      },
+      transitTime: {
+        '@type': 'QuantitativeValue',
+        ...transitTime,
+        unitCode: 'DAY',
+      },
+    },
+  };
+}
+
+/** Merchant listings: shipping from listing delivery options, else collection €0 IE. */
+export function buildListingShippingDetails(
+  listing: Listing,
+): Record<string, unknown> | Record<string, unknown>[] {
+  const options = listing.deliveryOptions?.filter(Boolean) ?? [];
+  if (options.length === 0) {
+    return buildOfferShippingDetails(listing.currency);
+  }
+  const details = options.map((option) =>
+    buildOfferShippingDetails(listing.currency, option),
+  );
+  return details.length === 1 ? details[0]! : details;
+}
+
+/** Merchant listings: 14-day discuss-return window (store default policy). */
+export function buildListingMerchantReturnPolicy(): Record<string, unknown> {
+  return {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: PLATFORM_COUNTRY_CODE,
+    returnPolicyCategory:
+      'https://schema.org/MerchantReturnFiniteReturnWindow',
+    merchantReturnDays: LISTING_RETURN_WINDOW_DAYS,
+    returnMethod: [
+      'https://schema.org/ReturnInStore',
+      'https://schema.org/ReturnByMail',
+    ],
+    returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
+    merchantReturnLink: absoluteUrl('/terms'),
+  };
+}
 
 export function buildOrganizationSchema() {
   return {
