@@ -118,12 +118,15 @@ Month-3 gate: **fewer than 5 card sales** → shrink again. **Do not** launch a 
 
 ## Outreach (copy you can paste)
 
-### Admin → Seller Outreach (email)
+### Admin → Seller Outreach (email + leads)
 
 Use **Admin → Seller Outreach** (or Super Admin → Seller Outreach) for cold/local business invites:
 
-- Pick a saved template (or write/save your own), fill name / business / email, preview, send
-- Bulk: paste up to **50** CSV rows (`email,firstName,businessName`)
+- **Leads** tab: capture Dublin businesses from Maps / walk / Facebook / DoneDeal (manual — no scraping). Fields: business, contact, email, area, source, notes, status, next follow-up
+- Pipeline: `new` → `contacted` → `replied` → `onboarding` → `listed` → `won` (also `nurture` / `lost`). First successful send from Compose auto-sets at least `contacted` and links the send to the lead
+- Email from a lead opens Compose prefilled; advance status yourself after reply / Connect / first listing
+- Import CSV on Leads: `email,contactName,businessName,area,source` (upsert by email, max 100)
+- Compose / Templates / History still work for one-off or bulk sends (bulk max **50** CSV rows: `email,firstName,businessName`)
 - **From** = transactional `noreply@…` via Brevo; **Reply-To** = platform support email (`support@sellnearby.ie`) — replies land in Outlook, not the app
 - Prefer **WhatsApp** for warm leads you can meet; use email for colder/local business contacts you obtained legitimately
 - Do not blast nationally; keep the Dublin wedge and the weekly 3–5 seller loop

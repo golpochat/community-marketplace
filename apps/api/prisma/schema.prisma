@@ -590,6 +590,7 @@ model User {
   couponRedemptions          CouponRedemption[]
   outreachTemplatesCreated   OutreachEmailTemplate[] @relation("OutreachTemplateCreator")
   outreachEmailsSent         OutreachEmailSend[]     @relation("OutreachEmailSender")
+  sellerLeadsCreated         SellerLead[]            @relation("SellerLeadCreator")
 
   @@index([primaryRoleId])
   @@index([status])
@@ -2101,6 +2102,53 @@ enum OutreachEmailSendStatus {
   failed
 }
 
+enum SellerLeadStatus {
+  new
+  contacted
+  replied
+  onboarding
+  listed
+  won
+  nurture
+  lost
+}
+
+enum SellerLeadSource {
+  maps
+  walk
+  facebook
+  donedeal
+  instagram
+  referral
+  other
+}
+
+/// Local business / seller prospect for concierge outreach.
+model SellerLead {
+  id              String           @id @default(uuid())
+  email           String           @unique @db.VarChar(320)
+  contactName     String?          @map("contact_name") @db.VarChar(120)
+  businessName    String           @map("business_name") @db.VarChar(200)
+  area            String?          @db.VarChar(120)
+  source          SellerLeadSource @default(other)
+  notes           String?          @db.Text
+  status          SellerLeadStatus @default(new)
+  nextFollowUpAt  DateTime?        @map("next_follow_up_at")
+  lastContactedAt DateTime?        @map("last_contacted_at")
+  createdByUserId String?          @map("created_by_user_id")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  createdBy User?               @relation("SellerLeadCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  sends     OutreachEmailSend[]
+
+  @@index([status, updatedAt(sort: Desc)])
+  @@index([area])
+  @@index([nextFollowUpAt])
+  @@index([lastContactedAt(sort: Desc)])
+  @@map("seller_leads")
+}
+
 /// Saved admin/staff templates for seller outreach invites.
 model OutreachEmailTemplate {
   id              String   @id @default(uuid())
@@ -2125,6 +2173,7 @@ model OutreachEmailTemplate {
 model OutreachEmailSend {
   id                String                   @id @default(uuid())
   templateId        String?                  @map("template_id")
+  leadId            String?                  @map("lead_id")
   toEmail           String                   @map("to_email") @db.VarChar(320)
   toFirstName       String?                  @map("to_first_name") @db.VarChar(120)
   toBusinessName    String?                  @map("to_business_name") @db.VarChar(200)
@@ -2139,11 +2188,13 @@ model OutreachEmailSend {
   updatedAt         DateTime                 @updatedAt @map("updated_at")
 
   template OutreachEmailTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  lead     SellerLead?            @relation(fields: [leadId], references: [id], onDelete: SetNull)
   sentBy   User                   @relation("OutreachEmailSender", fields: [sentByUserId], references: [id], onDelete: Cascade)
 
   @@index([createdAt(sort: Desc)])
   @@index([toEmail])
   @@index([batchId])
+  @@index([leadId])
   @@index([sentByUserId, createdAt(sort: Desc)])
   @@index([status])
   @@map("outreach_email_sends")

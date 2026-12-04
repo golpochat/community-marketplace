@@ -437,6 +437,8 @@ export type {
 } from './email';
 export type {
   OutreachEmailSendStatus,
+  SellerLeadStatus,
+  SellerLeadSource,
   OutreachEmailTemplate,
   OutreachRecipient,
   OutreachEmailSend,
@@ -444,7 +446,11 @@ export type {
   OutreachSendResult,
   OutreachBulkSendResult,
   OutreachSendListResponse,
+  SellerLead,
+  SellerLeadListResponse,
+  SellerLeadImportResult,
 } from './outreach';
+export { SELLER_LEAD_STATUSES, SELLER_LEAD_SOURCES } from './outreach';
 export type {
   NotificationType,
   NotificationChannel,

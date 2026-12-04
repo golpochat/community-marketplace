@@ -467,6 +467,8 @@ export {
 } from './email.schema';
 
 export {
+  sellerLeadStatusSchema,
+  sellerLeadSourceSchema,
   outreachMergeFieldsSchema,
   outreachRecipientSchema,
   outreachTemplateCreateSchema,
@@ -475,12 +477,21 @@ export {
   outreachSendSchema,
   outreachBulkSendSchema,
   outreachSendListQuerySchema,
+  sellerLeadCreateSchema,
+  sellerLeadUpdateSchema,
+  sellerLeadListQuerySchema,
+  sellerLeadImportRowSchema,
+  sellerLeadImportSchema,
   type OutreachTemplateCreateInput,
   type OutreachTemplateUpdateInput,
   type OutreachPreviewInput,
   type OutreachSendInput,
   type OutreachBulkSendInput,
   type OutreachSendListQueryInput,
+  type SellerLeadCreateInput,
+  type SellerLeadUpdateInput,
+  type SellerLeadListQueryInput,
+  type SellerLeadImportInput,
 } from './outreach.schema';
 
 export {

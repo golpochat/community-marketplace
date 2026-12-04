@@ -8,6 +8,10 @@ import {
   outreachSendSchema,
   outreachTemplateCreateSchema,
   outreachTemplateUpdateSchema,
+  sellerLeadCreateSchema,
+  sellerLeadImportSchema,
+  sellerLeadListQuerySchema,
+  sellerLeadUpdateSchema,
 } from '@community-marketplace/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -66,5 +70,34 @@ export class OutreachController {
         email: query.email,
       }),
     );
+  }
+
+  @Get('leads')
+  listLeads(@Query() query: Record<string, string | undefined>) {
+    return this.outreach.listLeads(
+      sellerLeadListQuerySchema.parse({
+        page: query.page,
+        limit: query.limit,
+        status: query.status,
+        area: query.area,
+        followUpDue: query.followUpDue,
+        q: query.q,
+      }),
+    );
+  }
+
+  @Post('leads')
+  createLead(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
+    return this.outreach.createLead(sellerLeadCreateSchema.parse(body), user.id);
+  }
+
+  @Patch('leads/:id')
+  updateLead(@Param('id') id: string, @Body() body: unknown) {
+    return this.outreach.updateLead(id, sellerLeadUpdateSchema.parse(body));
+  }
+
+  @Post('leads/import')
+  importLeads(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
+    return this.outreach.importLeads(sellerLeadImportSchema.parse(body), user.id);
   }
 }

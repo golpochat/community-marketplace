@@ -12,7 +12,12 @@ import type {
   OutreachEmailTemplate,
   OutreachPreviewResult,
   OutreachSendListResponse,
+  SellerLead,
+  SellerLeadImportResult,
+  SellerLeadListResponse,
+  SellerLeadStatus,
 } from '@community-marketplace/types';
+import { SELLER_LEAD_STATUSES } from '@community-marketplace/types';
 import type {
   OutreachBulkSendInput,
   OutreachPreviewInput,
@@ -20,6 +25,10 @@ import type {
   OutreachSendListQueryInput,
   OutreachTemplateCreateInput,
   OutreachTemplateUpdateInput,
+  SellerLeadCreateInput,
+  SellerLeadImportInput,
+  SellerLeadListQueryInput,
+  SellerLeadUpdateInput,
 } from '@community-marketplace/validation';
 
 import { PrismaService } from '../../database/prisma.service';
@@ -227,6 +236,181 @@ export class OutreachService implements OnModuleInit {
     };
   }
 
+  async listLeads(query: SellerLeadListQueryInput): Promise<SellerLeadListResponse> {
+    const now = new Date();
+    const where = {
+      ...(query.area ? { area: { equals: query.area, mode: 'insensitive' as const } } : {}),
+      ...(query.followUpDue
+        ? {
+            nextFollowUpAt: { lte: now },
+            ...(query.status
+              ? { status: query.status }
+              : { status: { notIn: ['won', 'lost'] as SellerLeadStatus[] } }),
+          }
+        : query.status
+          ? { status: query.status }
+          : {}),
+      ...(query.q
+        ? {
+            OR: [
+              { email: { contains: query.q, mode: 'insensitive' as const } },
+              { businessName: { contains: query.q, mode: 'insensitive' as const } },
+              { contactName: { contains: query.q, mode: 'insensitive' as const } },
+              { area: { contains: query.q, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
+    };
+
+    const [total, rows, grouped, followUpsDue] = await Promise.all([
+      this.prisma.sellerLead.count({ where }),
+      this.prisma.sellerLead.findMany({
+        where,
+        orderBy: [{ nextFollowUpAt: 'asc' }, { updatedAt: 'desc' }],
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+        include: {
+          createdBy: { select: { email: true } },
+          _count: { select: { sends: true } },
+        },
+      }),
+      this.prisma.sellerLead.groupBy({
+        by: ['status'],
+        _count: { _all: true },
+      }),
+      this.prisma.sellerLead.count({
+        where: {
+          nextFollowUpAt: { lte: now },
+          status: { notIn: ['won', 'lost'] },
+        },
+      }),
+    ]);
+
+    const statusCounts = Object.fromEntries(
+      SELLER_LEAD_STATUSES.map((status) => [status, 0]),
+    ) as Record<SellerLeadStatus, number>;
+    for (const row of grouped) {
+      statusCounts[row.status] = row._count._all;
+    }
+
+    return {
+      items: rows.map((row) => this.mapLead(row)),
+      total,
+      page: query.page,
+      limit: query.limit,
+      statusCounts,
+      followUpsDue,
+    };
+  }
+
+  async createLead(input: SellerLeadCreateInput, userId: string): Promise<SellerLead> {
+    const email = input.email.trim().toLowerCase();
+    const existing = await this.prisma.sellerLead.findUnique({ where: { email } });
+    if (existing) {
+      throw new BadRequestException(`Lead already exists for ${email}`);
+    }
+
+    const row = await this.prisma.sellerLead.create({
+      data: {
+        email,
+        contactName: input.contactName?.trim() || null,
+        businessName: input.businessName.trim(),
+        area: input.area?.trim() || null,
+        source: input.source,
+        notes: input.notes?.trim() || null,
+        status: input.status ?? 'new',
+        nextFollowUpAt: input.nextFollowUpAt ? new Date(input.nextFollowUpAt) : null,
+        createdByUserId: userId,
+      },
+      include: {
+        createdBy: { select: { email: true } },
+        _count: { select: { sends: true } },
+      },
+    });
+    return this.mapLead(row);
+  }
+
+  async updateLead(id: string, input: SellerLeadUpdateInput): Promise<SellerLead> {
+    const existing = await this.prisma.sellerLead.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Lead not found');
+
+    if (input.email && input.email.trim().toLowerCase() !== existing.email) {
+      const clash = await this.prisma.sellerLead.findUnique({
+        where: { email: input.email.trim().toLowerCase() },
+      });
+      if (clash) throw new BadRequestException(`Lead already exists for ${input.email}`);
+    }
+
+    const row = await this.prisma.sellerLead.update({
+      where: { id },
+      data: {
+        ...(input.email !== undefined ? { email: input.email.trim().toLowerCase() } : {}),
+        ...(input.contactName !== undefined
+          ? { contactName: input.contactName?.trim() || null }
+          : {}),
+        ...(input.businessName !== undefined ? { businessName: input.businessName.trim() } : {}),
+        ...(input.area !== undefined ? { area: input.area?.trim() || null } : {}),
+        ...(input.source !== undefined ? { source: input.source } : {}),
+        ...(input.notes !== undefined ? { notes: input.notes?.trim() || null } : {}),
+        ...(input.status !== undefined ? { status: input.status } : {}),
+        ...(input.nextFollowUpAt !== undefined
+          ? { nextFollowUpAt: input.nextFollowUpAt ? new Date(input.nextFollowUpAt) : null }
+          : {}),
+      },
+      include: {
+        createdBy: { select: { email: true } },
+        _count: { select: { sends: true } },
+      },
+    });
+    return this.mapLead(row);
+  }
+
+  async importLeads(
+    input: SellerLeadImportInput,
+    userId: string,
+  ): Promise<SellerLeadImportResult> {
+    let created = 0;
+    let updated = 0;
+    const errors: string[] = [];
+
+    for (let i = 0; i < input.rows.length; i += 1) {
+      const row = input.rows[i]!;
+      const email = row.email.trim().toLowerCase();
+      try {
+        const existing = await this.prisma.sellerLead.findUnique({ where: { email } });
+        if (existing) {
+          await this.prisma.sellerLead.update({
+            where: { id: existing.id },
+            data: {
+              contactName: row.contactName?.trim() || existing.contactName,
+              businessName: row.businessName.trim(),
+              area: row.area?.trim() || existing.area,
+              source: row.source ?? existing.source,
+            },
+          });
+          updated += 1;
+        } else {
+          await this.prisma.sellerLead.create({
+            data: {
+              email,
+              contactName: row.contactName?.trim() || null,
+              businessName: row.businessName.trim(),
+              area: row.area?.trim() || null,
+              source: row.source ?? 'other',
+              createdByUserId: userId,
+            },
+          });
+          created += 1;
+        }
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        errors.push(`Row ${i + 1} (${email}): ${detail}`);
+      }
+    }
+
+    return { created, updated, errors };
+  }
+
   private async dispatchOne(
     input: OutreachSendInput,
     userId: string,
@@ -242,10 +426,14 @@ export class OutreachService implements OnModuleInit {
       webAppUrl: process.env.WEB_APP_URL,
     });
 
+    const toEmail = input.recipient.email.trim().toLowerCase();
+    const lead = await this.prisma.sellerLead.findUnique({ where: { email: toEmail } });
+
     const queued = await this.prisma.outreachEmailSend.create({
       data: {
         templateId: resolved.templateId,
-        toEmail: input.recipient.email.toLowerCase(),
+        leadId: lead?.id ?? null,
+        toEmail,
         toFirstName: input.recipient.firstName?.trim() || null,
         toBusinessName: input.recipient.businessName?.trim() || null,
         subject: document.subject,
@@ -299,6 +487,11 @@ export class OutreachService implements OnModuleInit {
           template: { select: { name: true } },
         },
       });
+
+      if (lead) {
+        await this.markLeadContacted(lead.id, lead.status);
+      }
+
       return this.mapSend(sent);
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
@@ -315,6 +508,16 @@ export class OutreachService implements OnModuleInit {
       });
       return this.mapSend(failed);
     }
+  }
+
+  private async markLeadContacted(leadId: string, currentStatus: SellerLeadStatus) {
+    await this.prisma.sellerLead.update({
+      where: { id: leadId },
+      data: {
+        lastContactedAt: new Date(),
+        ...(currentStatus === 'new' ? { status: 'contacted' as const } : {}),
+      },
+    });
   }
 
   private async resolveContent(input: {
@@ -386,6 +589,7 @@ export class OutreachService implements OnModuleInit {
   private mapSend(row: {
     id: string;
     templateId: string | null;
+    leadId?: string | null;
     toEmail: string;
     toFirstName: string | null;
     toBusinessName: string | null;
@@ -404,6 +608,7 @@ export class OutreachService implements OnModuleInit {
     return {
       id: row.id,
       templateId: row.templateId,
+      leadId: row.leadId ?? null,
       toEmail: row.toEmail,
       toFirstName: row.toFirstName,
       toBusinessName: row.toBusinessName,
@@ -418,6 +623,42 @@ export class OutreachService implements OnModuleInit {
       updatedAt: row.updatedAt.toISOString(),
       sentByEmail: row.sentBy?.email ?? null,
       templateName: row.template?.name ?? null,
+    };
+  }
+
+  private mapLead(row: {
+    id: string;
+    email: string;
+    contactName: string | null;
+    businessName: string;
+    area: string | null;
+    source: SellerLead['source'];
+    notes: string | null;
+    status: SellerLeadStatus;
+    nextFollowUpAt: Date | null;
+    lastContactedAt: Date | null;
+    createdByUserId: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    createdBy?: { email: string } | null;
+    _count?: { sends: number };
+  }): SellerLead {
+    return {
+      id: row.id,
+      email: row.email,
+      contactName: row.contactName,
+      businessName: row.businessName,
+      area: row.area,
+      source: row.source,
+      notes: row.notes,
+      status: row.status,
+      nextFollowUpAt: row.nextFollowUpAt?.toISOString() ?? null,
+      lastContactedAt: row.lastContactedAt?.toISOString() ?? null,
+      createdByUserId: row.createdByUserId,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      createdByEmail: row.createdBy?.email ?? null,
+      sendCount: row._count?.sends ?? 0,
     };
   }
 }

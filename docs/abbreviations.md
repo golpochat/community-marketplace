@@ -26,6 +26,7 @@
 | CSP | Content Security Policy; browser header that limits what a page may load |
 | CSRF | Cross-site request forgery; blocked here with a double-submit cookie |
 | CSS | Cascading Style Sheets |
+| CSV | Comma-separated values; bulk paste format for outreach recipients and seller leads |
 | CTA | Call to action; a button or link meant to be clicked |
 | CTR | Click-through rate |
 | DB | Database; PostgreSQL via Prisma |
