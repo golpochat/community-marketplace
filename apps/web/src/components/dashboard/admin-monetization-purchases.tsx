@@ -8,6 +8,7 @@ import { Button, useAppFeedback } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
 import { ReasonPromptDialog } from '@/components/shared/reason-prompt-dialog';
+import { SKU_REFUND_REASON_PRESETS } from '@/lib/admin-reason-presets';
 import { monetizationService } from '@/services/monetization.service';
 import type { AdminServiceRole } from '@/services/admin.service';
 
@@ -240,7 +241,12 @@ export function AdminMonetizationPurchases({ role }: AdminMonetizationPurchasesP
             ? `Refund ${SKU_LABELS[refundTarget.type] ?? refundTarget.type} (${formatMoney(refundTarget.amount, refundTarget.currency)}) for ${refundTarget.userEmail ?? refundTarget.userId}. Stripe card charge and wallet credits are reversed; time-based perks end now.`
             : undefined
         }
+        label="Refund reason"
+        presets={SKU_REFUND_REASON_PRESETS}
+        detailLabel="More detail"
+        detailPlaceholder="Optional — internal note for the audit trail…"
         confirmLabel="Refund purchase"
+        required
         onConfirm={(reason) => void handleRefund(reason)}
       />
     </div>

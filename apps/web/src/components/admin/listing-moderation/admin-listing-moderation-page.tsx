@@ -19,6 +19,7 @@ import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-t
 import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
 import { DashboardTableBody } from '@/components/dashboard/dashboard-filtered-empty-state';
 import { ReasonPromptDialog } from '@/components/shared/reason-prompt-dialog';
+import { INVESTIGATION_REASON_PRESETS } from '@/lib/admin-reason-presets';
 import { usePaginatedQuery } from '@/hooks/use-paginated-query';
 import {
   LISTING_REJECT_REASON_PRESETS,
@@ -263,11 +264,13 @@ export function AdminListingModerationPage({ role }: { role: AdminServiceRole })
         open={listingPrompt?.kind === 'investigate'}
         elevated
         title="Mark for investigation"
-        description="Add optional notes for the moderation team."
-        label="Investigation notes"
-        placeholder="Describe what needs further review…"
+        description="Pick a cause, then add detail for the moderation team."
+        label="Investigation reason"
+        presets={INVESTIGATION_REASON_PRESETS}
+        detailLabel="Notes"
+        detailPlaceholder="Optional — what needs further review…"
         confirmLabel="Mark for investigation"
-        required={false}
+        required
         loading={actingId === listingPrompt?.listingId}
         onConfirm={(value) => void handleListingPromptConfirm(value)}
         onClose={() => {

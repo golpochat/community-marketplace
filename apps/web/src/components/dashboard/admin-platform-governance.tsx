@@ -155,7 +155,7 @@ export function AdminPlatformGovernanceCard({
           <GovernanceOverrideField
             title="Support email"
             description="Help and contact links in emails — not the transactional from address."
-            envLabel="SUPPORT_EMAIL / EMAIL_FROM"
+            envLabel="SUPPORT_EMAIL"
             envValue={status.envDefaults.supportEmail}
             enabled={draft.supportEmailOverrideEnabled}
             value={draft.supportEmail ?? ''}

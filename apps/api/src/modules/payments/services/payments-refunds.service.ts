@@ -105,6 +105,20 @@ export class PaymentsRefundsService {
       await this.audit.record('refund_rejected', adminId, refund.paymentId, {
         reason: dto.reason,
       });
+      this.eventBus.publish({
+        type: 'payment.refund_rejected',
+        payload: {
+          refundId: rejected.id,
+          paymentId: refund.paymentId,
+          listingId: refund.payment.listingId,
+          buyerId: refund.payment.buyerId,
+          sellerId: refund.payment.sellerId,
+          amount: Number(refund.amount),
+          currency: refund.payment.currency,
+          reason: dto.reason ?? null,
+        },
+        timestamp: new Date(),
+      });
       return mapRefund(rejected);
     }
 
@@ -171,7 +185,15 @@ export class PaymentsRefundsService {
 
     this.eventBus.publish({
       type: 'payment.refunded',
-      payload: { paymentId: refund.paymentId, listingId: refund.payment.listingId },
+      payload: {
+        paymentId: refund.paymentId,
+        listingId: refund.payment.listingId,
+        buyerId: refund.payment.buyerId,
+        sellerId: refund.payment.sellerId,
+        amount: Number(refund.amount),
+        currency: refund.payment.currency,
+        refundId: refund.id,
+      },
       timestamp: new Date(),
     });
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { Dialog } from '@community-marketplace/ui';
+import { Dialog, Select } from '@community-marketplace/ui';
 
 import {
   LISTING_MODERATION_REASON_OTHER,
@@ -91,10 +91,10 @@ export function ReasonPromptDialog({
           <label className="block text-sm font-medium text-foreground">
             {label}
             <span className="text-destructive"> *</span>
-            <select
+            <Select
               value={preset}
               onChange={(e) => setPreset(e.target.value)}
-              className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+              className="mt-2"
             >
               <option value="" disabled>
                 Select a cause…
@@ -104,7 +104,7 @@ export function ReasonPromptDialog({
                   {option}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block text-sm font-medium text-foreground">
             {detailLabel}

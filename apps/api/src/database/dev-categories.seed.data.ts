@@ -19,7 +19,8 @@ export const DEV_CATEGORY_SEED: DevCategorySeedEntry[] = [
     id: '00000000-0000-4000-8000-000000000101',
     name: 'Furniture',
     slug: 'furniture',
-    description: 'Home and office furniture',
+    description:
+      'Browse furniture for sale from local sellers across Ireland — sofas, tables, storage, and office pieces. Free to list on SellNearby.',
     icon: 'furniture',
   },
   {
