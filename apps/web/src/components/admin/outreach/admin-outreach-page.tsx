@@ -110,6 +110,7 @@ function ComposePanel({
   const [bodyTextOverride, setBodyTextOverride] = useState('');
   const [csvText, setCsvText] = useState('');
   const [preview, setPreview] = useState<OutreachPreviewResult | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [bulkResult, setBulkResult] = useState<OutreachBulkSendResult | null>(null);
 
@@ -129,6 +130,7 @@ function ComposePanel({
   async function handlePreview() {
     setBusy(true);
     setPreview(null);
+    setPreviewOpen(false);
     try {
       const recipientEmail =
         mode === 'single' ? email.trim() : bulkParsed.rows[0]?.email || 'preview@example.com';
@@ -150,6 +152,7 @@ function ComposePanel({
         },
       });
       setPreview(result);
+      setPreviewOpen(true);
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Preview failed');
     } finally {
@@ -223,167 +226,195 @@ function ComposePanel({
   }
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="space-y-4">
-        <div className="flex flex-wrap gap-2">
-          <ModeChip active={mode === 'single'} onClick={() => setMode('single')} label="Single" />
-          <ModeChip active={mode === 'bulk'} onClick={() => setMode('bulk')} label="Bulk (CSV)" />
-        </div>
-
-        <label className="block space-y-1.5">
-          <span className="text-sm font-medium">Template</span>
-          <Select
-            value={templateId}
-            onChange={(e) => setTemplateId(e.target.value)}
-          >
-            {templates.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.isSystem ? `${t.name} (system)` : t.name}
-              </option>
-            ))}
-          </Select>
-        </label>
-
-        {mode === 'single' ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block space-y-1.5 sm:col-span-2">
-              <span className="text-sm font-medium">Email</span>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="seller@example.com"
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">First name</span>
-              <Input
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                placeholder="Alex"
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">Business name</span>
-              <Input
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="Optional"
-              />
-            </label>
-          </div>
-        ) : (
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">Recipients CSV</span>
-            <textarea
-              value={csvText}
-              onChange={(e) => setCsvText(e.target.value)}
-              rows={8}
-              placeholder={'email,firstName,businessName\nalex@shop.ie,Alex,Alex Furniture'}
-              className="flex min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-            <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-              Max 50 rows. Header optional. Parsed: {bulkParsed.rows.length}
-              {bulkParsed.errors.length > 0 ? ` · ${bulkParsed.errors.length} issue(s)` : ''}
-            </p>
-            {bulkParsed.errors.slice(0, 3).map((err) => (
-              <p key={err} className="text-xs text-red-700">
-                {err}
-              </p>
-            ))}
-          </label>
-        )}
-
-        <details className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-3">
-          <summary className="cursor-pointer text-sm font-medium">
-            Override subject / body (optional)
-          </summary>
-          <div className="mt-3 space-y-3">
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">Subject override</span>
-              <Input
-                value={subjectOverride}
-                onChange={(e) => setSubjectOverride(e.target.value)}
-                placeholder={selectedTemplate?.subject ?? 'Leave blank to use template'}
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">HTML body override</span>
-              <textarea
-                value={bodyHtmlOverride}
-                onChange={(e) => setBodyHtmlOverride(e.target.value)}
-                rows={6}
-                placeholder="Leave blank to use template. Tokens: {{firstName}} {{businessName}} {{email}}"
-                className="flex min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">Text body override</span>
-              <textarea
-                value={bodyTextOverride}
-                onChange={(e) => setBodyTextOverride(e.target.value)}
-                rows={4}
-                placeholder="Plain-text version (required if you override HTML)"
-                className="flex min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </label>
-          </div>
-        </details>
-
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" disabled={busy} onClick={() => void handlePreview()}>
-            Preview
-          </Button>
-          {mode === 'single' ? (
-            <Button type="button" disabled={busy} onClick={() => void handleSendSingle()}>
-              Send email
-            </Button>
-          ) : (
-            <Button type="button" disabled={busy} onClick={() => void handleSendBulk()}>
-              Send bulk ({bulkParsed.rows.length})
-            </Button>
-          )}
-        </div>
-
-        {bulkResult ? (
-          <div className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-3 text-sm">
-            <p className="font-medium">Batch {bulkResult.batchId}</p>
-            <ul className="mt-2 max-h-40 space-y-1 overflow-auto">
-              {bulkResult.results.map((row) => (
-                <li key={row.sendId} className="flex justify-between gap-2">
-                  <span>{row.email}</span>
-                  <span
-                    className={cn(
-                      row.status === 'sent' ? 'text-green-700' : 'text-red-700',
-                    )}
-                  >
-                    {row.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+    <div className="mt-6 max-w-2xl space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <ModeChip active={mode === 'single'} onClick={() => setMode('single')} label="Single" />
+        <ModeChip active={mode === 'bulk'} onClick={() => setMode('bulk')} label="Bulk (CSV)" />
       </div>
 
-      <div className="min-h-[320px] rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-white p-3">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]">
-          Preview
-        </p>
-        {preview ? (
-          <div className="space-y-2">
-            <p className="text-sm font-semibold">{preview.subject}</p>
-            <iframe
-              title="Outreach preview"
-              className="h-[480px] w-full rounded border border-[hsl(var(--dashboard-sidebar-border))]"
-              srcDoc={preview.html}
+      <label className="block space-y-1.5">
+        <span className="text-sm font-medium">Template</span>
+        <Select value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+          {templates.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.isSystem ? `${t.name} (system)` : t.name}
+            </option>
+          ))}
+        </Select>
+      </label>
+
+      {mode === 'single' ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block space-y-1.5 sm:col-span-2">
+            <span className="text-sm font-medium">Email</span>
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="seller@example.com"
             />
-          </div>
-        ) : (
-          <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
-            Click Preview to render the branded email with merge fields.
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">First name</span>
+            <Input
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Alex"
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">Business name</span>
+            <Input
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+              placeholder="Optional"
+            />
+          </label>
+        </div>
+      ) : (
+        <label className="block space-y-1.5">
+          <span className="text-sm font-medium">Recipients CSV</span>
+          <textarea
+            value={csvText}
+            onChange={(e) => setCsvText(e.target.value)}
+            rows={8}
+            placeholder={'email,firstName,businessName\nalex@shop.ie,Alex,Alex Furniture'}
+            className="flex min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+            Max 50 rows. Header optional. Parsed: {bulkParsed.rows.length}
+            {bulkParsed.errors.length > 0 ? ` · ${bulkParsed.errors.length} issue(s)` : ''}
           </p>
+          {bulkParsed.errors.slice(0, 3).map((err) => (
+            <p key={err} className="text-xs text-red-700">
+              {err}
+            </p>
+          ))}
+        </label>
+      )}
+
+      <details className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-3">
+        <summary className="cursor-pointer text-sm font-medium">
+          Override subject / body (optional)
+        </summary>
+        <div className="mt-3 space-y-3">
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">Subject override</span>
+            <Input
+              value={subjectOverride}
+              onChange={(e) => setSubjectOverride(e.target.value)}
+              placeholder={selectedTemplate?.subject ?? 'Leave blank to use template'}
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">HTML body override</span>
+            <textarea
+              value={bodyHtmlOverride}
+              onChange={(e) => setBodyHtmlOverride(e.target.value)}
+              rows={6}
+              placeholder="Leave blank to use template. Tokens: {{firstName}} {{businessName}} {{email}}"
+              className="flex min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">Text body override</span>
+            <textarea
+              value={bodyTextOverride}
+              onChange={(e) => setBodyTextOverride(e.target.value)}
+              rows={4}
+              placeholder="Plain-text version (required if you override HTML)"
+              className="flex min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </label>
+        </div>
+      </details>
+
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" disabled={busy} onClick={() => void handlePreview()}>
+          Preview
+        </Button>
+        {mode === 'single' ? (
+          <Button type="button" disabled={busy} onClick={() => void handleSendSingle()}>
+            Send email
+          </Button>
+        ) : (
+          <Button type="button" disabled={busy} onClick={() => void handleSendBulk()}>
+            Send bulk ({bulkParsed.rows.length})
+          </Button>
         )}
+      </div>
+
+      {bulkResult ? (
+        <div className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-3 text-sm">
+          <p className="font-medium">Batch {bulkResult.batchId}</p>
+          <ul className="mt-2 max-h-40 space-y-1 overflow-auto">
+            {bulkResult.results.map((row) => (
+              <li key={row.sendId} className="flex justify-between gap-2">
+                <span>{row.email}</span>
+                <span className={cn(row.status === 'sent' ? 'text-green-700' : 'text-red-700')}>
+                  {row.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <OutreachPreviewModal
+        open={previewOpen && Boolean(preview)}
+        preview={preview}
+        onOpenChange={(open) => {
+          setPreviewOpen(open);
+          if (!open) setPreview(null);
+        }}
+      />
+    </div>
+  );
+}
+
+function OutreachPreviewModal({
+  open,
+  preview,
+  onOpenChange,
+}: {
+  open: boolean;
+  preview: OutreachPreviewResult | null;
+  onOpenChange: (open: boolean) => void;
+}) {
+  if (!open || !preview) return null;
+
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6">
+      <button
+        type="button"
+        className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
+        aria-label="Close preview"
+        onClick={() => onOpenChange(false)}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="outreach-preview-title"
+        className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+          <div className="min-w-0">
+            <h2 id="outreach-preview-title" className="text-lg font-semibold text-foreground">
+              Email preview
+            </h2>
+            <p className="mt-1 truncate text-sm text-muted-foreground">{preview.subject}</p>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Close
+          </Button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto bg-[hsl(var(--dashboard-main-bg))] p-3 sm:p-4">
+          <iframe
+            title="Outreach email preview"
+            className="h-[min(70vh,720px)] w-full rounded-lg border border-border bg-white"
+            srcDoc={preview.html}
+          />
+        </div>
       </div>
     </div>
   );
