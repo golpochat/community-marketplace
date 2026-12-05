@@ -1,13 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 
+import { MAX_UPLOAD_FILE_BYTES, MAX_UPLOAD_FILE_LABEL } from '@community-marketplace/config/constants';
 import type { ChatAttachmentUploadResponse } from '@community-marketplace/types';
 import { chatAttachmentUploadSchema } from '@community-marketplace/validation';
 
 import { R2StorageService } from '../../users/services/r2-storage.service';
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = MAX_UPLOAD_FILE_BYTES;
 
 @Injectable()
 export class ChatR2StorageService {
@@ -24,7 +25,7 @@ export class ChatR2StorageService {
       throw new Error('Unsupported image type');
     }
     if (parsed.fileSizeBytes > MAX_FILE_BYTES) {
-      throw new Error('Attachment exceeds maximum file size of 5MB');
+      throw new Error(`Attachment exceeds maximum file size of ${MAX_UPLOAD_FILE_LABEL}`);
     }
 
     const ext =

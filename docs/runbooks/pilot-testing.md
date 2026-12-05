@@ -161,7 +161,7 @@ Run in this order so later cases have data:
 |----|--------------|-------|--------|-------------|
 | L1 | Storefront required | Seller → Storefront: name, slug, location, contact | Public `/store/{slug}` loads | Must |
 | L2 | Create draft | Create listing: category, title, price EUR, condition, collection | Saves as draft | Must |
-| L3 | Images | Upload 1–10 photos (≤5 MB) | Thumbnails on detail; URLs on `R2_PUBLIC_URL` | Must |
+| L3 | Images | Upload 1–10 photos (≤2 MB) | Thumbnails on detail; URLs on `R2_PUBLIC_URL` | Must |
 | L4 | Submit / publish | Submit for review or activate per product rules | Status moves; appears after approval if gated | Must |
 | L5 | Edit active | Change price/description | Updates; search eventually reflects | Must |
 | L6 | Pause / end / sold | Mark sold or end | Removed from active browse appropriately | Should |

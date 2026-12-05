@@ -1,7 +1,11 @@
+import {
+  MAX_UPLOAD_FILE_BYTES,
+  MAX_UPLOAD_FILE_LABEL,
+} from '@community-marketplace/config/constants';
 import { normalizeUploadContentType } from '@community-marketplace/validation';
 
 export const MAX_LISTING_IMAGES = 10;
-export const MAX_IMAGE_FILE_BYTES = 5 * 1024 * 1024;
+export const MAX_IMAGE_FILE_BYTES = MAX_UPLOAD_FILE_BYTES;
 export const ALLOWED_LISTING_IMAGE_TYPES = new Set([
   'image/jpeg',
   'image/png',
@@ -66,7 +70,7 @@ export function selectListingPhotos(
 
   if (oversized.length > 0) {
     messages.push(
-      `${oversized.length} file${oversized.length === 1 ? '' : 's'} exceed the 5 MB limit: ${oversized
+      `${oversized.length} file${oversized.length === 1 ? '' : 's'} exceed the ${MAX_UPLOAD_FILE_LABEL} limit: ${oversized
         .map((file) => file.name)
         .join(', ')}.`,
     );
@@ -87,5 +91,5 @@ export function listingPhotoSlotsHelperText(params: {
   if (atCapacity) {
     return `You have ${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos. Remove one below to add another.`;
   }
-  return `${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos selected. You can add ${remainingPhotoSlots} more. JPEG, PNG, or WebP. Max 5 MB each.`;
+  return `${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos selected. You can add ${remainingPhotoSlots} more. JPEG, PNG, or WebP. Max ${MAX_UPLOAD_FILE_LABEL} each.`;
 }

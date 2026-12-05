@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { DEFAULT_CURRENCY } from "@community-marketplace/config/constants";
+import {
+  DEFAULT_CURRENCY,
+  MAX_UPLOAD_FILE_BYTES,
+} from "@community-marketplace/config/constants";
 
 import { isoDateSchema, paginationSchema, uuidSchema } from "./common.schema";
 import { normalizeUploadContentType } from "./upload-content-type";
@@ -267,11 +270,7 @@ export const listingImageUploadRequestSchema = z
   .object({
     contentType: z.string().min(1, "Choose a JPEG, PNG, or WebP image."),
     fileName: z.string().max(200).optional(),
-    fileSizeBytes: z
-      .number()
-      .int()
-      .min(1)
-      .max(5 * 1024 * 1024),
+    fileSizeBytes: z.number().int().min(1).max(MAX_UPLOAD_FILE_BYTES),
   })
   .transform((data) => ({
     ...data,

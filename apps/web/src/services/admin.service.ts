@@ -30,7 +30,10 @@ import type {
   PaginatedResult,
   ApiResponse,
 } from '@community-marketplace/types';
-import { emptySaleCloseChannelKpi } from '@community-marketplace/utils';
+import {
+  emptyPlatformUsageSnapshot,
+  emptySaleCloseChannelKpi,
+} from '@community-marketplace/utils';
 
 import type { UpdateStaffRoleInput, UpdateStaffStatusInput } from '@community-marketplace/validation';
 
@@ -52,6 +55,7 @@ const EMPTY_STATS: AdminDashboardStats = {
   activeBans: 0,
   revenue: 0,
   saleCloseKpi: emptySaleCloseChannelKpi(),
+  usage: emptyPlatformUsageSnapshot(),
   platformHealth: { database: 'degraded', search: 'degraded', payments: 'degraded' },
   generatedAt: new Date().toISOString(),
 };

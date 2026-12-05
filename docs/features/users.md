@@ -13,10 +13,11 @@
 
 ## Non-functional requirements
 
-- Avatar max size enforced at upload URL generation
+- Avatar max size enforced at upload URL generation (single file ≤ 2MB across photos/docs)
 - Verification documents in `verification-documents/` R2 prefix
 - Verification docs: keep latest approved + active pending; purge superseded/rejected immediately
 - Admin review of verification docs uses short-lived signed URLs only
+- Admin dashboard shows approximate email + object-storage usage
 - PII access restricted by role
 
 ## User flows

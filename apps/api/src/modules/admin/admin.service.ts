@@ -4,10 +4,12 @@ import type {
   AdminDashboardStats,
   ListingReviewContext,
   PlatformGovernanceStatus,
+  PlatformUsageSnapshot,
   RbacRole,
 } from "@community-marketplace/types";
 import type { PlatformGovernanceUpdateInput, AdminActionInput } from "@community-marketplace/validation";
 import {
+  emptyPlatformUsageSnapshot,
   SALE_CLOSE_KPI_WINDOW_DAYS,
   summarizeSaleCloseEvents,
 } from "@community-marketplace/utils";
@@ -18,8 +20,20 @@ import { RedisCacheService } from "../../libs/redis-cache.service";
 import { ListingsService } from "../listings/listings.service";
 import { ModerationService } from "../moderation/moderation.service";
 import { PlatformGovernanceService } from "../platform/platform-governance.service";
+import { R2StorageService } from "../users/services/r2-storage.service";
 import { UsersService } from "../users/users.service";
 import { AdminAuditEntity } from "./entities/admin-audit.entity";
+
+const USAGE_STORAGE_PREFIXES = [
+  "listing-images",
+  "verification-documents",
+  "user-avatars",
+  "store-logos",
+  "store-banners",
+  "dispute-evidence",
+  "chat",
+  "system-assets",
+] as const;
 
 @Injectable()
 export class AdminService {
@@ -33,10 +47,11 @@ export class AdminService {
     private readonly listingsService: ListingsService,
     private readonly moderationService: ModerationService,
     private readonly eventBus: EventBusService,
+    private readonly storage: R2StorageService,
   ) {}
 
   async getStats(): Promise<AdminDashboardStats> {
-    const cacheKey = "admin:dashboard:stats:v2";
+    const cacheKey = "admin:dashboard:stats:v3";
     const cached = await this.cache.get<AdminDashboardStats>(cacheKey);
     if (cached) return cached;
 
@@ -53,6 +68,7 @@ export class AdminService {
       bans,
       revenueAgg,
       soldCloseLogs,
+      usage,
     ] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.user.count({
@@ -138,6 +154,7 @@ export class AdminService {
           listing: { select: { price: true } },
         },
       }),
+      this.collectUsageSnapshot(),
     ]);
 
     const seenSoldListings = new Set<string>();
@@ -168,6 +185,7 @@ export class AdminService {
       activeBans: Array.isArray(bans) ? bans.length : 0,
       revenue: revenueAgg._sum.amount?.toNumber() ?? 0,
       saleCloseKpi: summarizeSaleCloseEvents(saleCloseEvents),
+      usage,
       platformHealth: {
         database: "healthy",
         search: process.env.MEILISEARCH_HOST ? "healthy" : "degraded",
@@ -180,6 +198,64 @@ export class AdminService {
     return stats;
   }
 
+  private async collectUsageSnapshot(): Promise<PlatformUsageSnapshot> {
+    const now = Date.now();
+    const since7d = new Date(now - 7 * 24 * 60 * 60 * 1000);
+    const since30d = new Date(now - 30 * 24 * 60 * 60 * 1000);
+
+    try {
+      const [
+        emailNotifications7d,
+        emailNotifications30d,
+        outreachSent7d,
+        outreachSent30d,
+        ...prefixStats
+      ] = await Promise.all([
+        this.prisma.notification.count({
+          where: { channel: "email", createdAt: { gte: since7d } },
+        }),
+        this.prisma.notification.count({
+          where: { channel: "email", createdAt: { gte: since30d } },
+        }),
+        this.prisma.outreachEmailSend.count({
+          where: { status: "sent", createdAt: { gte: since7d } },
+        }),
+        this.prisma.outreachEmailSend.count({
+          where: { status: "sent", createdAt: { gte: since30d } },
+        }),
+        ...USAGE_STORAGE_PREFIXES.map((prefix) =>
+          this.storage.summarizePrefixUsage(prefix).then((result) => ({
+            prefix,
+            bytes: result.bytes,
+            objects: result.objects,
+          })),
+        ),
+      ]);
+
+      const storageByPrefix = prefixStats.filter(
+        (row) => row.bytes > 0 || row.objects > 0,
+      );
+      const storageTotalBytes = storageByPrefix.reduce((sum, row) => sum + row.bytes, 0);
+      const storageTotalObjects = storageByPrefix.reduce(
+        (sum, row) => sum + row.objects,
+        0,
+      );
+
+      return {
+        emailNotifications7d,
+        emailNotifications30d,
+        outreachSent7d,
+        outreachSent30d,
+        storageConfigured: this.storage.isConfigured(),
+        storageTotalBytes,
+        storageTotalObjects,
+        storageByPrefix,
+      };
+    } catch {
+      return emptyPlatformUsageSnapshot();
+    }
+  }
+
   async getPlatformSettings(): Promise<PlatformGovernanceStatus> {
     return this.governance.getStatus();
   }
@@ -188,7 +264,7 @@ export class AdminService {
     settings: PlatformGovernanceUpdateInput,
   ): Promise<PlatformGovernanceStatus> {
     await this.governance.update(settings);
-    await this.cache.del("admin:dashboard:stats:v2");
+    await this.cache.del("admin:dashboard:stats:v3");
     return this.governance.getStatus();
   }
 

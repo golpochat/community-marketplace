@@ -11,6 +11,22 @@ export interface SaleCloseChannelKpi {
   leakRate: number;
 }
 
+/** Thin ops usage snapshot for admin dashboards (not precise billing). */
+export interface PlatformUsageSnapshot {
+  emailNotifications7d: number;
+  emailNotifications30d: number;
+  outreachSent7d: number;
+  outreachSent30d: number;
+  storageConfigured: boolean;
+  storageTotalBytes: number;
+  storageTotalObjects: number;
+  storageByPrefix: Array<{
+    prefix: string;
+    bytes: number;
+    objects: number;
+  }>;
+}
+
 export interface AdminDashboardStats {
   totalUsers: number;
   totalSellers: number;
@@ -24,6 +40,7 @@ export interface AdminDashboardStats {
   activeBans: number;
   revenue: number;
   saleCloseKpi: SaleCloseChannelKpi;
+  usage: PlatformUsageSnapshot;
   platformHealth: {
     database: "healthy" | "degraded" | "down";
     search: "healthy" | "degraded" | "down";

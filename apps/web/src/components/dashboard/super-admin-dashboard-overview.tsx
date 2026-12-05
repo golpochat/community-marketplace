@@ -20,6 +20,7 @@ import {
   formatActivityEventType,
   formatActivitySource,
 } from '@/lib/super-admin-activity';
+import { PlatformUsageSection } from '@/components/dashboard/platform-usage-section';
 import { SaleCloseKpiSection } from '@/components/dashboard/sale-close-kpi-section';
 
 type HealthStatus = SuperAdminPlatformOverview['platformHealth']['database'];
@@ -441,6 +442,10 @@ export function SuperAdminDashboardOverview({ stats }: SuperAdminDashboardOvervi
 
       <div className="col-span-full">
         <SaleCloseKpiSection kpi={stats.saleCloseKpi} />
+      </div>
+
+      <div className="col-span-full">
+        <PlatformUsageSection usage={stats.usage} />
       </div>
 
       <OverviewCard className="col-span-full xl:col-span-2" accent="governance">

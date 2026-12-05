@@ -118,7 +118,7 @@ Content-Type: application/json
 
 ### Upload flow
 
-1. Request upload URL (validates type, size ≤ 5MB, max 10 images):
+1. Request upload URL (validates type, size ≤ 2MB, max 10 images):
 
 ```http
 POST /api/seller/listings/:id/images/upload-url

@@ -2,12 +2,13 @@ import { Injectable } from '@nestjs/common';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createHash, randomUUID } from 'node:crypto';
-import { unlink } from 'node:fs/promises';
+import { readdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { AvatarUploadUrlResponse } from '@community-marketplace/types';
@@ -256,6 +257,85 @@ export class R2StorageService {
         CacheControl: 'public, max-age=31536000, immutable',
       }),
     );
+  }
+
+  /**
+   * Summarize object count + bytes under a storage prefix (ops usage only).
+   * Caps pages so dashboard stats stay cheap.
+   */
+  async summarizePrefixUsage(
+    prefix: string,
+    options: { maxPages?: number } = {},
+  ): Promise<{ bytes: number; objects: number }> {
+    const normalized = prefix.replace(/^\//, '').replace(/\/?$/, '/');
+    const maxPages = options.maxPages ?? 5;
+
+    if (!this.isConfigured()) {
+      return this.summarizeLocalPrefix(normalized);
+    }
+
+    let bytes = 0;
+    let objects = 0;
+    let continuationToken: string | undefined;
+    for (let page = 0; page < maxPages; page += 1) {
+      const response = await this.getClient().send(
+        new ListObjectsV2Command({
+          Bucket: this.bucket,
+          Prefix: normalized,
+          ContinuationToken: continuationToken,
+          MaxKeys: 1000,
+        }),
+      );
+      for (const item of response.Contents ?? []) {
+        objects += 1;
+        bytes += item.Size ?? 0;
+      }
+      if (!response.IsTruncated) break;
+      continuationToken = response.NextContinuationToken;
+      if (!continuationToken) break;
+    }
+
+    return { bytes, objects };
+  }
+
+  private async summarizeLocalPrefix(
+    prefix: string,
+  ): Promise<{ bytes: number; objects: number }> {
+    const root = path.resolve(this.localUploadRoot, prefix);
+    const uploadRoot = path.resolve(this.localUploadRoot);
+    if (!root.startsWith(uploadRoot)) {
+      return { bytes: 0, objects: 0 };
+    }
+
+    let bytes = 0;
+    let objects = 0;
+
+    const walk = async (dir: string) => {
+      let entries;
+      try {
+        entries = await readdir(dir, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          await walk(fullPath);
+          continue;
+        }
+        if (!entry.isFile()) continue;
+        try {
+          const info = await stat(fullPath);
+          bytes += info.size;
+          objects += 1;
+        } catch {
+          // skip missing/racy files
+        }
+      }
+    };
+
+    await walk(root);
+    return { bytes, objects };
   }
 
   /**

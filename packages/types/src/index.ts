@@ -534,6 +534,7 @@ export type {
 } from './keyword-filters';
 export type {
   SaleCloseChannelKpi,
+  PlatformUsageSnapshot,
   AdminDashboardStats,
   PlatformSettings,
   AdminMeResponse,

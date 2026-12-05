@@ -93,7 +93,7 @@ See sections in this doc's extended reference — full detail preserved from Fea
 - **Logging:** Pino (API), Traefik JSON access logs, Loki aggregation
 - **Monitoring:** Prometheus + Grafana + alerts (`infra/observability/`)
 - **Queues:** BullMQ with `BULLMQ_MODE` producer/worker split
-- **R2:** `user-avatars/`, `listing-images/`, `verification-documents/`, `system-assets/`
+- **R2:** `user-avatars/`, `listing-images/`, `verification-documents/`, `system-assets/` (admin dashboard shows approximate prefix usage; single upload ≤ 2MB)
 - **Backups:** nightly `pg_dump` CronJob, `pg_basebackup` + WAL archive for PITR (`restore-backup.md`), `infra/scripts/backup.sh`
 
 ## Operational runbooks

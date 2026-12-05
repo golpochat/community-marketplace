@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_UPLOAD_FILE_BYTES } from '@community-marketplace/config/constants';
+
 import { isoDateSchema, paginationSchema, uuidSchema } from './common.schema';
 
 export const chatMessageTypeSchema = z.enum(['text', 'image', 'system']);
@@ -82,7 +84,7 @@ export const chatInboxQuerySchema = paginationSchema.extend({
 export const chatAttachmentUploadSchema = z.object({
   contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
   fileName: z.string().max(200).optional(),
-  fileSizeBytes: z.number().int().min(1).max(5 * 1024 * 1024),
+  fileSizeBytes: z.number().int().min(1).max(MAX_UPLOAD_FILE_BYTES),
 });
 
 export const flagChatMessageSchema = z.object({

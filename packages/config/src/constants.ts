@@ -59,6 +59,10 @@ export const DEFAULT_PAGE = 1;
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 
+/** Single upload cap for listing photos, avatars, chat images, verification docs, etc. */
+export const MAX_UPLOAD_FILE_BYTES = 2 * 1024 * 1024;
+export const MAX_UPLOAD_FILE_LABEL = '2MB';
+
 export const DEFAULT_CURRENCY = 'EUR';
 export const SUPPORTED_CURRENCIES = ['EUR', 'GBP', 'USD', 'CAD', 'AUD'] as const;
 

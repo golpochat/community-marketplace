@@ -1,6 +1,11 @@
 import { normalizeUploadContentType } from '@community-marketplace/validation';
 
-export const MAX_VERIFICATION_DOCUMENT_BYTES = 5 * 1024 * 1024;
+import {
+  MAX_UPLOAD_FILE_BYTES,
+  MAX_UPLOAD_FILE_LABEL,
+} from '@community-marketplace/config/constants';
+
+export const MAX_VERIFICATION_DOCUMENT_BYTES = MAX_UPLOAD_FILE_BYTES;
 
 const IMAGE_CONTENT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ADDRESS_CONTENT_TYPES = new Set([
@@ -50,7 +55,7 @@ export function selectVerificationDocument(
   if (selected.size > MAX_VERIFICATION_DOCUMENT_BYTES) {
     return {
       file: null,
-      error: `"${selected.name}" is too large. Max size is 5 MB.`,
+      error: `"${selected.name}" is too large. Max size is ${MAX_UPLOAD_FILE_LABEL}.`,
     };
   }
 
@@ -59,6 +64,6 @@ export function selectVerificationDocument(
 
 export function verificationDocumentHelperText(allowPdf: boolean): string {
   return allowPdf
-    ? 'Drag and drop or browse. JPEG, PNG, WebP, or PDF. Max 5 MB.'
-    : 'Drag and drop or browse. JPEG, PNG, or WebP. Max 5 MB.';
+    ? `Drag and drop or browse. JPEG, PNG, WebP, or PDF. Max ${MAX_UPLOAD_FILE_LABEL}.`
+    : `Drag and drop or browse. JPEG, PNG, or WebP. Max ${MAX_UPLOAD_FILE_LABEL}.`;
 }

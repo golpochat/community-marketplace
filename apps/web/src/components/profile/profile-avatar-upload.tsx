@@ -2,6 +2,10 @@
 
 import { useRef, useState } from 'react';
 
+import {
+  MAX_UPLOAD_FILE_BYTES,
+  MAX_UPLOAD_FILE_LABEL,
+} from '@community-marketplace/config/constants';
 import { Button, BrandAvatar } from '@community-marketplace/ui';
 
 import { userService } from '@/services/user.service';
@@ -23,7 +27,7 @@ export function ProfileAvatarUpload({
   displayName,
   onUpdated,
   label = 'Profile photo',
-  hint = 'Square image recommended. JPEG, PNG, or WebP up to 5 MB.',
+  hint = `Square image recommended. JPEG, PNG, or WebP up to ${MAX_UPLOAD_FILE_LABEL}.`,
   readOnly = false,
 }: ProfileAvatarUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -40,8 +44,8 @@ export function ProfileAvatarUpload({
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Image must be 5 MB or smaller.');
+    if (file.size > MAX_UPLOAD_FILE_BYTES) {
+      setError(`Image must be ${MAX_UPLOAD_FILE_LABEL} or smaller.`);
       return;
     }
 

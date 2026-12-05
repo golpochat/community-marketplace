@@ -2,6 +2,10 @@
 
 import { useRef, useState } from 'react';
 
+import {
+  MAX_UPLOAD_FILE_BYTES,
+  MAX_UPLOAD_FILE_LABEL,
+} from '@community-marketplace/config/constants';
 import { Button, BrandMediaImage } from '@community-marketplace/ui';
 import { normalizeUploadContentType } from '@community-marketplace/validation';
 
@@ -33,8 +37,8 @@ export function StoreLogoUpload({ logoUrl, storeName, storeId, onUpdated }: Stor
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Logo must be 5 MB or smaller.');
+    if (file.size > MAX_UPLOAD_FILE_BYTES) {
+      setError(`Logo must be ${MAX_UPLOAD_FILE_LABEL} or smaller.`);
       return;
     }
 
@@ -84,7 +88,7 @@ export function StoreLogoUpload({ logoUrl, storeName, storeId, onUpdated }: Stor
           </Button>
           <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
             Shop mark only — does not change your personal profile photo. Square image recommended.
-            JPEG, PNG, or WebP up to 5 MB.
+            JPEG, PNG, or WebP up to {MAX_UPLOAD_FILE_LABEL}.
           </p>
         </div>
       </div>
