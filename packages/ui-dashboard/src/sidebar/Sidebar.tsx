@@ -51,7 +51,7 @@ export function Sidebar({
     <aside
       className={cn(
         'flex shrink-0 flex-col border-r border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-bg))] text-[hsl(var(--dashboard-sidebar-fg))] transition-[width] duration-200 ease-in-out',
-        mobile ? 'h-full w-full' : 'hidden h-screen max-h-screen min-h-0 md:flex',
+        mobile ? 'h-full w-full' : 'hidden h-screen max-h-screen min-h-0 lg:flex',
         !mobile && (isCollapsed ? 'w-[4.5rem]' : 'w-64'),
       )}
     >

@@ -85,7 +85,7 @@ export async function LocationBrowsePage({ location }: LocationBrowsePageProps) 
 
       <nav
         aria-label="Related local pages"
-        className="mx-auto max-w-6xl px-4 pb-8 md:px-6"
+        className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8"
       >
         <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
           {relatedLinks.map((link) => (
@@ -98,7 +98,7 @@ export async function LocationBrowsePage({ location }: LocationBrowsePageProps) 
         </ul>
       </nav>
 
-      <div className="mx-auto max-w-6xl px-4 pb-12 md:px-6">
+      <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
         <ContentHubLinks variant="compact" />
       </div>
     </>

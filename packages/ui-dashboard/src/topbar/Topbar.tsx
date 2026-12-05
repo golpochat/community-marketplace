@@ -46,7 +46,7 @@ export function Topbar({
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))]/95 px-3 text-[hsl(var(--dashboard-topbar-fg))] backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--dashboard-topbar-bg))]/90 sm:px-4">
       <div className="flex min-w-0 items-center gap-1 sm:gap-2">
         <TopbarIconButton
-          className="md:hidden"
+          className="lg:hidden"
           active={mobileOpen}
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -56,7 +56,7 @@ export function Topbar({
           {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
         </TopbarIconButton>
         <TopbarIconButton
-          className="hidden md:inline-flex"
+          className="hidden lg:inline-flex"
           onClick={toggleCollapsed}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!collapsed}

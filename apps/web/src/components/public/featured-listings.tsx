@@ -15,8 +15,8 @@ export function FeaturedListings({ listings, isPromoted = false }: FeaturedListi
   if (items.length === 0) return null;
 
   return (
-    <section className="py-14 md:px-6">
-      <div className="mx-auto max-w-6xl px-4 md:px-6">
+    <section className="py-14">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
             <h2 className="text-section-title">Featured listings</h2>

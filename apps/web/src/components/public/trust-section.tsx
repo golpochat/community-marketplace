@@ -8,7 +8,7 @@ const TRUST_ITEMS = [
 export function TrustSection() {
   return (
     <section className="surface-band border-t border-border/60 py-16">
-      <div className="mx-auto max-w-6xl px-4 md:px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-section-title">Why trust SellNearby</h2>
           <p className="text-body mt-3">

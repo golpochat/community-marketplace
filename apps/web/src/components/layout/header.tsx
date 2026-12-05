@@ -108,14 +108,14 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 shadow-brand-sm backdrop-blur-lg">
-        <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-4 px-4 md:px-6 lg:px-8">
-          <div className="flex min-w-0 flex-1 items-center gap-1 md:gap-3">
+        <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-1 lg:gap-3">
             <Logo size="nav" />
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <NavCategoriesDropdown />
             </div>
             <nav
-              className="ml-1 hidden items-center gap-0.5 md:flex"
+              className="ml-1 hidden items-center gap-0.5 lg:flex"
               aria-label="Primary navigation"
             >
               <HeaderNavLink href={WEB_APP_ROUTES.listings} active={buyActive}>
@@ -129,45 +129,54 @@ export function Header() {
             </nav>
           </div>
 
-          <div className="hidden shrink-0 items-center gap-3 md:flex">
-            {hasAuthState && user && navLinks && menuUser ? (
-              <>
-                {user.role ? (
-                  <NotificationBell href={notificationsHref} variant="site" />
-                ) : null}
-                <UserMenuDropdown
-                  user={menuUser}
-                  menuItems={menuItems}
-                  onSignOut={handleSignOut}
-                />
-              </>
-            ) : (
-              <>
-                {!onLoginPage ? (
-                  <Link href={WEB_APP_ROUTES.login} className={NAV_LINK_CLASS}>
-                    Sign in
-                  </Link>
-                ) : null}
-                {!onRegisterPage ? (
-                  <Link href={WEB_APP_ROUTES.register}>
-                    <span className="btn-brand-accent inline-flex h-10 items-center px-5">
-                      Join free
-                    </span>
-                  </Link>
-                ) : null}
-              </>
-            )}
-          </div>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            {hasAuthState && user?.role ? (
+              <NotificationBell
+                href={notificationsHref}
+                variant="site"
+                className="hidden sm:inline-flex lg:hidden"
+              />
+            ) : null}
+            <div className="hidden shrink-0 items-center gap-3 lg:flex">
+              {hasAuthState && user && navLinks && menuUser ? (
+                <>
+                  {user.role ? (
+                    <NotificationBell href={notificationsHref} variant="site" />
+                  ) : null}
+                  <UserMenuDropdown
+                    user={menuUser}
+                    menuItems={menuItems}
+                    onSignOut={handleSignOut}
+                  />
+                </>
+              ) : (
+                <>
+                  {!onLoginPage ? (
+                    <Link href={WEB_APP_ROUTES.login} className={NAV_LINK_CLASS}>
+                      Sign in
+                    </Link>
+                  ) : null}
+                  {!onRegisterPage ? (
+                    <Link href={WEB_APP_ROUTES.register}>
+                      <span className="btn-brand-accent inline-flex h-10 items-center px-5">
+                        Join free
+                      </span>
+                    </Link>
+                  ) : null}
+                </>
+              )}
+            </div>
 
-          <button
-            type="button"
-            className="inline-flex items-center justify-center rounded-lg p-2 text-foreground/80 transition-colors duration-150 hover:bg-muted md:hidden"
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            onClick={() => setMobileOpen(true)}
-          >
-            <Menu className="h-6 w-6" />
-          </button>
+            <button
+              type="button"
+              className="inline-flex items-center justify-center rounded-lg p-2 text-foreground/80 transition-colors duration-150 hover:bg-muted lg:hidden"
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu className="h-6 w-6" />
+            </button>
+          </div>
         </div>
       </header>
 

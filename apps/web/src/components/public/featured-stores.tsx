@@ -11,8 +11,8 @@ export function FeaturedStores({ stores }: FeaturedStoresProps) {
   if (items.length === 0) return null;
 
   return (
-    <section className="py-10 md:px-6">
-      <div className="mx-auto max-w-6xl px-4 md:px-6">
+    <section className="py-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-xl">
           <h2 className="text-section-title">Featured shops</h2>
           <p className="text-body mt-2">

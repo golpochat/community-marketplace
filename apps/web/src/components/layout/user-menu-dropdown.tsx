@@ -10,6 +10,7 @@ import {
   BrandAvatar,
 } from '@community-marketplace/ui';
 import {
+  Bell,
   ChevronDown,
   Heart,
   LayoutDashboard,
@@ -50,6 +51,7 @@ const MENU_ICONS: Record<UserMenuIcon, typeof LayoutDashboard> = {
   settings: Settings,
   shield: Shield,
   plus: Plus,
+  bell: Bell,
 };
 
 export function UserMenuDropdown({ user, menuItems, onSignOut, className }: UserMenuDropdownProps) {

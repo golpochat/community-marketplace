@@ -21,7 +21,8 @@ export type UserMenuIcon =
   | 'package'
   | 'settings'
   | 'shield'
-  | 'plus';
+  | 'plus'
+  | 'bell';
 
 export interface UserMenuItem {
   href: string;
@@ -110,6 +111,7 @@ export function getUserMenuItems(role: RoleCodeValue, dashboardPath: string): Us
       { href: WEB_APP_ROUTES.accountPurchases, label: 'Purchases', icon: 'package' },
       { href: WEB_APP_ROUTES.accountSaved, label: 'Saved items', icon: 'heart' },
       { href: WEB_APP_ROUTES.accountMessages, label: 'Messages', icon: 'messages' },
+      { href: WEB_APP_ROUTES.accountNotifications, label: 'Notifications', icon: 'bell' },
       { href: WEB_APP_ROUTES.accountSettings, label: 'Settings', icon: 'settings' },
     ];
   }
@@ -118,6 +120,7 @@ export function getUserMenuItems(role: RoleCodeValue, dashboardPath: string): Us
     { href: dashboardPath, label: 'Dashboard', icon: 'dashboard' },
     { href: WEB_APP_ROUTES.listings, label: 'Browse listings', icon: 'list' },
     { href: WEB_APP_ROUTES.chat, label: 'Messages', icon: 'messages' },
+    { href: WEB_APP_ROUTES.accountNotifications, label: 'Notifications', icon: 'bell' },
     { href: dashboardPath, label: 'Settings', icon: 'settings' },
   ];
 }

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { Category } from '@community-marketplace/types';
 import { Button } from '@community-marketplace/ui';
 import {
+  Bell,
   Heart,
   LayoutDashboard,
   LayoutGrid,
@@ -38,6 +39,7 @@ const MOBILE_MENU_ICONS = {
   settings: Settings,
   shield: Shield,
   plus: Plus,
+  bell: Bell,
 } as const;
 
 interface MobileNavDrawerProps {

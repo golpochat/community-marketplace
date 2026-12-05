@@ -61,7 +61,7 @@ export default async function ListingsPage({ searchParams }: ListingsPageProps) 
           initialFiltersKey={initialFiltersKey}
         />
       </Suspense>
-      <div className="mx-auto max-w-6xl px-4 pb-12 md:px-6">
+      <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
         <ContentHubLinks variant="compact" />
       </div>
     </>

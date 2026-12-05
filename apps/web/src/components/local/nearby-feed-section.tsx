@@ -148,7 +148,7 @@ export function NearbyFeedSection({ initialListings = [] }: NearbyFeedSectionPro
   if (locationLoading && !location) {
     return (
       <section className="surface-band py-12">
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm text-muted-foreground">Finding listings near you…</p>
         </div>
       </section>
@@ -170,7 +170,7 @@ export function NearbyFeedSection({ initialListings = [] }: NearbyFeedSectionPro
       />
 
       <section className="surface-band py-12">
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>

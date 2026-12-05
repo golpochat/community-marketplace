@@ -94,7 +94,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           adsContext="category"
         />
       </Suspense>
-      <div className="mx-auto max-w-6xl space-y-6 px-4 pb-12 md:px-6">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 pb-12 sm:px-6 lg:px-8">
         <nav
           aria-label={`Browse ${category.name} by area`}
           className="rounded-xl border border-border bg-muted/30 p-4 text-sm"

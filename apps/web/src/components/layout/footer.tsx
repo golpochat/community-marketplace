@@ -42,7 +42,7 @@ const FOOTER_LINK_CLASS =
 export function Footer() {
   return (
     <footer className="bg-[hsl(var(--brand-primary-dark))] text-white">
-      <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-4">
           <div className="sm:col-span-2 md:col-span-1">
             <Logo size="footer" variant="dark" linked={false} />

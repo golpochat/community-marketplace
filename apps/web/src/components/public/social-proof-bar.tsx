@@ -15,7 +15,7 @@ export function SocialProofBar() {
 
   return (
     <section className="border-y border-primary/20 bg-primary/[0.07] py-5">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-2 px-4 text-center text-sm font-medium text-foreground">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-2 px-4 text-center text-sm font-medium text-foreground sm:px-6 lg:px-8">
         <span>
           <strong className="text-lg font-bold text-primary">{stats.memberCount.toLocaleString()}</strong>
           <span className="ml-1.5 text-muted-foreground">community members</span>

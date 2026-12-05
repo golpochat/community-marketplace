@@ -802,6 +802,7 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
                       previewLabel="ID preview"
                       file={files.idDocument}
                       alreadyUploaded={Boolean(status.pendingRequest?.idDocumentPath)}
+                      allowPdf
                       disabled={submitting}
                       onFileChange={(idDocument) =>
                         setFiles((current) => ({ ...current, idDocument }))
@@ -812,6 +813,7 @@ export function SellerVerificationFlow({ onSubmitted }: SellerVerificationFlowPr
                       previewLabel="Selfie preview"
                       file={files.selfie}
                       alreadyUploaded={Boolean(status.pendingRequest?.selfiePath)}
+                      allowPdf
                       disabled={submitting}
                       onFileChange={(selfie) =>
                         setFiles((current) => ({ ...current, selfie }))

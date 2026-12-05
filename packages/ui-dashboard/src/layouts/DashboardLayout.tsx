@@ -72,7 +72,7 @@ function DashboardLayoutFrame({
         {mobileOpen ? (
           <button
             type="button"
-            className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] transition-opacity duration-200 md:hidden"
+            className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] transition-opacity duration-200 lg:hidden"
             aria-label="Close navigation menu"
             onClick={() => setMobileOpen(false)}
           />
@@ -81,7 +81,7 @@ function DashboardLayoutFrame({
         <div
           id="dashboard-mobile-sidebar"
           className={cn(
-            'fixed inset-y-0 left-0 z-50 w-[min(100vw-3rem,16rem)] transform shadow-xl transition-transform duration-200 ease-in-out md:hidden',
+            'fixed inset-y-0 left-0 z-50 w-[min(100vw-3rem,16rem)] transform shadow-xl transition-transform duration-200 ease-in-out lg:hidden',
             mobileOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none',
           )}
           aria-hidden={!mobileOpen}

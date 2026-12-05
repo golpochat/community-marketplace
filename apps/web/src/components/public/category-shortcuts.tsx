@@ -10,7 +10,7 @@ interface CategoryShortcutsProps {
 
 export function CategoryShortcuts({ categories }: CategoryShortcutsProps) {
   return (
-    <section id="categories" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 md:px-6">
+    <section id="categories" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
       <div className="mb-8 max-w-2xl">
         <h2 className="text-section-title">Shop by category</h2>
         <p className="text-body mt-2">

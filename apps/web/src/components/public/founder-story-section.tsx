@@ -24,7 +24,7 @@ const BULLETS = [
 export function FounderStorySection() {
   return (
     <section className="surface-band py-14">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-8">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">Why this exists</p>
           <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
