@@ -135,6 +135,8 @@ export interface ListingSellerSummary {
   id: string;
   displayName?: string;
   email: string;
+  /** Account profile avatar (not the storefront logo). */
+  avatarUrl?: string;
   verified?: boolean;
   phoneVerified?: boolean;
   memberSince?: string;
@@ -162,6 +164,8 @@ export interface ListingStoreSummary {
   name: string;
   slug: string;
   isPrimary: boolean;
+  /** Per-storefront brand logo (separate from the seller account avatar). */
+  logoUrl?: string;
 }
 
 export interface ListingReviewContext {

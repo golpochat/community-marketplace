@@ -13,7 +13,10 @@ import {
   formatLocationLabel,
 } from "@community-marketplace/utils";
 
-import { resolveAssetPublicUrl } from "../../../libs/asset-url.lib";
+import {
+  resolveAssetPublicUrl,
+  resolveOptionalAssetPublicUrl,
+} from "../../../libs/asset-url.lib";
 import { isListingBoosted } from "../../monetization/lib/boost.lib";
 import { isListingFeatured } from "../../monetization/lib/featured.lib";
 import { readStorePrefs, resolvePublicStoreContact } from "../utils/store-contact.util";
@@ -36,6 +39,7 @@ export const listingInclude = {
       name: true,
       slug: true,
       isPrimary: true,
+      logoUrl: true,
       location: true,
       contactSettings: true,
     },
@@ -142,6 +146,7 @@ export function mapListing(
           name: row.store.name,
           slug: row.store.slug,
           isPrimary: row.store.isPrimary,
+          logoUrl: resolveOptionalAssetPublicUrl(row.store.logoUrl),
         }
       : undefined,
     title: row.title,
@@ -281,6 +286,7 @@ function mapListingSeller(
     id: seller.id,
     displayName,
     email: seller.email,
+    avatarUrl: resolveOptionalAssetPublicUrl(seller.avatarUrl),
     verified: isSellerVerified(seller),
     phoneVerified: Boolean(seller.phoneVerifiedAt),
     memberSince: seller.createdAt.toISOString(),

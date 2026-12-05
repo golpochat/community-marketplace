@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 
-import type { ListingSellerSummary } from '@community-marketplace/types';
+import type {
+  ListingSellerSummary,
+  ListingStoreSummary,
+} from '@community-marketplace/types';
 import { Button } from '@community-marketplace/ui';
 import { Phone } from 'lucide-react';
 
@@ -14,6 +17,8 @@ import { resolveCommunityLabel } from '@community-marketplace/utils';
 
 interface SellerCardProps {
   seller?: ListingSellerSummary;
+  /** Listing’s storefront — logo is per-store and preferred over account avatar. */
+  store?: ListingStoreSummary;
   sellerName?: string;
   sellerSlug?: string;
   verified?: boolean;
@@ -34,6 +39,7 @@ function formatMemberSince(iso?: string): string | undefined {
 
 export function SellerCard({
   seller,
+  store,
   sellerName,
   sellerSlug,
   verified,
@@ -44,9 +50,14 @@ export function SellerCard({
   compact = false,
   className,
 }: SellerCardProps) {
-  const name = seller?.displayName?.trim() || sellerName || 'Community seller';
+  const name =
+    store?.name?.trim() || seller?.displayName?.trim() || sellerName || 'Community seller';
   const joined = formatMemberSince(memberSince ?? seller?.memberSince);
-  const storeHref = sellerSlug ? `/store/${sellerSlug}` : undefined;
+  const storeHref = sellerSlug
+    ? `/store/${sellerSlug}`
+    : store?.slug
+      ? `/store/${store.slug}`
+      : undefined;
   const activeCount = seller?.activeListingCount;
   const soldCount = seller?.soldCount;
   const phone = seller?.phone;
@@ -55,11 +66,12 @@ export function SellerCard({
   const isVerified = verified ?? seller?.verified;
   const hasLiveListings = typeof activeCount !== 'number' || activeCount > 0;
   const showStoreButton = Boolean(storeHref && hasLiveListings);
+  const imageSrc = store?.logoUrl?.trim() || seller?.avatarUrl?.trim() || undefined;
 
   return (
     <div className={className}>
       <div className="flex items-start gap-3">
-        <Avatar name={name} size={compact ? 'md' : 'lg'} />
+        <Avatar name={name} src={imageSrc} size={compact ? 'md' : 'lg'} />
         <div className="min-w-0 flex-1 space-y-1.5">
           <div>
             <div className="flex flex-wrap items-center gap-1.5">

@@ -173,8 +173,9 @@ export function ListingDetailSidebar({
         <SidebarSection className="space-y-3 border-b border-border">
           <SellerCard
             seller={seller}
+            store={listing.store}
             sellerName={seller?.displayName?.trim() || 'Seller'}
-            sellerSlug={seller?.storeSlug}
+            sellerSlug={seller?.storeSlug ?? listing.store?.slug}
             verified={seller?.verified}
             memberSince={seller?.memberSince}
             showCallButton={!suppressActions}
