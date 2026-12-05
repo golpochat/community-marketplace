@@ -102,6 +102,7 @@ export {
   buildVehicleDisplayTitle,
   vehicleUnitsLikelyMatch,
   normalizeVehicleAttributesForSave,
+  mergeVehicleAttributesForUpdate,
   stripVehicleUnitIdentity,
 } from './vehicle-unit';
 export {

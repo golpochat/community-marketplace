@@ -46,6 +46,7 @@ import {
   formatLocationLabel,
   buildVehicleDisplayTitle,
   normalizeVehicleAttributesForSave,
+  mergeVehicleAttributesForUpdate,
   parseVehicleAttributes,
   stripVehicleUnitIdentity,
   stripVehicleTitleSuffix,
@@ -530,10 +531,10 @@ export class ListingsCrudService {
 
     const mergedAttributes =
       parsed.attributes !== undefined
-        ? normalizeVehicleAttributesForSave({
-            ...(parseVehicleAttributes(existing.attributes) ?? {}),
-            ...(parsed.attributes as Record<string, unknown>),
-          })
+        ? mergeVehicleAttributesForUpdate(
+            existing.attributes,
+            parsed.attributes as Record<string, unknown>,
+          )
         : undefined;
 
     if (mergedAttributes) {

@@ -42,47 +42,52 @@ export function VehicleHybridSelect({
   formatOption = (v) => v,
 }: VehicleHybridSelectProps) {
   const optionStrings = useMemo(() => toOptionStrings(options), [options]);
+  const normalizedValue = value == null ? '' : String(value);
 
-  const derived = useMemo(() => {
-    if (!value) {
-      return { selectValue: '', customText: '', isCustom: false };
-    }
-    if (isPreloadedOption(value, optionStrings)) {
-      return { selectValue: value, customText: '', isCustom: false };
-    }
-    return { selectValue: HYBRID_CUSTOM_VALUE, customText: value, isCustom: true };
-  }, [value, optionStrings]);
-
-  const [selectValue, setSelectValue] = useState(derived.selectValue);
-  const [customText, setCustomText] = useState(derived.customText);
+  /** Keep "Other" selected even while the custom text is still empty. */
+  const [forceCustom, setForceCustom] = useState(
+    () =>
+      normalizedValue !== '' && !isPreloadedOption(normalizedValue, optionStrings),
+  );
 
   useEffect(() => {
-    setSelectValue(derived.selectValue);
-    setCustomText(derived.customText);
-  }, [derived.selectValue, derived.customText]);
+    if (isPreloadedOption(normalizedValue, optionStrings)) {
+      setForceCustom(false);
+      return;
+    }
+    if (normalizedValue !== '') {
+      setForceCustom(true);
+    }
+  }, [normalizedValue, optionStrings]);
+
+  const isCustom =
+    forceCustom ||
+    (normalizedValue !== '' && !isPreloadedOption(normalizedValue, optionStrings));
+  const selectValue = isCustom ? HYBRID_CUSTOM_VALUE : normalizedValue;
+  const customText = isCustom ? normalizedValue : '';
 
   function handleSelectChange(next: string) {
-    setSelectValue(next);
     if (next === '') {
-      setCustomText('');
+      setForceCustom(false);
       onChange('');
       return;
     }
     if (next === HYBRID_CUSTOM_VALUE) {
-      setCustomText('');
-      onChange('');
+      setForceCustom(true);
+      // Keep prior custom text if any; otherwise wait for input.
+      if (isPreloadedOption(normalizedValue, optionStrings)) {
+        onChange('');
+      }
       return;
     }
-    setCustomText('');
+    setForceCustom(false);
     onChange(next);
   }
 
   function handleCustomChange(next: string) {
-    setCustomText(next);
-    onChange(next.trim());
+    setForceCustom(true);
+    onChange(next);
   }
-
-  const showCustomInput = selectValue === HYBRID_CUSTOM_VALUE;
 
   return (
     <div>
@@ -105,7 +110,7 @@ export function VehicleHybridSelect({
         ))}
         <option value={HYBRID_CUSTOM_VALUE}>Other / Custom</option>
       </Select>
-      {showCustomInput && (
+      {isCustom && (
         <Input
           id={`${id}-custom`}
           value={customText}

@@ -114,6 +114,27 @@ export function normalizeVehicleAttributesForSave(
   return next as Record<string, unknown>;
 }
 
+/**
+ * Merge listing attribute patches. `null` deletes a key so form clears stick
+ * (shallow spread alone cannot remove fields omitted after strip-empty).
+ */
+export function mergeVehicleAttributesForUpdate(
+  existing: unknown,
+  patch: Record<string, unknown>,
+): Record<string, unknown> | undefined {
+  const base: Record<string, unknown> = {
+    ...((parseVehicleAttributes(existing) ?? {}) as Record<string, unknown>),
+  };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null) {
+      delete base[key];
+    } else {
+      base[key] = value;
+    }
+  }
+  return normalizeVehicleAttributesForSave(base);
+}
+
 export function stripVehicleUnitIdentity(
   attributes: unknown,
 ): Record<string, unknown> | undefined {

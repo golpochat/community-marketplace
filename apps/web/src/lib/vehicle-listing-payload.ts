@@ -32,6 +32,12 @@ function parseOptionalFloat(value: string): number | undefined {
   return Number.isNaN(parsed) ? undefined : parsed;
 }
 
+/** JSON attrs may arrive as numbers; form controls are always strings. */
+function attrText(value: unknown): string {
+  if (value == null) return '';
+  return String(value);
+}
+
 function resolveConditionPayload(data: VehicleFormData): {
   condition: ListingCondition;
   conditionLabel?: string;
@@ -52,8 +58,38 @@ function resolveConditionPayload(data: VehicleFormData): {
   return { condition: 'good' };
 }
 
+/** Keys the seller vehicle form owns end-to-end (clears must delete on update). */
+const VEHICLE_FORM_ATTRIBUTE_KEYS = [
+  'make',
+  'model',
+  'year',
+  'yearText',
+  'bodyType',
+  'color',
+  'engineSize',
+  'engineSizeText',
+  'fuelType',
+  'transmission',
+  'mileage',
+  'mileageUnit',
+  'chassis',
+  'seats',
+  'seatsText',
+  'doors',
+  'doorsText',
+  'vin',
+  'nctExpiry',
+  'roadTaxExpiry',
+  'owners',
+  'auctionGrade',
+  'isHybrid',
+  'conditionLabel',
+  'conditionSet',
+] as const;
+
 export function vehicleAttributesFromForm(
   data: VehicleFormData,
+  options?: { forUpdate?: boolean },
 ): ListingVehicleAttributes {
   const yearParsed = parseOptionalInt(data.year);
   const mileage = parseOptionalFloat(data.mileage);
@@ -97,9 +133,22 @@ export function vehicleAttributesFromForm(
     conditionSet: conditionPayload.conditionSet,
   };
 
-  return stripEmptyVehicleAttributes(
+  const compacted = stripEmptyVehicleAttributes(
     raw as Record<string, unknown>,
   ) as ListingVehicleAttributes;
+
+  if (!options?.forUpdate) {
+    return compacted;
+  }
+
+  // Explicit nulls so API merge can delete cleared form fields.
+  const withClears: Record<string, unknown> = { ...compacted };
+  for (const key of VEHICLE_FORM_ATTRIBUTE_KEYS) {
+    if (!(key in withClears)) {
+      withClears[key] = null;
+    }
+  }
+  return withClears as ListingVehicleAttributes;
 }
 
 export function resolveListingCondition(
@@ -193,7 +242,11 @@ export function buildVehicleListingUpdatePayload(
     deliverySelections,
   );
   const { status: _status, ...rest } = payload;
-  const result: Record<string, unknown> = { ...rest };
+  const result: Record<string, unknown> = {
+    ...rest,
+    // Full form replace semantics for vehicle attrs (incl. clears).
+    attributes: vehicleAttributesFromForm(data, { forUpdate: true }),
+  };
   if (!includeDelivery) {
     delete result.deliverySelections;
   }
@@ -235,29 +288,31 @@ export function vehicleFormDataFromListing(
     categoryId: listing.categoryId,
     storeId: listing.storeId ?? listing.store?.id,
     location: listing.location.label,
-    make: attrs.make ?? '',
-    model: attrs.model ?? '',
-    year: yearValue,
-    bodyType: attrs.bodyType ?? '',
-    color: attrs.color ?? '',
+    make: attrText(attrs.make),
+    model: attrText(attrs.model),
+    year: attrText(yearValue),
+    bodyType: attrText(attrs.bodyType),
+    color: attrText(attrs.color),
     engineSize:
       attrs.engineSize != null
         ? String(attrs.engineSize)
-        : (attrs.engineSizeText ?? ''),
-    fuelType: attrs.fuelType ?? '',
-    transmission: attrs.transmission ?? '',
+        : attrText(attrs.engineSizeText),
+    fuelType: attrText(attrs.fuelType),
+    transmission: attrText(attrs.transmission),
     mileage: attrs.mileage != null ? String(attrs.mileage) : '',
-    mileageUnit: attrs.mileageUnit ?? 'km',
-    chassis: attrs.chassis ?? '',
+    mileageUnit: attrs.mileageUnit === 'mi' ? 'mi' : 'km',
+    chassis: attrText(attrs.chassis),
     seats:
-      attrs.seats != null ? String(attrs.seats) : (attrs.seatsText ?? ''),
+      attrs.seats != null ? String(attrs.seats) : attrText(attrs.seatsText),
     doors:
-      attrs.doors != null ? String(attrs.doors) : (attrs.doorsText ?? ''),
-    vin: attrs.vin ?? '',
-    nctExpiry: toVehicleMonthYear(attrs.nctExpiry),
-    roadTaxExpiry: toVehicleMonthYear(attrs.roadTaxExpiry),
+      attrs.doors != null ? String(attrs.doors) : attrText(attrs.doorsText),
+    vin: attrText(attrs.vin).toUpperCase(),
+    nctExpiry: toVehicleMonthYear(attrText(attrs.nctExpiry) || undefined),
+    roadTaxExpiry: toVehicleMonthYear(
+      attrText(attrs.roadTaxExpiry) || undefined,
+    ),
     owners: attrs.owners != null ? String(attrs.owners) : '',
-    auctionGrade: attrs.auctionGrade ?? '',
+    auctionGrade: attrText(attrs.auctionGrade),
     condition,
     customCondition,
     sellerNotes: listing.description,
