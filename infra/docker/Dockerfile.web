@@ -49,11 +49,14 @@ ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 RUN apk add --no-cache wget \
  && addgroup -S cm && adduser -S cm -G cm
-USER cm
 
-COPY --from=builder /app/apps/web/.next/standalone ./
-COPY --from=builder /app/apps/web/.next/static ./apps/web/.next/static
-COPY --from=builder /app/apps/web/public ./apps/web/public
+COPY --from=builder --chown=cm:cm /app/apps/web/.next/standalone ./
+COPY --from=builder --chown=cm:cm /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder --chown=cm:cm /app/apps/web/public ./apps/web/public
+# Next writes ISR/prerender cache at runtime; must be writable by cm
+RUN mkdir -p /app/apps/web/.next/cache && chown -R cm:cm /app/apps/web/.next
+
+USER cm
 
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \
