@@ -35,9 +35,13 @@ export function StoreContactButton({
   }
 
   if (!isAuthenticated) {
+    const returnUrl = buildListingMessageHref(listingId, sellerId);
     return (
-      <Link href={WEB_APP_ROUTES.login} className={className}>
-        <Button className="w-full">{label}</Button>
+      <Link
+        href={`${WEB_APP_ROUTES.login}?returnUrl=${encodeURIComponent(returnUrl)}`}
+        className={className}
+      >
+        <Button className="w-full">Sign in to message</Button>
       </Link>
     );
   }

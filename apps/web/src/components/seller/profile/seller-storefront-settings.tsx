@@ -198,6 +198,9 @@ export function SellerStorefrontSettings({
 
   const limitsLabel = formatStoreLimits(limits);
   const canAddStore = limits?.canCreateStore === true;
+  const atStoreSlotCap = Boolean(
+    limits && !canAddStore && limits.storeCount >= limits.storeSlotLimit,
+  );
   const tabItems = useMemo(
     () => [
       { id: 'profile', label: 'Profile' },
@@ -206,6 +209,21 @@ export function SellerStorefrontSettings({
     ],
     [],
   );
+
+  const focusAdditionalStorefronts = useCallback(() => {
+    const el = document.getElementById('additional-storefronts');
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('ring-2', 'ring-[hsl(var(--dashboard-accent))]', 'ring-offset-2', 'rounded-xl');
+    window.setTimeout(() => {
+      el.classList.remove(
+        'ring-2',
+        'ring-[hsl(var(--dashboard-accent))]',
+        'ring-offset-2',
+        'rounded-xl',
+      );
+    }, 1600);
+  }, []);
 
   if (!stores.length) {
     return (
@@ -287,7 +305,7 @@ export function SellerStorefrontSettings({
             variant="nested"
             className="min-w-0 flex-1"
           />
-          {canAddStore && (
+          {canAddStore ? (
             <Button
               type="button"
               variant="outline"
@@ -297,9 +315,18 @@ export function SellerStorefrontSettings({
                 setError(null);
               }}
             >
-              + Add
+              + Add storefront
             </Button>
-          )}
+          ) : atStoreSlotCap ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="shrink-0"
+              onClick={focusAdditionalStorefronts}
+            >
+              Unlock another
+            </Button>
+          ) : null}
         </div>
 
         <div className="mt-6 border-t border-[hsl(var(--dashboard-sidebar-border))] pt-6">
@@ -521,9 +548,7 @@ export function SellerStorefrontSettings({
         )}
       </Card>
 
-      {limits && !canAddStore && limits.storeCount >= limits.storeSlotLimit && (
-        <SellerStoreSlotPanel onUpdated={() => onSaved?.()} />
-      )}
+      {atStoreSlotCap ? <SellerStoreSlotPanel onUpdated={() => onSaved?.()} /> : null}
 
       {activeStore && !showCreateForm ? (
         <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[hsl(var(--dashboard-sidebar-border))] bg-background/90 backdrop-blur-lg">

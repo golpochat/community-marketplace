@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
+
+import type { ChatInboxItem, ChatMessage } from '@community-marketplace/types';
 import { cn } from '@community-marketplace/ui';
 
 import { ConversationList } from '@/components/chat/conversation-list';
 import { ChatWindow } from '@/components/chat/chat-window';
-import type { ChatInboxItem, ChatMessage } from '@community-marketplace/types';
 
 interface ChatLayoutProps {
   inbox: ChatInboxItem[];
@@ -84,8 +86,34 @@ export function ChatLayout({
           />
         </div>
       ) : (
-        <div className="hidden h-[min(32rem,70vh)] items-center justify-center rounded-xl border border-dashed border-[hsl(var(--dashboard-sidebar-border))] text-sm text-[hsl(var(--dashboard-sidebar-muted))] lg:flex lg:h-[32rem]">
-          Select a conversation
+        <div className="hidden h-[min(32rem,70vh)] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[hsl(var(--dashboard-sidebar-border))] px-6 text-center lg:flex lg:h-[32rem]">
+          {inbox.length > 0 ? (
+            <>
+              <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
+                Select a conversation
+              </p>
+              <p className="max-w-sm text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+                Open a thread to see the full message history and a link to the listing you’re
+                discussing.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
+                Your messages will show up here
+              </p>
+              <p className="max-w-sm text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+                Each conversation keeps its history and stays tied to one listing so you always
+                know what you’re talking about.
+              </p>
+              <Link
+                href="/listings"
+                className="text-sm font-medium text-[hsl(var(--dashboard-accent))] hover:underline"
+              >
+                Browse listings →
+              </Link>
+            </>
+          )}
         </div>
       )}
     </div>

@@ -52,9 +52,11 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
 
   if (loading) {
     return (
-      <Card title="Additional storefronts">
-        <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">Loading options…</p>
-      </Card>
+      <div id="additional-storefronts">
+        <Card title="Additional storefronts">
+          <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">Loading options…</p>
+        </Card>
+      </div>
     );
   }
 
@@ -82,6 +84,7 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
   }
 
   return (
+    <div id="additional-storefronts">
     <Card title="Additional storefronts">
       <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
         You are using {catalog.storeCount} of {catalog.storeSlotLimit} storefront slot
@@ -150,5 +153,6 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
         </ul>
       )}
     </Card>
+    </div>
   );
 }

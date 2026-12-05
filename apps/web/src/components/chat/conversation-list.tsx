@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
+
 import type { ChatInboxItem } from '@community-marketplace/types';
 
 import { ChatVerificationBadge } from '@/components/chat/chat-verification-badge';
+import { buildListingPath } from '@/lib/listing-slug';
 
 interface ConversationListProps {
   items: ChatInboxItem[];
@@ -21,7 +24,21 @@ export function ConversationList({
 }: ConversationListProps) {
   if (!items.length) {
     return (
-      <p className="p-4 text-sm text-muted-foreground">No conversations yet.</p>
+      <div className="flex h-full min-h-[16rem] flex-col justify-center gap-3 p-5">
+        <div>
+          <p className="text-sm font-medium text-foreground">No conversations yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Open a listing and use Message seller — your chat history stays here with a link to
+            that listing.
+          </p>
+        </div>
+        <Link
+          href="/listings"
+          className="inline-flex w-fit text-sm font-medium text-[hsl(var(--dashboard-accent))] hover:underline"
+        >
+          Browse listings →
+        </Link>
+      </div>
     );
   }
 
@@ -29,14 +46,13 @@ export function ConversationList({
     <ul className="divide-y divide-border">
       {items.map((item) => {
         const preview = previewText(item);
+        const isActive = activeThreadId === item.thread.id;
         return (
-          <li key={item.thread.id}>
+          <li key={item.thread.id} className={isActive ? 'bg-brand-50' : undefined}>
             <button
               type="button"
               onClick={() => onSelect(item.thread.id)}
-              className={`w-full px-4 py-3 text-left hover:bg-muted/50 ${
-                activeThreadId === item.thread.id ? 'bg-brand-50' : ''
-              }`}
+              className="w-full px-4 pt-3 pb-1.5 text-left hover:bg-muted/50"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
@@ -54,7 +70,9 @@ export function ConversationList({
                       role={item.participant.role}
                     />
                   </div>
-                  <p className="truncate text-xs text-muted-foreground">{item.listing.title}</p>
+                  <p className="mt-0.5 truncate text-xs font-medium text-foreground">
+                    {item.listing.title}
+                  </p>
                   {preview && (
                     <p className="mt-1 truncate text-xs text-muted-foreground">{preview}</p>
                   )}
@@ -69,6 +87,14 @@ export function ConversationList({
                 )}
               </div>
             </button>
+            <div className="px-4 pb-3">
+              <Link
+                href={buildListingPath(item.listing)}
+                className="text-[11px] font-medium text-[hsl(var(--dashboard-accent))] hover:underline"
+              >
+                View listing →
+              </Link>
+            </div>
           </li>
         );
       })}
