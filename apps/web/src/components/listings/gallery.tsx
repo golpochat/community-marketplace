@@ -57,6 +57,8 @@ function GalleryLightbox({
   onClose,
   onIndexChange,
 }: GalleryLightboxProps) {
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+
   const goNext = useCallback(() => {
     if (images.length <= 1) return;
     onIndexChange((activeIndex + 1) % images.length);
@@ -66,6 +68,20 @@ function GalleryLightbox({
     if (images.length <= 1) return;
     onIndexChange((activeIndex - 1 + images.length) % images.length);
   }, [activeIndex, images.length, onIndexChange]);
+
+  function handleTouchStart(e: React.TouchEvent) {
+    setTouchStartX(e.touches[0]?.clientX ?? null);
+  }
+
+  function handleTouchEnd(e: React.TouchEvent) {
+    if (touchStartX == null || images.length <= 1) return;
+    const diff = touchStartX - (e.changedTouches[0]?.clientX ?? touchStartX);
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) goNext();
+      else goPrev();
+    }
+    setTouchStartX(null);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -81,6 +97,10 @@ function GalleryLightbox({
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open, onClose, goNext, goPrev]);
+
+  useEffect(() => {
+    if (!open) setTouchStartX(null);
+  }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
 
@@ -102,7 +122,11 @@ function GalleryLightbox({
         </button>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center px-4 pb-4">
+      <div
+        className="relative flex flex-1 touch-pan-y items-center justify-center px-4 pb-4"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {images.length > 1 && (
           <button
             type="button"
