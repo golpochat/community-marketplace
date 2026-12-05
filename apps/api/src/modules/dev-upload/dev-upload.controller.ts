@@ -91,10 +91,7 @@ export class DevUploadController {
       for (const candidate of candidates) {
         try {
           const buffer = await this.r2.getObjectBuffer(candidate);
-          res.setHeader(
-            'Content-Type',
-            candidate.endsWith('.webp') ? 'image/webp' : 'application/octet-stream',
-          );
+          res.setHeader('Content-Type', this.devUpload.contentTypeFromKey(candidate));
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           return new StreamableFile(buffer);
         } catch {

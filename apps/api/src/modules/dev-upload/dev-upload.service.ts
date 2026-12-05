@@ -57,7 +57,7 @@ export class DevUploadService {
     return { buffer, contentType: this.contentTypeFromKey(key) };
   }
 
-  private contentTypeFromKey(key: string): string {
+  contentTypeFromKey(key: string): string {
     const ext = path.extname(key).toLowerCase();
     switch (ext) {
       case '.jpg':

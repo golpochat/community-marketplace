@@ -1,9 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-function isImageUrl(url: string): boolean {
-  return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(url) || url.includes('image/');
+type PreviewKind = 'image' | 'pdf' | 'file';
+
+function previewKind(url: string): PreviewKind {
+  let decoded = url;
+  try {
+    decoded = decodeURIComponent(url);
+  } catch {
+    decoded = url;
+  }
+
+  if (/\.pdf(?:$|[?#])/i.test(decoded) || decoded.includes('application/pdf')) {
+    return 'pdf';
+  }
+  if (/\.(jpe?g|png|webp|gif)(?:$|[?#])/i.test(decoded) || /image\/(?:jpeg|png|webp|gif)/i.test(decoded)) {
+    return 'image';
+  }
+  return 'file';
 }
 
 export function DocumentPreview({
@@ -13,8 +28,13 @@ export function DocumentPreview({
   label: string;
   url?: string;
 }) {
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+    setImageLoaded(false);
+  }, [url]);
 
   if (!url) {
     return (
@@ -24,7 +44,7 @@ export function DocumentPreview({
     );
   }
 
-  const showImage = isImageUrl(url) && !failed;
+  const kind = imageFailed ? 'file' : previewKind(url);
 
   return (
     <div className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] p-3">
@@ -40,24 +60,29 @@ export function DocumentPreview({
           Download
         </a>
       </div>
-      {showImage ? (
+      {kind === 'image' ? (
         <div className="relative overflow-hidden rounded-md bg-[hsl(var(--dashboard-sidebar-active)/0.5)]">
-          {loading ? (
-            <div className="h-48 animate-pulse bg-[hsl(var(--dashboard-sidebar-active)/0.6)]" aria-hidden />
-          ) : null}
+          {imageLoaded ? null : (
+            <div className="h-64 animate-pulse bg-[hsl(var(--dashboard-sidebar-active)/0.6)]" aria-hidden />
+          )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={url}
             alt={label}
-            className={`max-h-64 w-full object-contain ${loading ? 'hidden' : 'block'}`}
-            onLoad={() => setLoading(false)}
-            onError={() => {
-              setLoading(false);
-              setFailed(true);
-            }}
+            className={`max-h-64 w-full object-contain ${imageLoaded ? 'block' : 'hidden'}`}
+            onLoad={() => setImageLoaded(true)}
+            onError={() => setImageFailed(true)}
           />
         </div>
-      ) : (
+      ) : null}
+      {kind === 'pdf' ? (
+        <iframe
+          src={url}
+          title={label}
+          className="h-64 w-full rounded-md border border-[hsl(var(--dashboard-sidebar-border))] bg-white"
+        />
+      ) : null}
+      {kind === 'file' ? (
         <a
           href={url}
           target="_blank"
@@ -66,7 +91,7 @@ export function DocumentPreview({
         >
           Open document
         </a>
-      )}
+      ) : null}
     </div>
   );
 }
