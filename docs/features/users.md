@@ -15,6 +15,8 @@
 
 - Avatar max size enforced at upload URL generation
 - Verification documents in `verification-documents/` R2 prefix
+- Verification docs: keep latest approved + active pending; purge superseded/rejected immediately
+- Admin review of verification docs uses short-lived signed URLs only
 - PII access restricted by role
 
 ## User flows

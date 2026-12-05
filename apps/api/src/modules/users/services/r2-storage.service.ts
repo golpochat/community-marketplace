@@ -1,11 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createHash, randomUUID } from 'node:crypto';
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
 
 import type { AvatarUploadUrlResponse } from '@community-marketplace/types';
 
-import { buildDevUploadUrl, buildR2PublicUrl, isR2Configured } from '../../../libs/asset-url.lib';
+import {
+  buildDevUploadUrl,
+  buildR2PublicUrl,
+  extractStorageKeyFromUrl,
+  isR2Configured,
+} from '../../../libs/asset-url.lib';
+import { LoggerLib } from '../../../libs/logger.lib';
 
 export type R2AssetCategory =
   | 'user-avatars'
@@ -36,6 +49,9 @@ export class R2StorageService {
     process.env.R2_ENDPOINT ??
     (this.accountId ? `https://${this.accountId}.r2.cloudflarestorage.com` : undefined);
   private client: S3Client | null = null;
+  private readonly localUploadRoot = path.join(process.cwd(), '.data', 'uploads');
+
+  constructor(private readonly logger: LoggerLib) {}
 
   isConfigured(): boolean {
     return isR2Configured();
@@ -194,7 +210,14 @@ export class R2StorageService {
     return createHash('sha256').update(key).digest('hex');
   }
 
-  async createSignedDownloadUrl(key: string, expiresInSeconds = 300): Promise<string> {
+  async createSignedDownloadUrl(keyOrUrl: string, expiresInSeconds = 300): Promise<string> {
+    const key =
+      extractStorageKeyFromUrl(keyOrUrl) ??
+      (keyOrUrl.includes('://') ? null : keyOrUrl.replace(/^\//, '').trim());
+    if (!key) {
+      throw new Error('Unable to resolve storage key for signed download');
+    }
+
     if (!this.isConfigured()) {
       return this.buildPublicUrl(key);
     }
@@ -233,5 +256,43 @@ export class R2StorageService {
         CacheControl: 'public, max-age=31536000, immutable',
       }),
     );
+  }
+
+  /**
+   * Delete a stored object by bare key or stored URL/path.
+   * When R2 is not configured, removes the matching local `.data/uploads` file.
+   */
+  async deleteObject(keyOrUrl: string | null | undefined): Promise<void> {
+    if (!keyOrUrl?.trim()) return;
+
+    const key =
+      extractStorageKeyFromUrl(keyOrUrl) ??
+      (keyOrUrl.includes('://') ? null : keyOrUrl.replace(/^\//, '').trim());
+    if (!key || key.includes('..')) return;
+
+    try {
+      if (!this.isConfigured()) {
+        const resolved = path.resolve(this.localUploadRoot, key);
+        if (!resolved.startsWith(path.resolve(this.localUploadRoot))) {
+          return;
+        }
+        await unlink(resolved);
+        return;
+      }
+
+      await this.getClient().send(
+        new DeleteObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+        }),
+      );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      // Missing objects are fine (idempotent purge).
+      if (/enoent|not\s*found|nosuchkey|404/i.test(detail)) {
+        return;
+      }
+      this.logger.warn('R2StorageService', `Failed to delete object ${key}: ${detail}`);
+    }
   }
 }

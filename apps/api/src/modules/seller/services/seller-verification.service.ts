@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import type { Prisma, SellerStatus, SellerVerificationRequest, VerificationStatus } from '@prisma/client';
 import { Prisma as PrismaNamespace } from '@prisma/client';
@@ -33,7 +34,7 @@ import {
 } from '@community-marketplace/validation';
 
 import { PrismaService } from '../../../database/prisma.service';
-import { resolveOptionalAssetPublicUrl } from '../../../libs/asset-url.lib';
+import { LoggerLib } from '../../../libs/logger.lib';
 import { EventBusService } from '../../../events/event-bus.service';
 import { OtpService } from '../../auth/services/otp.service';
 import { isOtpPilotMode } from '../../auth/utils/otp-pilot-mode';
@@ -49,8 +50,15 @@ import { SellerStatusHistoryService } from './seller-status-history.service';
 
 type DraftRequest = SellerVerificationRequest;
 
+type VerificationDocumentRow = Pick<
+  SellerVerificationRequest,
+  'id' | 'idDocumentPath' | 'selfiePath' | 'addressDocumentPath'
+>;
+
+const ADMIN_DOC_SIGNED_TTL_SECONDS = 300;
+
 @Injectable()
-export class SellerVerificationService {
+export class SellerVerificationService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     private readonly otpService: OtpService,
@@ -62,7 +70,26 @@ export class SellerVerificationService {
     private readonly statusHistory: SellerStatusHistoryService,
     private readonly fastTrackFulfillment: FastTrackFulfillmentService,
     private readonly verification: VerificationService,
+    private readonly logger: LoggerLib,
   ) {}
+
+  async onModuleInit() {
+    try {
+      const result = await this.purgeExpiredVerificationDocuments();
+      if (result.purgedRequests > 0) {
+        this.logger.log(
+          'SellerVerificationService',
+          `Purged documents on ${result.purgedRequests} expired verification request(s)`,
+        );
+      }
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        'SellerVerificationService',
+        `Startup verification document purge skipped: ${detail}`,
+      );
+    }
+  }
 
   getStatus(userId: string): Promise<SellerVerificationStatus> {
     return this.statusService.getStatus(userId);
@@ -426,12 +453,20 @@ export class SellerVerificationService {
     }
 
     const base = this.mapAdminRowFromRequest(request);
+    const signedDocs = await this.signAdminDocumentUrls(request);
     const previousAttempts = request.user.sellerVerificationRequests
       .filter((row) => row.id !== request.id)
-      .map((row) => this.statusService.mapRequest(row));
+      .map((row) => this.statusService.mapRequest({
+        ...row,
+        // History rows keep status only — expired images are purged.
+        idDocumentPath: null,
+        selfiePath: null,
+        addressDocumentPath: null,
+      }));
 
     return {
       ...base,
+      ...signedDocs,
       previousAttempts,
       changedByName: request.reviewedBy?.displayName ?? request.reviewedBy?.email,
     };
@@ -462,12 +497,19 @@ export class SellerVerificationService {
         : (user.sellerVerificationRequests.find((r) => r.status === 'pending') ??
           user.sellerVerificationRequests[0]);
     const base = this.mapAdminRowFromUser(user, latest);
+    const signedDocs = latest ? await this.signAdminDocumentUrls(latest) : {};
 
     return {
       ...base,
+      ...signedDocs,
       previousAttempts: user.sellerVerificationRequests
         .slice(1)
-        .map((row) => this.statusService.mapRequest(row)),
+        .map((row) => this.statusService.mapRequest({
+          ...row,
+          idDocumentPath: null,
+          selfiePath: null,
+          addressDocumentPath: null,
+        })),
     };
   }
 
@@ -533,9 +575,10 @@ export class SellerVerificationService {
       sellerLimit: row.user.sellerLimit,
       totalListings: row.user._count.listings,
       joinedAt: row.user.createdAt.toISOString(),
-      idDocumentPath: resolveOptionalAssetPublicUrl(row.idDocumentPath),
-      selfiePath: resolveOptionalAssetPublicUrl(row.selfiePath),
-      addressDocumentPath: resolveOptionalAssetPublicUrl(row.addressDocumentPath),
+      // Document URLs are signed only on detail endpoints (admin-only, short-lived).
+      idDocumentPath: undefined,
+      selfiePath: undefined,
+      addressDocumentPath: undefined,
     };
   }
 
@@ -576,9 +619,9 @@ export class SellerVerificationService {
       sellerLimit: user.sellerLimit,
       totalListings: user._count.listings,
       joinedAt: user.createdAt.toISOString(),
-      idDocumentPath: resolveOptionalAssetPublicUrl(request?.idDocumentPath),
-      selfiePath: resolveOptionalAssetPublicUrl(request?.selfiePath),
-      addressDocumentPath: resolveOptionalAssetPublicUrl(request?.addressDocumentPath),
+      idDocumentPath: undefined,
+      selfiePath: undefined,
+      addressDocumentPath: undefined,
     };
   }
 
@@ -591,7 +634,7 @@ export class SellerVerificationService {
     });
 
     const now = new Date();
-    const updated = await this.prisma.$transaction(async (tx) => {
+    const { updated, toPurge } = await this.prisma.$transaction(async (tx) => {
       const updatedRequest = await tx.sellerVerificationRequest.update({
         where: { id: parsed.requestId },
         data: {
@@ -611,7 +654,7 @@ export class SellerVerificationService {
         },
       });
 
-      await this.supersedeSiblingPendingRequests(
+      const supersededPending = await this.supersedeSiblingPendingRequests(
         tx,
         request.userId,
         parsed.requestId,
@@ -619,6 +662,14 @@ export class SellerVerificationService {
         'Superseded by approved verification',
         now,
       );
+
+      const olderApproved = await tx.sellerVerificationRequest.findMany({
+        where: {
+          userId: request.userId,
+          status: 'approved',
+          id: { not: parsed.requestId },
+        },
+      });
 
       await this.statusHistory.logChange(
         {
@@ -631,8 +682,13 @@ export class SellerVerificationService {
         tx,
       );
 
-      return updatedRequest;
+      return {
+        updated: updatedRequest,
+        toPurge: [...supersededPending, ...olderApproved],
+      };
     });
+
+    await this.purgeRequestDocuments(toPurge);
 
     await this.audit.record('verification_approved', reviewerId, request.userId, {
       verificationId: parsed.requestId,
@@ -664,7 +720,7 @@ export class SellerVerificationService {
     });
 
     const now = new Date();
-    const updated = await this.prisma.$transaction(async (tx) => {
+    const { updated, toPurge } = await this.prisma.$transaction(async (tx) => {
       const updatedRequest = await tx.sellerVerificationRequest.update({
         where: { id: parsed.requestId },
         data: {
@@ -675,7 +731,7 @@ export class SellerVerificationService {
         },
       });
 
-      await this.supersedeSiblingPendingRequests(
+      const supersededPending = await this.supersedeSiblingPendingRequests(
         tx,
         request.userId,
         parsed.requestId,
@@ -705,8 +761,13 @@ export class SellerVerificationService {
         tx,
       );
 
-      return updatedRequest;
+      return {
+        updated: updatedRequest,
+        toPurge: [updatedRequest, ...supersededPending],
+      };
     });
+
+    await this.purgeRequestDocuments(toPurge);
 
     await this.audit.record('verification_rejected', reviewerId, request.userId, {
       verificationId: parsed.requestId,
@@ -860,21 +921,36 @@ export class SellerVerificationService {
 
     const reason = parsed.reason;
 
-    await this.prisma.$transaction(async (tx) => {
+    const toPurge = await this.prisma.$transaction(async (tx) => {
       const now = new Date();
 
-      await tx.sellerVerificationRequest.updateMany({
+      const pendingRows = await tx.sellerVerificationRequest.findMany({
         where: {
           userId: parsed.userId,
           status: 'pending',
         },
-        data: {
-          status: 'rejected',
-          reviewedById: actorId,
-          reviewedAt: now,
-          rejectionReason: 'Superseded by force re-verification',
+      });
+      const approvedRows = await tx.sellerVerificationRequest.findMany({
+        where: {
+          userId: parsed.userId,
+          status: 'approved',
         },
       });
+
+      if (pendingRows.length > 0) {
+        await tx.sellerVerificationRequest.updateMany({
+          where: {
+            userId: parsed.userId,
+            status: 'pending',
+          },
+          data: {
+            status: 'rejected',
+            reviewedById: actorId,
+            reviewedAt: now,
+            rejectionReason: 'Superseded by force re-verification',
+          },
+        });
+      }
 
       await tx.user.update({
         where: { id: parsed.userId },
@@ -920,7 +996,11 @@ export class SellerVerificationService {
           tx,
         );
       }
+
+      return [...pendingRows, ...approvedRows];
     });
+
+    await this.purgeRequestDocuments(toPurge);
 
     await this.audit.record('profile_update', actorId, parsed.userId, {
       action: 'seller_force_reverify',
@@ -1134,7 +1214,16 @@ export class SellerVerificationService {
     reviewerId: string | null,
     reason: string,
     reviewedAt: Date,
-  ) {
+  ): Promise<SellerVerificationRequest[]> {
+    const siblings = await tx.sellerVerificationRequest.findMany({
+      where: {
+        userId,
+        status: 'pending',
+        id: { not: keepRequestId },
+      },
+    });
+    if (siblings.length === 0) return [];
+
     await tx.sellerVerificationRequest.updateMany({
       where: {
         userId,
@@ -1148,6 +1237,124 @@ export class SellerVerificationService {
         rejectionReason: reason,
       },
     });
+    return siblings;
+  }
+
+  private collectDocumentKeys(row: VerificationDocumentRow): string[] {
+    return [row.idDocumentPath, row.selfiePath, row.addressDocumentPath].filter(
+      (value): value is string => Boolean(value?.trim()),
+    );
+  }
+
+  private async purgeRequestDocuments(rows: VerificationDocumentRow[]): Promise<void> {
+    if (rows.length === 0) return;
+
+    const uniqueRows = new Map<string, VerificationDocumentRow>();
+    for (const row of rows) {
+      uniqueRows.set(row.id, row);
+    }
+
+    for (const row of uniqueRows.values()) {
+      const keys = this.collectDocumentKeys(row);
+      for (const key of keys) {
+        await this.storage.deleteObject(key);
+      }
+
+      if (keys.length === 0) continue;
+
+      await this.prisma.sellerVerificationRequest.update({
+        where: { id: row.id },
+        data: {
+          idDocumentPath: null,
+          selfiePath: null,
+          addressDocumentPath: null,
+        },
+      });
+    }
+  }
+
+  private async signAdminDocumentUrls(
+    row: VerificationDocumentRow,
+  ): Promise<Pick<AdminSellerVerificationRow, 'idDocumentPath' | 'selfiePath' | 'addressDocumentPath'>> {
+    const sign = async (stored: string | null | undefined) => {
+      if (!stored?.trim()) return undefined;
+      try {
+        return await this.storage.createSignedDownloadUrl(
+          stored,
+          ADMIN_DOC_SIGNED_TTL_SECONDS,
+        );
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        this.logger.warn(
+          'SellerVerificationService',
+          `Failed to sign verification document URL: ${detail}`,
+        );
+        return undefined;
+      }
+    };
+
+    return {
+      idDocumentPath: await sign(row.idDocumentPath),
+      selfiePath: await sign(row.selfiePath),
+      addressDocumentPath: await sign(row.addressDocumentPath),
+    };
+  }
+
+  /**
+   * One-shot / startup cleanup: keep latest approved + all pending docs; purge the rest.
+   */
+  async purgeExpiredVerificationDocuments(): Promise<{ purgedRequests: number }> {
+    const keepRows = await this.prisma.sellerVerificationRequest.findMany({
+      where: {
+        OR: [{ status: 'pending' }, { status: 'approved' }],
+      },
+      select: { id: true, userId: true, status: true, reviewedAt: true, createdAt: true },
+      orderBy: [{ userId: 'asc' }, { reviewedAt: 'desc' }, { createdAt: 'desc' }],
+    });
+
+    const keepIds = new Set<string>();
+    const latestApprovedByUser = new Map<string, string>();
+    for (const row of keepRows) {
+      if (row.status === 'pending') {
+        keepIds.add(row.id);
+        continue;
+      }
+      if (row.status === 'approved' && !latestApprovedByUser.has(row.userId)) {
+        latestApprovedByUser.set(row.userId, row.id);
+        keepIds.add(row.id);
+      }
+    }
+
+    const expiredWhere: Prisma.SellerVerificationRequestWhereInput =
+      keepIds.size === 0
+        ? {
+            OR: [
+              { idDocumentPath: { not: null } },
+              { selfiePath: { not: null } },
+              { addressDocumentPath: { not: null } },
+            ],
+          }
+        : {
+            id: { notIn: [...keepIds] },
+            OR: [
+              { idDocumentPath: { not: null } },
+              { selfiePath: { not: null } },
+              { addressDocumentPath: { not: null } },
+            ],
+          };
+
+    const expired = await this.prisma.sellerVerificationRequest.findMany({
+      where: expiredWhere,
+      select: {
+        id: true,
+        idDocumentPath: true,
+        selfiePath: true,
+        addressDocumentPath: true,
+      },
+    });
+
+    await this.purgeRequestDocuments(expired);
+    return { purgedRequests: expired.length };
   }
 
   private buildStartResponse(

@@ -39,7 +39,7 @@ export function DocumentPreview({
   if (!url) {
     return (
       <div className="rounded-lg border border-dashed border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-active)/0.35)] p-4 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
-        No {label.toLowerCase()} uploaded
+        Document removed or not uploaded ({label.toLowerCase()})
       </div>
     );
   }

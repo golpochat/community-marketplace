@@ -11,9 +11,16 @@ The legacy **Account Verifications** (`user_verifications` badge queue) has been
 1. Seller completes the verification wizard and clicks **Submit for review**
 2. Staff receive an in-app notification (bell)
 3. Open **Seller Verification → Pending** (filter **Fast-track** / **Standard** as needed)
-4. Review documents (R2 `verification-documents/` prefix)
+4. Review documents (R2 `verification-documents/` prefix) via **short-lived signed URLs** (admin-only)
 5. **Approve** or **Reject** with a required reason
 6. Seller notified via the Notifications module
+
+## Document retention
+
+- **Keep:** latest approved request docs + any active pending submission
+- **Delete immediately:** rejected / auto-superseded / older approved docs (and prior approved docs on force re-verify)
+- Request history rows stay for audit; cleared path fields mean images were purged
+- Admin detail uses time-limited signed download URLs only (not durable public links)
 
 ```mermaid
 sequenceDiagram
