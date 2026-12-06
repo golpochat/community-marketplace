@@ -20,6 +20,7 @@ import { StoreMarketingHub } from '@/components/seller/marketing-hub/store-marke
 import { ShareStorefrontButton } from '@/components/storefront/ShareStorefrontButton';
 import { formatStoreLimits } from '@/hooks/use-seller-store-data';
 import { matchIrelandCounty } from '@/lib/ireland-locations';
+import { getOptimizedStoreOgImageUrl, storeOgVersionFromAssets } from '@/lib/og-image';
 import { getPublicStorefrontPath } from '@/lib/storefront-path';
 import { sellerService } from '@/services/marketplace.service';
 
@@ -94,7 +95,18 @@ export function SellerStorefrontSettings({
   );
 
   useEffect(() => {
-    setStores(initialStores);
+    // Keep just-uploaded logo/banner if a silent reload briefly returns without them.
+    setStores((previous) =>
+      initialStores.map((incoming) => {
+        const existing = previous.find((store) => store.id === incoming.id);
+        if (!existing) return incoming;
+        return {
+          ...incoming,
+          logoUrl: incoming.logoUrl || existing.logoUrl,
+          bannerUrl: incoming.bannerUrl || existing.bannerUrl,
+        };
+      }),
+    );
     setActiveStoreId((current) => {
       if (storeIdFromUrl && initialStores.some((store) => store.id === storeIdFromUrl)) {
         return storeIdFromUrl;
@@ -176,6 +188,10 @@ export function SellerStorefrontSettings({
         name: name.trim(),
         description: description.trim() || undefined,
         location: county.name,
+        // Belt-and-suspenders: media auto-saves on upload, but also persist whatever
+        // is currently on the active store so Save never drops a just-uploaded logo/banner.
+        ...(activeStore.logoUrl ? { logoUrl: activeStore.logoUrl } : {}),
+        ...(activeStore.bannerUrl ? { bannerUrl: activeStore.bannerUrl } : {}),
         contact: {
           ...contact,
           phone: contact.phone?.trim() || undefined,
@@ -349,7 +365,12 @@ export function SellerStorefrontSettings({
                         location.trim() ||
                         activeStore.location ||
                         'Shop on SellNearby',
-                      imageUrl: activeStore.bannerUrl || activeStore.logoUrl,
+                      imageUrl: getOptimizedStoreOgImageUrl(activeStore.slug, {
+                        version: storeOgVersionFromAssets(
+                          activeStore.bannerUrl,
+                          activeStore.logoUrl,
+                        ),
+                      }),
                     }}
                     variant="outline"
                     size="sm"

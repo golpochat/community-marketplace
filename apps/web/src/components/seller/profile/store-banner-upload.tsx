@@ -88,9 +88,10 @@ export function StoreBannerUpload({ bannerUrl, storeId, onUpdated }: StoreBanner
           {uploading ? 'Uploading…' : bannerUrl ? 'Change banner' : 'Upload banner'}
         </Button>
         <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-          Any landscape photo works — we automatically center-crop and resize to fit the hero
-          (1600×400). For best quality use at least 1200px wide. Use the store logo field below for
-          your square logo, not here.
+          Saves as soon as you upload — no need to hit Save below. Any landscape photo works — we
+          automatically center-crop and resize to a 4:1 hero (1600×400). Keep important text and
+          logos in the centre ~70% so they stay clear on phones. For best quality use at least
+          1200px wide. Use the store logo field below for your square logo, not here.
         </p>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}

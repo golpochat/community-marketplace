@@ -1,8 +1,8 @@
-/** Storefront hero height: original h-44 (176px) + 25% = 220px — defined in globals.css */
+/** Storefront hero: 4:1 aspect box in globals.css (matches upload/AI crop). */
 export const STOREFRONT_HERO_BANNER_CLASS = 'storefront-hero-banner';
 export const STOREFRONT_LOGO_OVERLAP_CLASS = 'storefront-logo-overlap';
 
-/** Hero crop target — 4:1 landscape matches the full-width banner strip. */
+/** Hero crop target — 4:1 landscape; display uses the same ratio on all viewports. */
 export const STOREFRONT_BANNER_ASPECT_RATIO = 4;
 export const STOREFRONT_BANNER_OUTPUT_WIDTH = 1600;
 export const STOREFRONT_BANNER_OUTPUT_HEIGHT = 400;

@@ -90,11 +90,12 @@ export function StoreAiBannerPanel({
   return (
     <div className="space-y-3">
       <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-        Creates a 1600×400 storefront hero for{" "}
+        Creates a 1600×400 (4:1) storefront hero for{" "}
         <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">
           {storeName}
         </span>
-        . Uses your store logo when available
+        . Keep key text in the centre so it stays readable on phones. Uses your store logo when
+        available
         {hasLogo ? "" : " (add a logo first for a stronger banner)"}.
       </p>
 

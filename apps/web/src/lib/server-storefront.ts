@@ -10,10 +10,14 @@ function getInternalApiBase(): string {
   return process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 }
 
-async function fetchJson<T>(path: string): Promise<T | null> {
+async function fetchJson<T>(
+  path: string,
+  cache: RequestCache | undefined,
+  revalidate?: number,
+): Promise<T | null> {
   try {
     const response = await fetch(`${getInternalApiBase()}${path}`, {
-      next: { revalidate: 60 },
+      ...(cache ? { cache } : { next: { revalidate: revalidate ?? 60 } }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) return null;
@@ -24,7 +28,11 @@ async function fetchJson<T>(path: string): Promise<T | null> {
 }
 
 export async function fetchStoreBySlug(slug: string): Promise<SellerStorefront | null> {
-  const json = await fetchJson<ApiResponse<SellerStorefront>>(`/stores/${encodeURIComponent(slug)}`);
+  // Store branding (logo/banner) changes often during setup — don’t serve a stale shell.
+  const json = await fetchJson<ApiResponse<SellerStorefront>>(
+    `/stores/${encodeURIComponent(slug)}`,
+    'no-store',
+  );
   return json?.data ?? null;
 }
 
@@ -41,6 +49,8 @@ export async function fetchStoreListings(
   });
   const json = await fetchJson<ApiResponse<PaginatedResult<StorefrontListing> | StorefrontListing[]>>(
     `/stores/${encodeURIComponent(slug)}/listings?${query.toString()}`,
+    undefined,
+    60,
   );
   if (!json) return { data: [], meta: { page, limit, total: 0 } };
   return normalizePaginated(json, { page, limit });

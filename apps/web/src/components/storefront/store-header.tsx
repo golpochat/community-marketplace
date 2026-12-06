@@ -15,6 +15,7 @@ import {
 import { StoreLogo } from '@/components/storefront/store-logo';
 import { StoreStatsStrip } from '@/components/storefront/store-stats-strip';
 import { StoreVerificationLabel } from '@/components/storefront/store-verification-label';
+import { getOptimizedStoreOgImageUrl, storeOgVersionFromAssets } from '@/lib/og-image';
 
 interface StoreHeaderProps {
   store: SellerStorefront;
@@ -28,6 +29,12 @@ export function StoreHeader({ store, listingCount }: StoreHeaderProps) {
         year: 'numeric',
       })
     : null;
+
+  const sharePreviewDescription =
+    store.tagline || store.description || store.location || 'Shop on SellNearby';
+  const sharePreviewImageUrl = getOptimizedStoreOgImageUrl(store.slug, {
+    version: storeOgVersionFromAssets(store.bannerUrl, store.logoUrl),
+  });
 
   return (
     <header className="border-b border-border bg-card">
@@ -80,12 +87,8 @@ export function StoreHeader({ store, listingCount }: StoreHeaderProps) {
                 location={store.location}
                 linkPreview={{
                   title: store.name,
-                  description:
-                    store.tagline ||
-                    store.description ||
-                    store.location ||
-                    'Shop on SellNearby',
-                  imageUrl: store.bannerUrl || store.logoUrl,
+                  description: sharePreviewDescription,
+                  imageUrl: sharePreviewImageUrl,
                 }}
                 variant="outline"
                 className="hidden sm:inline-flex"
@@ -97,12 +100,8 @@ export function StoreHeader({ store, listingCount }: StoreHeaderProps) {
                 location={store.location}
                 linkPreview={{
                   title: store.name,
-                  description:
-                    store.tagline ||
-                    store.description ||
-                    store.location ||
-                    'Shop on SellNearby',
-                  imageUrl: store.bannerUrl || store.logoUrl,
+                  description: sharePreviewDescription,
+                  imageUrl: sharePreviewImageUrl,
                 }}
                 variant="icon"
                 className="sm:hidden"

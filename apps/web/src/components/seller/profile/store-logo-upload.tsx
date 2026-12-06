@@ -50,9 +50,13 @@ export function StoreLogoUpload({ logoUrl, storeName, storeId, onUpdated }: Stor
     setUploading(true);
     setError(null);
     try {
-      const nextLogoUrl = await userService.uploadStoreLogo(file);
-      await sellerService.updateStore(storeId, { logoUrl: nextLogoUrl });
-      onUpdated(nextLogoUrl);
+      const uploadedUrl = await userService.uploadStoreLogo(file);
+      const updated = await sellerService.updateStore(storeId, { logoUrl: uploadedUrl });
+      const savedUrl = updated.logoUrl?.trim();
+      if (!savedUrl) {
+        throw new Error('Logo uploaded but was not saved on the storefront. Please try again.');
+      }
+      onUpdated(savedUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to upload logo');
     } finally {
@@ -87,8 +91,9 @@ export function StoreLogoUpload({ logoUrl, storeName, storeId, onUpdated }: Stor
             {uploading ? 'Uploading…' : logoUrl ? 'Change logo' : 'Upload logo'}
           </Button>
           <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Shop mark only — does not change your personal profile photo. Square image recommended.
-            JPEG, PNG, or WebP up to {MAX_UPLOAD_FILE_LABEL}.
+            Saves as soon as you upload — no need to hit Save below. Shop mark only; does not change
+            your personal profile photo. Square image recommended. JPEG, PNG, or WebP up to{' '}
+            {MAX_UPLOAD_FILE_LABEL}.
           </p>
         </div>
       </div>

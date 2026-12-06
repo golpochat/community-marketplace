@@ -172,37 +172,35 @@ function StorefrontPageClientContent({ sellerSlug, initialStore }: StorefrontPag
 
 
   useEffect(() => {
-
-    if (initialStore) return;
-
     let cancelled = false;
+    const hasInitial = Boolean(initialStore);
 
-    setLoading(true);
+    // Always refresh from the API so logo/banner changes aren’t stuck behind SSR cache.
+    // When SSR already provided a store, keep it on screen and soft-replace when fresh data arrives.
+    if (!hasInitial) {
+      setLoading(true);
+    }
 
     void storefrontService.getBySlug(sellerSlug).then((data) => {
-
       if (cancelled) return;
-
-      setStore(data);
-
-      setListings(data?.listings ?? []);
-
-      if (data?.sections) {
-
-        setActiveSectionId(resolveSectionIdFromParam(searchParams.get('section'), data.sections));
-
+      if (data) {
+        setStore(data);
+        if (!hasInitial || !skipInitialListingFetch.current) {
+          setListings(data.listings ?? []);
+        }
+        if (data.sections) {
+          setActiveSectionId(resolveSectionIdFromParam(searchParams.get('section'), data.sections));
+        }
+      } else if (!hasInitial) {
+        setStore(null);
+        setListings([]);
       }
-
       setLoading(false);
-
     });
 
     return () => {
-
       cancelled = true;
-
     };
-
   }, [sellerSlug, initialStore, searchParams]);
 
 

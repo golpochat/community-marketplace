@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 
 import { APP_NAME } from '@community-marketplace/config';
 
+import { getOptimizedStoreOgImageUrl, storeOgVersionFromAssets } from '@/lib/og-image';
 import { buildStoreCanonicalPath, canonicalMetadata } from '@/lib/seo/canonical';
-import { DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_PATH, DEFAULT_TWITTER } from '@/lib/seo/og-default';
 
 const DESCRIPTION_MAX = 160;
 
@@ -20,12 +20,17 @@ export function buildStoreMetadata(store: SellerStorefront): Metadata {
     store.tagline?.trim() || store.description || `${store.name} on ${APP_NAME}`,
     DESCRIPTION_MAX,
   );
-  const imageUrl = store.bannerUrl || store.logoUrl;
+  const version = storeOgVersionFromAssets(store.bannerUrl, store.logoUrl);
+  const imageUrl = getOptimizedStoreOgImageUrl(store.slug, { version });
   const canonicalPath = buildStoreCanonicalPath(store.slug);
 
-  const ogImage = imageUrl
-    ? { url: imageUrl, alt: `${store.name} store` }
-    : DEFAULT_OG_IMAGE;
+  const ogImage = {
+    url: imageUrl,
+    width: 1200,
+    height: 630,
+    alt: `${store.name} store`,
+    type: 'image/jpeg' as const,
+  };
 
   return {
     title,
@@ -42,7 +47,7 @@ export function buildStoreMetadata(store: SellerStorefront): Metadata {
       card: 'summary_large_image',
       title: store.name,
       description,
-      images: [imageUrl ?? DEFAULT_OG_IMAGE_PATH],
+      images: [imageUrl],
     },
   };
 }

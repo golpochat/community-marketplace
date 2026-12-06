@@ -16,6 +16,7 @@ import {
 } from "@/components/seller/marketing-hub/marketing-hub-shell";
 import { ShareStorefrontButton } from "@/components/storefront/ShareStorefrontButton";
 import { isStorefrontComplete } from "@/hooks/use-seller-store-data";
+import { getOptimizedStoreOgImageUrl, storeOgVersionFromAssets } from "@/lib/og-image";
 import { getPublicStorefrontPath } from "@/lib/storefront-path";
 
 interface StoreMarketingHubProps {
@@ -91,7 +92,9 @@ export function StoreMarketingHub({
             linkPreview={{
               title,
               description: body || place || "Shop on SellNearby",
-              imageUrl: store.bannerUrl || store.logoUrl,
+              imageUrl: getOptimizedStoreOgImageUrl(store.slug, {
+                version: storeOgVersionFromAssets(store.bannerUrl, store.logoUrl),
+              }),
             }}
             variant="outline"
             size="sm"
@@ -142,7 +145,7 @@ export function StoreMarketingHub({
 
       <MarketingHubWidget
         title="Shop banner"
-        description="1600×400 storefront hero · apply to your public shop · then feature on the homepage"
+        description="1600×400 (4:1) storefront hero · keep text centred for phones · apply to your shop"
         badge="Apply"
         collapsible
         defaultOpen={false}

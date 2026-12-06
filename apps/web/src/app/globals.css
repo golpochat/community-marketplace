@@ -20,11 +20,18 @@
   --motion-fast: 150ms;
   --motion-normal: 200ms;
   --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --storefront-banner-height: clamp(13.75rem, 20vw, 17.5rem);
-  --storefront-logo-overlap: 3.5rem;
+  /* 4:1 matches upload/AI crop (1600×400) — height follows width on every viewport */
+  --storefront-banner-aspect: 4 / 1;
+  --storefront-logo-overlap: 2.5rem;
   /* Public-site toasts use SellNearby teal; dashboards override via role theme */
   --feedback-accent: var(--brand-primary);
   --feedback-accent-foreground: 0 0% 100%;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --storefront-logo-overlap: 3.5rem;
+  }
 }
 
 .dark {
@@ -67,8 +74,9 @@
     @apply inline-flex items-center justify-center rounded-lg bg-[hsl(var(--brand-accent))] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[hsl(var(--brand-accent)/0.9)] active:scale-[0.98];
   }
   .storefront-hero-banner {
-    height: var(--storefront-banner-height);
-    min-height: 8rem;
+    width: 100%;
+    aspect-ratio: var(--storefront-banner-aspect);
+    height: auto;
   }
   .storefront-logo-overlap {
     margin-top: calc(-1 * var(--storefront-logo-overlap));
