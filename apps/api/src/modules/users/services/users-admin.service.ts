@@ -17,6 +17,7 @@ import { PrismaService } from '../../../database/prisma.service';
 import { SessionService } from '../../auth/services/session.service';
 import { isAuthenticationBlockedStatus } from '../../auth/utils/user-auth-status';
 import { mapUser, mapUserProfile, userProfileInclude } from '../mappers/user.mapper';
+import { excludeErasedUsers } from '../utils/erased-user.util';
 import { UserAuditService } from './user-audit.service';
 
 const MARKETPLACE_USER_ROLES = MARKETPLACE_ROLES;
@@ -37,24 +38,29 @@ export class UsersAdminService {
     const skip = (page - 1) * limit;
 
     const where: Prisma.UserWhereInput = {
-      ...(parsed.status ? { status: parsed.status } : {}),
-      ...this.buildRoleScope(actorRole, parsed.role),
-      ...(parsed.search
-        ? {
-            OR: [
-              { email: { contains: parsed.search, mode: 'insensitive' } },
-              { displayName: { contains: parsed.search, mode: 'insensitive' } },
-              { profile: { phone: { contains: parsed.search } } },
-            ],
-          }
-        : {}),
-      ...(parsed.verificationStatus
-        ? {
-            verifications: {
-              some: { status: parsed.verificationStatus },
-            },
-          }
-        : {}),
+      AND: [
+        excludeErasedUsers(),
+        {
+          ...(parsed.status ? { status: parsed.status } : {}),
+          ...this.buildRoleScope(actorRole, parsed.role),
+          ...(parsed.search
+            ? {
+                OR: [
+                  { email: { contains: parsed.search, mode: 'insensitive' } },
+                  { displayName: { contains: parsed.search, mode: 'insensitive' } },
+                  { profile: { phone: { contains: parsed.search } } },
+                ],
+              }
+            : {}),
+          ...(parsed.verificationStatus
+            ? {
+                verifications: {
+                  some: { status: parsed.verificationStatus },
+                },
+              }
+            : {}),
+        },
+      ],
     };
 
     const [rows, total] = await Promise.all([

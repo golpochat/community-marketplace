@@ -40,6 +40,7 @@ import { OtpService } from '../../auth/services/otp.service';
 import { isOtpPilotMode } from '../../auth/utils/otp-pilot-mode';
 import { R2StorageService } from '../../users/services/r2-storage.service';
 import { UserAuditService } from '../../users/services/user-audit.service';
+import { excludeErasedUsers } from '../../users/utils/erased-user.util';
 import { FastTrackFulfillmentService } from '../../monetization/services/fast-track-fulfillment.service';
 import { VerificationService } from '../../verification/services/verification.service';
 import {
@@ -330,17 +331,22 @@ export class SellerVerificationService implements OnModuleInit {
       const sellerStatus: SellerStatus =
         view === 'suspended' ? 'suspended' : 'under_review';
       const where: Prisma.UserWhereInput = {
-        primaryRole: { code: { in: ['SELLER', 'MEMBER'] } },
-        sellerStatus,
-        ...searchFilter,
-        ...(fromDate || toDate
-          ? {
-              verificationRequestedAt: {
-                ...(fromDate ? { gte: new Date(fromDate) } : {}),
-                ...(toDate ? { lte: new Date(toDate) } : {}),
-              },
-            }
-          : {}),
+        AND: [
+          excludeErasedUsers(),
+          {
+            primaryRole: { code: { in: ['SELLER', 'MEMBER'] } },
+            sellerStatus,
+            ...searchFilter,
+            ...(fromDate || toDate
+              ? {
+                  verificationRequestedAt: {
+                    ...(fromDate ? { gte: new Date(fromDate) } : {}),
+                    ...(toDate ? { lte: new Date(toDate) } : {}),
+                  },
+                }
+              : {}),
+          },
+        ],
       };
 
       const [users, total] = await Promise.all([
@@ -391,14 +397,19 @@ export class SellerVerificationService implements OnModuleInit {
           }
         : {}),
       user: {
-        primaryRole: { code: { in: ['SELLER', 'MEMBER'] } },
-        ...searchFilter,
-        ...(view === 'pending'
-          ? {
-              verificationRequestedAt: { not: null },
-              sellerStatus: { notIn: ['verified'] },
-            }
-          : {}),
+        AND: [
+          excludeErasedUsers(),
+          {
+            primaryRole: { code: { in: ['SELLER', 'MEMBER'] } },
+            ...searchFilter,
+            ...(view === 'pending'
+              ? {
+                  verificationRequestedAt: { not: null },
+                  sellerStatus: { notIn: ['verified'] },
+                }
+              : {}),
+          },
+        ],
       },
       ...dateFilter,
     };

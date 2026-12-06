@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma';
 
+import { ERASED_EMAIL_SUFFIX } from '../modules/users/utils/erased-user.util';
 import { BOOTSTRAP_USER_IDS } from './bootstrap-users.seed.data';
 
 const OPEN_LISTING_STATUSES = [
@@ -79,7 +80,7 @@ export async function eraseUserByEmail(
     where: { userId: user.id, revokedAt: null },
   });
 
-  const anonymizedEmail = `deleted-${user.id}@deleted.sellnearby.invalid`;
+  const anonymizedEmail = `deleted-${user.id}${ERASED_EMAIL_SUFFIX}`;
 
   const preview: EraseUserByEmailResult = {
     dryRun,

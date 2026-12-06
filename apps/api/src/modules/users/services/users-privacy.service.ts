@@ -5,6 +5,7 @@ import type { AccountDataExport } from '@community-marketplace/types';
 import { assertBootstrapSuperAdminImmutable } from '../../../common/constants/bootstrap-users';
 import { PrismaService } from '../../../database/prisma.service';
 import { SessionService } from '../../auth/services/session.service';
+import { ERASED_EMAIL_SUFFIX } from '../utils/erased-user.util';
 import { UserAuditService } from './user-audit.service';
 
 const OPEN_LISTING_STATUSES = [
@@ -211,7 +212,7 @@ export class UsersPrivacyService {
     }
 
     const now = new Date();
-    const anonymizedEmail = `deleted-${userId}@deleted.sellnearby.invalid`;
+    const anonymizedEmail = `deleted-${userId}${ERASED_EMAIL_SUFFIX}`;
 
     await this.prisma.$transaction(async (tx) => {
       await tx.userSettings.upsert({

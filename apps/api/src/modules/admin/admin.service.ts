@@ -21,6 +21,7 @@ import { ListingsService } from "../listings/listings.service";
 import { ModerationService } from "../moderation/moderation.service";
 import { PlatformGovernanceService } from "../platform/platform-governance.service";
 import { R2StorageService } from "../users/services/r2-storage.service";
+import { excludeErasedUsers } from "../users/utils/erased-user.util";
 import { UsersService } from "../users/users.service";
 import { AdminAuditEntity } from "./entities/admin-audit.entity";
 
@@ -70,27 +71,36 @@ export class AdminService {
       soldCloseLogs,
       usage,
     ] = await Promise.all([
-      this.prisma.user.count(),
+      this.prisma.user.count({ where: excludeErasedUsers() }),
       this.prisma.user.count({
         where: {
-          OR: [
-            { primaryRole: { code: "SELLER" } },
+          AND: [
+            excludeErasedUsers(),
             {
-              primaryRole: { code: "MEMBER" },
               OR: [
-                { verificationRequestedAt: { not: null } },
-                { listings: { some: {} } },
+                { primaryRole: { code: "SELLER" } },
                 {
-                  sellerStatus: {
-                    in: ["verified", "under_review", "suspended"],
-                  },
+                  primaryRole: { code: "MEMBER" },
+                  OR: [
+                    { verificationRequestedAt: { not: null } },
+                    { listings: { some: {} } },
+                    {
+                      sellerStatus: {
+                        in: ["verified", "under_review", "suspended"],
+                      },
+                    },
+                  ],
                 },
               ],
             },
           ],
         },
       }),
-      this.prisma.user.count({ where: { primaryRole: { code: "BUYER" } } }),
+      this.prisma.user.count({
+        where: {
+          AND: [excludeErasedUsers(), { primaryRole: { code: "BUYER" } }],
+        },
+      }),
       this.prisma.listing.count({ where: { status: "active" } }),
       this.prisma.payment.count(),
       // Live seller KYC queue (wizard) — not legacy user_verifications.
@@ -98,9 +108,14 @@ export class AdminService {
         where: {
           status: "pending",
           user: {
-            primaryRole: { code: { in: ["SELLER", "MEMBER"] } },
-            verificationRequestedAt: { not: null },
-            sellerStatus: { notIn: ["verified"] },
+            AND: [
+              excludeErasedUsers(),
+              {
+                primaryRole: { code: { in: ["SELLER", "MEMBER"] } },
+                verificationRequestedAt: { not: null },
+                sellerStatus: { notIn: ["verified"] },
+              },
+            ],
           },
         },
       }),
@@ -109,9 +124,14 @@ export class AdminService {
           status: "pending",
           priority: true,
           user: {
-            primaryRole: { code: { in: ["SELLER", "MEMBER"] } },
-            verificationRequestedAt: { not: null },
-            sellerStatus: { notIn: ["verified"] },
+            AND: [
+              excludeErasedUsers(),
+              {
+                primaryRole: { code: { in: ["SELLER", "MEMBER"] } },
+                verificationRequestedAt: { not: null },
+                sellerStatus: { notIn: ["verified"] },
+              },
+            ],
           },
         },
       }),
@@ -121,9 +141,14 @@ export class AdminService {
           priority: true,
           slaDueAt: { lt: new Date() },
           user: {
-            primaryRole: { code: { in: ["SELLER", "MEMBER"] } },
-            verificationRequestedAt: { not: null },
-            sellerStatus: { notIn: ["verified"] },
+            AND: [
+              excludeErasedUsers(),
+              {
+                primaryRole: { code: { in: ["SELLER", "MEMBER"] } },
+                verificationRequestedAt: { not: null },
+                sellerStatus: { notIn: ["verified"] },
+              },
+            ],
           },
         },
       }),
