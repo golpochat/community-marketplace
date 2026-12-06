@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { Button } from '@community-marketplace/ui';
+import { Button, Select } from '@community-marketplace/ui';
 
 import { IRELAND_COUNTIES, type IrelandPlace } from '@/lib/ireland-locations';
 
@@ -30,7 +30,7 @@ export function LocationPickerModal({ open, onSelect, onRetryGps }: LocationPick
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-xl bg-card p-6 shadow-brand-lg">
+      <div className="w-full max-w-md rounded-xl bg-card p-6 text-card-foreground shadow-brand-lg">
         <h2 className="text-lg font-semibold text-foreground">Choose your area</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           We use your area to show nearby listings and local community buttons.
@@ -41,14 +41,15 @@ export function LocationPickerModal({ open, onSelect, onRetryGps }: LocationPick
             <label htmlFor="county-select" className="text-sm font-medium text-foreground">
               County
             </label>
-            <select
+            <Select
               id="county-select"
               value={countyName}
               onChange={(e) => {
                 setCountyName(e.target.value);
                 setPlaceName('');
               }}
-              className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm"
+              className="mt-1 w-full"
+              aria-label="County"
             >
               <option value="">Select county…</option>
               {IRELAND_COUNTIES.map((entry) => (
@@ -56,19 +57,20 @@ export function LocationPickerModal({ open, onSelect, onRetryGps }: LocationPick
                   {entry.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
             <label htmlFor="place-select" className="text-sm font-medium text-foreground">
               Town / suburb
             </label>
-            <select
+            <Select
               id="place-select"
               value={placeName}
               disabled={!county}
               onChange={(e) => setPlaceName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-sm disabled:bg-muted/50"
+              className="mt-1 w-full"
+              aria-label="Town or suburb"
             >
               <option value="">Select town…</option>
               {county?.places.map((entry) => (
@@ -76,7 +78,7 @@ export function LocationPickerModal({ open, onSelect, onRetryGps }: LocationPick
                   {entry.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 

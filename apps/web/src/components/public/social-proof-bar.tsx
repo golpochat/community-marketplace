@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 
 import { communityService, type CommunityPublicStats } from '@/services/community.service';
 
@@ -17,33 +17,41 @@ export function SocialProofBar() {
 
   if (!stats) return null;
 
+  const items: Array<{ key: string; value: number; label: string }> = [];
+  if (stats.soldToday > 0) {
+    items.push({
+      key: 'sold',
+      value: stats.soldToday,
+      label: 'sold today',
+    });
+  }
+  if (stats.newListingsToday > 0) {
+    items.push({
+      key: 'listings',
+      value: stats.newListingsToday,
+      label: pluralize(stats.newListingsToday, 'new listing today', 'new listings today'),
+    });
+  }
+
+  // No vanity headcount. Hide the bar until there is real daily activity to show.
+  if (items.length === 0) return null;
+
   return (
     <section className="border-y border-primary/20 bg-primary/[0.07] py-5">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-2 px-4 text-center text-sm font-medium text-foreground sm:px-6 lg:px-8">
-        <span>
-          <strong className="text-lg font-bold text-primary">
-            {stats.memberCount.toLocaleString()}
-          </strong>
-          <span className="ml-1.5 text-muted-foreground">
-            {pluralize(stats.memberCount, 'community member')}
-          </span>
-        </span>
-        <span aria-hidden className="hidden h-4 w-px bg-border sm:inline" />
-        <span>
-          <strong className="text-lg font-bold text-primary">
-            {stats.soldToday.toLocaleString()}
-          </strong>
-          <span className="ml-1.5 text-muted-foreground">sold today</span>
-        </span>
-        <span aria-hidden className="hidden h-4 w-px bg-border sm:inline" />
-        <span>
-          <strong className="text-lg font-bold text-primary">
-            {stats.newListingsToday.toLocaleString()}
-          </strong>
-          <span className="ml-1.5 text-muted-foreground">
-            {pluralize(stats.newListingsToday, 'new listing today', 'new listings today')}
-          </span>
-        </span>
+        {items.map((item, index) => (
+          <Fragment key={item.key}>
+            {index > 0 ? (
+              <span aria-hidden className="hidden h-4 w-px bg-border sm:inline" />
+            ) : null}
+            <span>
+              <strong className="text-lg font-bold text-primary">
+                {item.value.toLocaleString()}
+              </strong>
+              <span className="ml-1.5 text-muted-foreground">{item.label}</span>
+            </span>
+          </Fragment>
+        ))}
       </div>
     </section>
   );
