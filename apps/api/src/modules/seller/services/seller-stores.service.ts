@@ -60,7 +60,7 @@ export class SellerStoresService {
 
     const storeId = crypto.randomUUID();
     const slug = await this.resolveUniqueSlug(
-      parsed.preferredSlug ? slugifyStoreName(parsed.preferredSlug) : buildStoreSlugFromName(parsed.name, storeId),
+      slugifyStoreName(parsed.preferredSlug?.trim() || parsed.name),
       storeId,
     );
 
@@ -92,7 +92,8 @@ export class SellerStoresService {
     if (parsed.preferredSlug) {
       slug = await this.resolveUniqueSlug(slugifyStoreName(parsed.preferredSlug), storeId);
     } else if (parsed.name && parsed.name.trim() !== existing.name) {
-      slug = await this.resolveUniqueSlug(buildStoreSlugFromName(parsed.name, storeId), storeId);
+      // Prefer a clean name slug; only append a short id when that slug is taken.
+      slug = await this.resolveUniqueSlug(slugifyStoreName(parsed.name), storeId);
     }
 
     const row = await this.prisma.store.update({
@@ -191,7 +192,9 @@ export class SellerStoresService {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const existing = await this.prisma.store.findUnique({ where: { slug: candidate } });
       if (!existing || existing.id === storeId) return candidate;
-      candidate = buildStoreSlugFromName(normalized, `${compactUuid(storeId)}${attempt}`);
+      const suffix =
+        attempt === 0 ? compactUuid(storeId) : `${compactUuid(storeId)}${attempt}`;
+      candidate = buildStoreSlugFromName(normalized, suffix);
     }
     throw new BadRequestException('Could not generate a unique store URL. Try a different name.');
   }
