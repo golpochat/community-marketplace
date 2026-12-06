@@ -23,7 +23,7 @@ import { matchIrelandCounty } from '@/lib/ireland-locations';
 import { getPublicStorefrontPath } from '@/lib/storefront-path';
 import { sellerService } from '@/services/marketplace.service';
 
-import { SellerStoreSlotPanel } from './seller-store-slot-panel';
+import { AddStorefrontWizard } from './add-storefront-wizard';
 import {
   mergeStoreContact,
   mergeStoreOpeningHours,
@@ -74,7 +74,6 @@ export function SellerStorefrontSettings({
   const [contact, setContact] = useState<StoreContactSettings>(mergeStoreContact());
   const [openingHours, setOpeningHours] = useState<StoreOpeningHours>(mergeStoreOpeningHours());
   const [policies, setPolicies] = useState<StorePolicy>(mergeStorePolicies());
-  const [showCreateForm, setShowCreateForm] = useState(false);
   const [createName, setCreateName] = useState('');
   const [createDescription, setCreateDescription] = useState('');
   const [createLocation, setCreateLocation] = useState('');
@@ -82,6 +81,7 @@ export function SellerStorefrontSettings({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<'profile' | 'details' | 'promote'>('profile');
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   const activeStore = useMemo(
     () => stores.find((store) => store.id === activeStoreId) ?? null,
@@ -124,11 +124,11 @@ export function SellerStorefrontSettings({
 
   const selectStore = useCallback((storeId: string) => {
     setActiveStoreId(storeId);
-    setShowCreateForm(false);
+    setWizardOpen(false);
     setError(null);
   }, []);
 
-  const handleCreate = useCallback(async () => {
+  const handleFirstStoreCreate = useCallback(async () => {
     if (!createName.trim()) return;
     const county = matchIrelandCounty(createLocation);
     if (!county) {
@@ -145,7 +145,6 @@ export function SellerStorefrontSettings({
       });
       setStores((current) => [...current, created]);
       setActiveStoreId(created.id);
-      setShowCreateForm(false);
       setCreateName('');
       setCreateDescription('');
       setCreateLocation('');
@@ -157,6 +156,11 @@ export function SellerStorefrontSettings({
       setCreating(false);
     }
   }, [createDescription, createLocation, createName, feedback, onSaved]);
+
+  const openAddStorefrontWizard = useCallback(() => {
+    setError(null);
+    setWizardOpen(true);
+  }, []);
 
   const handleSave = useCallback(async () => {
     if (!activeStore) return;
@@ -201,6 +205,7 @@ export function SellerStorefrontSettings({
   const atStoreSlotCap = Boolean(
     limits && !canAddStore && limits.storeCount >= limits.storeSlotLimit,
   );
+  const canOpenAddWizard = canAddStore || atStoreSlotCap;
   const tabItems = useMemo(
     () => [
       { id: 'profile', label: 'Profile' },
@@ -209,21 +214,6 @@ export function SellerStorefrontSettings({
     ],
     [],
   );
-
-  const focusAdditionalStorefronts = useCallback(() => {
-    const el = document.getElementById('additional-storefronts');
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    el.classList.add('ring-2', 'ring-[hsl(var(--dashboard-accent))]', 'ring-offset-2', 'rounded-xl');
-    window.setTimeout(() => {
-      el.classList.remove(
-        'ring-2',
-        'ring-[hsl(var(--dashboard-accent))]',
-        'ring-offset-2',
-        'rounded-xl',
-      );
-    }, 1600);
-  }, []);
 
   if (!stores.length) {
     return (
@@ -275,15 +265,34 @@ export function SellerStorefrontSettings({
                 !matchIrelandCounty(createLocation) ||
                 limits?.canCreateStore === false
               }
-              onClick={() => void handleCreate()}
+              onClick={() => void handleFirstStoreCreate()}
             >
               {creating ? 'Creating…' : 'Create storefront'}
             </Button>
           </div>
         </Card>
         {limits && !limits.canCreateStore && limits.requiresVerification === false && (
-          <SellerStoreSlotPanel onUpdated={() => onSaved?.()} />
+          <Card title="Need another storefront?">
+            <p className="mb-4 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+              Unlock a paid storefront slot, then name your new shop in one guided flow.
+            </p>
+            <Button type="button" onClick={openAddStorefrontWizard}>
+              Unlock and add storefront
+            </Button>
+          </Card>
         )}
+        <AddStorefrontWizard
+          open={wizardOpen}
+          needsUnlock
+          onClose={() => setWizardOpen(false)}
+          onUnlocked={() => onSaved?.()}
+          onCreated={(created) => {
+            setStores((current) => [...current, created]);
+            setActiveStoreId(created.id);
+            feedback.success('Storefront created');
+            onSaved?.();
+          }}
+        />
       </div>
     );
   }
@@ -300,246 +309,174 @@ export function SellerStorefrontSettings({
         <div className="flex flex-wrap items-end gap-3">
           <DashboardSectionTabs
             items={storeTabs}
-            activeId={showCreateForm ? '' : (activeStoreId ?? '')}
+            activeId={activeStoreId ?? ''}
             onChange={selectStore}
             variant="nested"
             className="min-w-0 flex-1"
           />
-          {canAddStore ? (
+          {canOpenAddWizard ? (
             <Button
               type="button"
               variant="outline"
               className="shrink-0"
-              onClick={() => {
-                setShowCreateForm(true);
-                setError(null);
-              }}
+              onClick={openAddStorefrontWizard}
             >
               + Add storefront
-            </Button>
-          ) : atStoreSlotCap ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="shrink-0"
-              onClick={focusAdditionalStorefronts}
-            >
-              Unlock another
             </Button>
           ) : null}
         </div>
 
         <div className="mt-6 border-t border-[hsl(var(--dashboard-sidebar-border))] pt-6">
-          {showCreateForm && canAddStore ? (
-            <div className="space-y-4">
-              <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">New storefront</p>
-              <div>
-                <Label htmlFor="add-store-name">Store name</Label>
-                <Input
-                  id="add-store-name"
-                  value={createName}
-                  onChange={(e) => setCreateName(e.target.value)}
-                  placeholder="e.g. Second brand"
-                />
-              </div>
-              <div>
-                <Label htmlFor="add-store-description">Store description</Label>
-                <textarea
-                  id="add-store-description"
-                  rows={3}
-                  value={createDescription}
-                  onChange={(e) => setCreateDescription(e.target.value)}
-                  className={TEXTAREA_CLASSES}
-                />
-              </div>
-              <IrelandCountySelect
-                id="add-store-location"
-                label="Store county"
-                value={createLocation}
-                onChange={setCreateLocation}
-                disabled={creating}
-                required
-                hint="Used as the default county when you create listings."
-              />
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  disabled={
-                    creating ||
-                    !createName.trim() ||
-                    !matchIrelandCounty(createLocation)
-                  }
-                  onClick={() => void handleCreate()}
-                >
-                  {creating ? 'Creating…' : 'Create storefront'}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={creating}
-                  onClick={() => {
-                    setShowCreateForm(false);
-                    setCreateName('');
-                    setCreateDescription('');
-                    setCreateLocation('');
-                  }}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          ) : (
-            activeStore && (
-              <div className="space-y-6 pb-24">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
-                    {activeStore.isPrimary ? 'Primary storefront' : 'Storefront'}
-                    <span className="mx-1.5 text-[hsl(var(--dashboard-sidebar-muted))]">·</span>
-                    <span className="text-[hsl(var(--dashboard-main-fg))]">{activeStore.name}</span>
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <ShareStorefrontButton
-                      slug={activeStore.slug}
-                      name={name.trim() || activeStore.name}
-                      description={description.trim() || activeStore.description}
-                      location={location.trim() || activeStore.location}
-                      linkPreview={{
-                        title: name.trim() || activeStore.name,
-                        description:
-                          description.trim() ||
-                          activeStore.description ||
-                          location.trim() ||
-                          activeStore.location ||
-                          'Shop on SellNearby',
-                        imageUrl: activeStore.bannerUrl || activeStore.logoUrl,
-                      }}
-                      variant="outline"
-                      size="sm"
-                      label="Share"
-                    />
-                    <Link
-                      href={getPublicStorefrontPath(activeStore.slug)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="shrink-0 text-sm font-medium text-[hsl(var(--dashboard-accent))] hover:underline"
-                    >
-                      View public storefront →
-                    </Link>
-                  </div>
+          {activeStore && (
+            <div className="space-y-6 pb-24">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+                  {activeStore.isPrimary ? 'Primary storefront' : 'Storefront'}
+                  <span className="mx-1.5 text-[hsl(var(--dashboard-sidebar-muted))]">·</span>
+                  <span className="text-[hsl(var(--dashboard-main-fg))]">{activeStore.name}</span>
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ShareStorefrontButton
+                    slug={activeStore.slug}
+                    name={name.trim() || activeStore.name}
+                    description={description.trim() || activeStore.description}
+                    location={location.trim() || activeStore.location}
+                    linkPreview={{
+                      title: name.trim() || activeStore.name,
+                      description:
+                        description.trim() ||
+                        activeStore.description ||
+                        location.trim() ||
+                        activeStore.location ||
+                        'Shop on SellNearby',
+                      imageUrl: activeStore.bannerUrl || activeStore.logoUrl,
+                    }}
+                    variant="outline"
+                    size="sm"
+                    label="Share"
+                  />
+                  <Link
+                    href={getPublicStorefrontPath(activeStore.slug)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 text-sm font-medium text-[hsl(var(--dashboard-accent))] hover:underline"
+                  >
+                    View public storefront →
+                  </Link>
                 </div>
-
-                <DashboardSectionTabs
-                  items={tabItems}
-                  activeId={tab}
-                  onChange={(next) => setTab(next as typeof tab)}
-                  variant="nested"
-                />
-
-                {tab === 'profile' && (
-                  <div className="space-y-4">
-                    <StoreBannerUpload
-                      bannerUrl={activeStore.bannerUrl}
-                      storeId={activeStore.id}
-                      onUpdated={(bannerUrl) => {
-                        setStores((current) =>
-                          current.map((store) =>
-                            store.id === activeStore.id ? { ...store, bannerUrl } : store,
-                          ),
-                        );
-                        setError(null);
-                        feedback.success('Storefront banner updated');
-                        onSaved?.();
-                      }}
-                    />
-
-                    <StoreLogoUpload
-                      logoUrl={activeStore.logoUrl}
-                      storeName={activeStore.name}
-                      storeId={activeStore.id}
-                      onUpdated={(logoUrl) => {
-                        setStores((current) =>
-                          current.map((store) =>
-                            store.id === activeStore.id ? { ...store, logoUrl } : store,
-                          ),
-                        );
-                        setError(null);
-                        feedback.success('Store logo updated');
-                        onSaved?.();
-                      }}
-                    />
-
-                    <div>
-                      <Label htmlFor="storefront-name">Store name</Label>
-                      <Input
-                        id="storefront-name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="storefront-bio">Store description</Label>
-                      <textarea
-                        id="storefront-bio"
-                        rows={3}
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        className={TEXTAREA_CLASSES}
-                      />
-                    </div>
-
-                    <IrelandCountySelect
-                      id="storefront-location"
-                      label="Store county"
-                      value={location}
-                      onChange={setLocation}
-                      disabled={saving}
-                      required
-                      hint="Used as the default county when you create listings."
-                    />
-
-                    <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                      Public URL: /store/{activeStore.slug}
-                    </p>
-                  </div>
-                )}
-
-                {tab === 'details' && (
-                  <div className="space-y-4">
-                    <StorePublicDetailsForm
-                      contact={contact}
-                      openingHours={openingHours}
-                      policies={policies}
-                      onContactChange={setContact}
-                      onOpeningHoursChange={setOpeningHours}
-                      onPoliciesChange={setPolicies}
-                    />
-                  </div>
-                )}
-
-                {tab === 'promote' && (
-                  <div className="space-y-4">
-                    <StoreMarketingHub
-                      store={activeStore}
-                      name={name}
-                      description={description}
-                      location={location}
-                      onAcceptName={setName}
-                      onAcceptDescription={setDescription}
-                      onBannerApplied={(bannerUrl) => {
-                        setStores((current) =>
-                          current.map((store) =>
-                            store.id === activeStore.id ? { ...store, bannerUrl } : store,
-                          ),
-                        );
-                        feedback.success('Shop banner applied to storefront');
-                        onSaved?.();
-                      }}
-                    />
-                  </div>
-                )}
               </div>
-            )
+
+              <DashboardSectionTabs
+                items={tabItems}
+                activeId={tab}
+                onChange={(next) => setTab(next as typeof tab)}
+                variant="nested"
+              />
+
+              {tab === 'profile' && (
+                <div className="space-y-4">
+                  <StoreBannerUpload
+                    bannerUrl={activeStore.bannerUrl}
+                    storeId={activeStore.id}
+                    onUpdated={(bannerUrl) => {
+                      setStores((current) =>
+                        current.map((store) =>
+                          store.id === activeStore.id ? { ...store, bannerUrl } : store,
+                        ),
+                      );
+                      setError(null);
+                      feedback.success('Storefront banner updated');
+                      onSaved?.();
+                    }}
+                  />
+
+                  <StoreLogoUpload
+                    logoUrl={activeStore.logoUrl}
+                    storeName={activeStore.name}
+                    storeId={activeStore.id}
+                    onUpdated={(logoUrl) => {
+                      setStores((current) =>
+                        current.map((store) =>
+                          store.id === activeStore.id ? { ...store, logoUrl } : store,
+                        ),
+                      );
+                      setError(null);
+                      feedback.success('Store logo updated');
+                      onSaved?.();
+                    }}
+                  />
+
+                  <div>
+                    <Label htmlFor="storefront-name">Store name</Label>
+                    <Input
+                      id="storefront-name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="storefront-bio">Store description</Label>
+                    <textarea
+                      id="storefront-bio"
+                      rows={3}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className={TEXTAREA_CLASSES}
+                    />
+                  </div>
+
+                  <IrelandCountySelect
+                    id="storefront-location"
+                    label="Store county"
+                    value={location}
+                    onChange={setLocation}
+                    disabled={saving}
+                    required
+                    hint="Used as the default county when you create listings."
+                  />
+
+                  <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                    Public URL: /store/{activeStore.slug}
+                  </p>
+                </div>
+              )}
+
+              {tab === 'details' && (
+                <div className="space-y-4">
+                  <StorePublicDetailsForm
+                    contact={contact}
+                    openingHours={openingHours}
+                    policies={policies}
+                    onContactChange={setContact}
+                    onOpeningHoursChange={setOpeningHours}
+                    onPoliciesChange={setPolicies}
+                  />
+                </div>
+              )}
+
+              {tab === 'promote' && (
+                <div className="space-y-4">
+                  <StoreMarketingHub
+                    store={activeStore}
+                    name={name}
+                    description={description}
+                    location={location}
+                    onAcceptName={setName}
+                    onAcceptDescription={setDescription}
+                    onBannerApplied={(bannerUrl) => {
+                      setStores((current) =>
+                        current.map((store) =>
+                          store.id === activeStore.id ? { ...store, bannerUrl } : store,
+                        ),
+                      );
+                      feedback.success('Shop banner applied to storefront');
+                      onSaved?.();
+                    }}
+                  />
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -548,9 +485,20 @@ export function SellerStorefrontSettings({
         )}
       </Card>
 
-      {atStoreSlotCap ? <SellerStoreSlotPanel onUpdated={() => onSaved?.()} /> : null}
+      <AddStorefrontWizard
+        open={wizardOpen}
+        needsUnlock={atStoreSlotCap}
+        onClose={() => setWizardOpen(false)}
+        onUnlocked={() => onSaved?.()}
+        onCreated={(created) => {
+          setStores((current) => [...current, created]);
+          setActiveStoreId(created.id);
+          feedback.success('Storefront created');
+          onSaved?.();
+        }}
+      />
 
-      {activeStore && !showCreateForm ? (
+      {activeStore ? (
         <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[hsl(var(--dashboard-sidebar-border))] bg-background/90 backdrop-blur-lg">
           <div className="mx-auto flex max-w-2xl items-center justify-end gap-3 px-4 py-3">
             <Button

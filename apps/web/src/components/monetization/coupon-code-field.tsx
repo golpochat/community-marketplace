@@ -16,7 +16,8 @@ export function CouponCodeField({
 }: CouponCodeFieldProps) {
   return (
     <label className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]" htmlFor={id}>
-      Coupon code <span className="font-normal text-[hsl(var(--dashboard-sidebar-muted))]">(optional)</span>
+      Have a coupon?{' '}
+      <span className="font-normal text-[hsl(var(--dashboard-sidebar-muted))]">(optional)</span>
       <input
         id={id}
         type="text"
@@ -29,7 +30,7 @@ export function CouponCodeField({
         className="mt-1.5 w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-3 py-2 text-sm uppercase tracking-wide text-[hsl(var(--dashboard-main-fg))] disabled:opacity-60"
       />
       <span className="mt-1 block text-xs font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
-        Applies to this paid product only — not the seller service fee on card sales.
+        Optional — applied when you pay. Does not change the seller service fee on card sales.
       </span>
     </label>
   );

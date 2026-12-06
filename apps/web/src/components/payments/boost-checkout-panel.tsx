@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 
@@ -136,6 +136,14 @@ export function BoostCheckoutPanel({
   confirmLabel,
 }: BoostCheckoutPanelProps) {
   const creditsOnly = !intent.clientSecret || (intent.amountDue != null && intent.amountDue <= 0);
+  const autoCompletedRef = useRef(false);
+
+  // Free / coupon / credits-only purchases are already fulfilled — continue without a dead-end Done click.
+  useEffect(() => {
+    if (!creditsOnly || autoCompletedRef.current) return;
+    autoCompletedRef.current = true;
+    onSuccess();
+  }, [creditsOnly, onSuccess]);
 
   if (creditsOnly) {
     const coveredByCredits =
@@ -145,15 +153,8 @@ export function BoostCheckoutPanel({
         <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
           {coveredByCredits
             ? `Paid with €${intent.creditsApplied!.toFixed(2)} SellNearby Credit. No card charge.`
-            : 'Coupon applied — unlocked with no card charge.'}
+            : 'Coupon applied — unlocked with no card charge. Continuing…'}
         </p>
-        <button
-          type="button"
-          onClick={onSuccess}
-          className="rounded-lg bg-[hsl(var(--dashboard-accent))] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
-        >
-          Done
-        </button>
       </div>
     );
   }
