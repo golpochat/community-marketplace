@@ -151,18 +151,27 @@ export function Header() {
                 </>
               ) : (
                 <>
-                  {!onLoginPage ? (
-                    <Link href={WEB_APP_ROUTES.login} className={NAV_LINK_CLASS}>
-                      Sign in
-                    </Link>
-                  ) : null}
-                  {!onRegisterPage ? (
-                    <Link href={WEB_APP_ROUTES.register}>
-                      <span className="btn-brand-accent inline-flex h-10 items-center px-5">
-                        Join free
-                      </span>
-                    </Link>
-                  ) : null}
+                  <Link
+                    href={WEB_APP_ROUTES.login}
+                    className={cn(
+                      NAV_LINK_CLASS,
+                      onLoginPage &&
+                        "font-semibold text-primary after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary",
+                    )}
+                    aria-current={onLoginPage ? "page" : undefined}
+                  >
+                    Sign in
+                  </Link>
+                  <Link href={WEB_APP_ROUTES.register}>
+                    <span
+                      className={cn(
+                        "btn-brand-accent inline-flex h-10 items-center px-5",
+                        onRegisterPage && "ring-2 ring-primary/30 ring-offset-2",
+                      )}
+                    >
+                      Join free
+                    </span>
+                  </Link>
                 </>
               )}
             </div>
@@ -191,8 +200,6 @@ export function Header() {
         showSellCta={!hasAuthState || showMemberListCta}
         sellCtaLabel={showMemberListCta ? "List an item" : "Sell"}
         onSignOut={handleSignOut}
-        hideSignIn={onLoginPage}
-        hideJoin={onRegisterPage}
       />
     </>
   );

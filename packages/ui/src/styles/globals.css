@@ -57,6 +57,11 @@
     @apply border-border;
   }
 
+  /* Reserve scrollbar space so sticky headers don't jump between short/long pages. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
   }
