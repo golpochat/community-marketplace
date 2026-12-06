@@ -253,7 +253,9 @@ export interface BoostIntentResponse {
 
 export interface FeaturedIntentResponse {
   purchase: PlatformPurchase;
-  clientSecret: string;
+  /** Null when a coupon covers the full price (no Stripe step). */
+  clientSecret: string | null;
+  amountDue?: number;
 }
 
 export interface FastTrackIntentResponse {
@@ -377,7 +379,9 @@ export interface GrowthPackCatalogResponse {
 
 export interface GrowthPackIntentResponse {
   purchase: PlatformPurchase;
-  clientSecret: string;
+  /** Null when a coupon covers the full price (no Stripe step). */
+  clientSecret: string | null;
+  amountDue?: number;
 }
 
 export type AiCreditPackSku = 'ai_credit_2' | 'ai_credit_5' | 'ai_credit_10';
@@ -400,7 +404,9 @@ export interface AiCreditPackCatalogResponse {
 
 export interface AiCreditPackIntentResponse {
   purchase: PlatformPurchase;
-  clientSecret: string;
+  /** Null when a coupon covers the full price (no Stripe step). */
+  clientSecret: string | null;
+  amountDue?: number;
 }
 
 export interface FeaturedStoreCatalogOption {
@@ -429,7 +435,9 @@ export interface FeaturedStoreCatalogResponse {
 
 export interface FeaturedStoreIntentResponse {
   purchase: PlatformPurchase;
-  clientSecret: string;
+  /** Null when a coupon covers the full price (no Stripe step). */
+  clientSecret: string | null;
+  amountDue?: number;
 }
 
 export interface FeaturedStoreSummary {

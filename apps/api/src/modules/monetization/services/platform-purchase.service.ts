@@ -325,9 +325,25 @@ export class PlatformPurchaseService {
           priceAtPurchase: amount,
           basePrice: catalog.option.amount,
           ...this.couponMetadata(couponQuote),
+          amountChargedCard: amount,
+          paymentMix: amount <= 0 ? 'coupon' : 'card',
         },
       },
     });
+
+    if (amount <= 0) {
+      const result = await this.completeCreditsOnlyPurchase({
+        purchaseId: purchase.id,
+        sellerId,
+        creditsApplied: 0,
+        fulfill: (id) => this.growthPackFulfillment.fulfillGrowthPack(id),
+      });
+      return {
+        purchase: result.purchase,
+        clientSecret: null,
+        amountDue: 0,
+      };
+    }
 
     const { providerPaymentId, clientSecret } = await this.createStripeIntent(
       amount,
@@ -348,6 +364,7 @@ export class PlatformPurchaseService {
     return {
       purchase: mapPlatformPurchase(updated),
       clientSecret,
+      amountDue: amount,
     };
   }
 
@@ -425,9 +442,25 @@ export class PlatformPurchaseService {
           priceAtPurchase: amount,
           basePrice: option.amount,
           ...this.couponMetadata(couponQuote),
+          amountChargedCard: amount,
+          paymentMix: amount <= 0 ? 'coupon' : 'card',
         },
       },
     });
+
+    if (amount <= 0) {
+      const result = await this.completeCreditsOnlyPurchase({
+        purchaseId: purchase.id,
+        sellerId,
+        creditsApplied: 0,
+        fulfill: (id) => this.growthPackFulfillment.fulfillAiCreditPack(id),
+      });
+      return {
+        purchase: result.purchase,
+        clientSecret: null,
+        amountDue: 0,
+      };
+    }
 
     const { providerPaymentId, clientSecret } = await this.createStripeIntent(
       amount,
@@ -448,6 +481,7 @@ export class PlatformPurchaseService {
     return {
       purchase: mapPlatformPurchase(updated),
       clientSecret,
+      amountDue: amount,
     };
   }
 
@@ -503,9 +537,25 @@ export class PlatformPurchaseService {
           priceAtPurchase: amount,
           basePrice: option.price,
           ...this.couponMetadata(couponQuote),
+          amountChargedCard: amount,
+          paymentMix: amount <= 0 ? 'coupon' : 'card',
         },
       },
     });
+
+    if (amount <= 0) {
+      const result = await this.completeCreditsOnlyPurchase({
+        purchaseId: purchase.id,
+        sellerId,
+        creditsApplied: 0,
+        fulfill: (id) => this.featuredFulfillment.fulfillFeaturedSlot(id),
+      });
+      return {
+        purchase: result.purchase,
+        clientSecret: null,
+        amountDue: 0,
+      };
+    }
 
     const { providerPaymentId, clientSecret } = await this.createStripeIntent(
       amount,
@@ -529,6 +579,7 @@ export class PlatformPurchaseService {
     return {
       purchase: mapPlatformPurchase(updated),
       clientSecret,
+      amountDue: amount,
     };
   }
 
@@ -580,9 +631,25 @@ export class PlatformPurchaseService {
           priceAtPurchase: amount,
           basePrice: catalog.option.amount,
           ...this.couponMetadata(couponQuote),
+          amountChargedCard: amount,
+          paymentMix: amount <= 0 ? 'coupon' : 'card',
         },
       },
     });
+
+    if (amount <= 0) {
+      const result = await this.completeCreditsOnlyPurchase({
+        purchaseId: purchase.id,
+        sellerId,
+        creditsApplied: 0,
+        fulfill: (id) => this.featuredStoreFulfillment.fulfillFeaturedStore(id),
+      });
+      return {
+        purchase: result.purchase,
+        clientSecret: null,
+        amountDue: 0,
+      };
+    }
 
     const { providerPaymentId, clientSecret } = await this.createStripeIntent(
       amount,
@@ -604,6 +671,7 @@ export class PlatformPurchaseService {
     return {
       purchase: mapPlatformPurchase(updated),
       clientSecret,
+      amountDue: amount,
     };
   }
 
