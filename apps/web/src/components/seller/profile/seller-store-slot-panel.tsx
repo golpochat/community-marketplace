@@ -13,6 +13,7 @@ import {
   CouponCodeField,
   couponCodePayload,
 } from '@/components/monetization/coupon-code-field';
+import { userFacingErrorMessage } from '@/lib/user-facing-error';
 import { monetizationService } from '@/services/monetization.service';
 
 interface SellerStoreSlotPanelProps {
@@ -39,7 +40,12 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load store slot options');
+          setError(
+            userFacingErrorMessage(
+              err,
+              'We could not load storefront unlock options. Please refresh and try again.',
+            ),
+          );
         }
       })
       .finally(() => {
@@ -76,7 +82,12 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
       });
       setIntent(response);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to start checkout');
+      setError(
+        userFacingErrorMessage(
+          err,
+          'We could not start the storefront unlock. Check your coupon code or try again.',
+        ),
+      );
       setSelectedSku(null);
     } finally {
       setCheckoutLoading(false);
@@ -134,7 +145,8 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
               <div>
                 <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">{option.label}</p>
                 <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                  Unlocks up to {catalog.storeSlotLimit + option.slotsGranted} storefront
+                  Raises your limit to{' '}
+                  {catalog.storeSlotLimit + option.slotsGranted} storefront
                   {catalog.storeSlotLimit + option.slotsGranted === 1 ? '' : 's'}
                 </p>
               </div>

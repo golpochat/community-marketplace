@@ -290,7 +290,9 @@ export interface PriorityMessageIntentResponse {
 
 export interface StoreSlotIntentResponse {
   purchase: PlatformPurchase;
-  clientSecret: string;
+  clientSecret: string | null;
+  /** Present when fulfilled without a card charge (coupon / free). */
+  amountDue?: number;
 }
 
 export interface BuyerStatementIntentResponse {

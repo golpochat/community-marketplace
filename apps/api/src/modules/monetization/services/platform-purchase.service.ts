@@ -1114,9 +1114,26 @@ export class PlatformPurchaseService {
           priceAtPurchase: amount,
           basePrice: baseAmount,
           ...this.couponMetadata(couponQuote),
+          amountChargedCard: amount,
+          paymentMix: amount <= 0 ? 'coupon' : 'card',
         },
       },
     });
+
+    // 100% coupons (and other zero totals) cannot create a Stripe PaymentIntent.
+    if (amount <= 0) {
+      const result = await this.completeCreditsOnlyPurchase({
+        purchaseId: purchase.id,
+        sellerId,
+        creditsApplied: 0,
+        fulfill: (id) => this.storeSlotFulfillment.fulfillStoreSlot(id),
+      });
+      return {
+        purchase: result.purchase,
+        clientSecret: null,
+        amountDue: 0,
+      };
+    }
 
     const { providerPaymentId, clientSecret } = await this.createStripeIntent(
       amount,
@@ -1137,6 +1154,7 @@ export class PlatformPurchaseService {
     return {
       purchase: mapPlatformPurchase(updated),
       clientSecret,
+      amountDue: amount,
     };
   }
 
@@ -1436,17 +1454,39 @@ export class PlatformPurchaseService {
   ) {
     const stripe = this.stripeConnect.getStripeClient();
     const normalizedCurrency = currency.toLowerCase();
+    const amountCents = Math.round(amount * 100);
+
+    if (amountCents <= 0) {
+      throw new BadRequestException(
+        'This purchase is already covered (coupon or credit). No card payment is needed.',
+      );
+    }
 
     if (stripe) {
-      const intent = await stripe.paymentIntents.create({
-        amount: Math.round(amount * 100),
-        currency: normalizedCurrency,
-        metadata,
-      });
-      return {
-        providerPaymentId: intent.id,
-        clientSecret: intent.client_secret ?? '',
-      };
+      try {
+        const intent = await stripe.paymentIntents.create({
+          amount: amountCents,
+          currency: normalizedCurrency,
+          metadata,
+        });
+        return {
+          providerPaymentId: intent.id,
+          clientSecret: intent.client_secret ?? '',
+        };
+      } catch (error) {
+        const stripeMessage =
+          error &&
+          typeof error === 'object' &&
+          'message' in error &&
+          typeof (error as { message: unknown }).message === 'string'
+            ? (error as { message: string }).message.trim()
+            : '';
+        throw new BadRequestException(
+          stripeMessage && !/stripe|api[_ ]?key|secret/i.test(stripeMessage)
+            ? stripeMessage
+            : 'We could not start card payment. Please try again in a moment.',
+        );
+      }
     }
 
     return {
@@ -1501,11 +1541,18 @@ export class PlatformPurchaseService {
     const existing = await this.prisma.platformPurchase.findUniqueOrThrow({
       where: { id: input.purchaseId },
     });
+    const existingMeta = (existing.metadata ?? {}) as Record<string, unknown>;
+    const paymentMix =
+      input.creditsApplied > 0
+        ? 'credits'
+        : existingMeta.couponCode
+          ? 'coupon'
+          : 'free';
     const meta = {
-      ...((existing.metadata ?? {}) as Record<string, unknown>),
-      creditsDebited: true,
+      ...existingMeta,
+      creditsDebited: input.creditsApplied > 0,
       amountChargedCard: 0,
-      paymentMix: 'credits',
+      paymentMix,
     };
     await this.prisma.platformPurchase.update({
       where: { id: input.purchaseId },
@@ -1516,7 +1563,11 @@ export class PlatformPurchaseService {
       const ok = await input.fulfill(input.purchaseId);
       if (!ok) {
         await this.refundCreditsForPurchaseIfNeeded(input.purchaseId);
-        throw new BadRequestException('Could not complete purchase with credits');
+        throw new BadRequestException(
+          input.creditsApplied > 0
+            ? 'Could not complete purchase with credits'
+            : 'Could not complete this free unlock. Please try again.',
+        );
       }
     } catch (error) {
       await this.refundCreditsForPurchaseIfNeeded(input.purchaseId);

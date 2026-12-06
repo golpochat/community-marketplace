@@ -138,13 +138,15 @@ export function BoostCheckoutPanel({
   const creditsOnly = !intent.clientSecret || (intent.amountDue != null && intent.amountDue <= 0);
 
   if (creditsOnly) {
+    const coveredByCredits =
+      intent.creditsApplied != null && intent.creditsApplied > 0;
     return (
       <div className="space-y-3">
-        {intent.creditsApplied != null && intent.creditsApplied > 0 && (
-          <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
-            Paid with €{intent.creditsApplied.toFixed(2)} SellNearby Credit. No card charge.
-          </p>
-        )}
+        <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+          {coveredByCredits
+            ? `Paid with €${intent.creditsApplied!.toFixed(2)} SellNearby Credit. No card charge.`
+            : 'Coupon applied — unlocked with no card charge.'}
+        </p>
         <button
           type="button"
           onClick={onSuccess}
