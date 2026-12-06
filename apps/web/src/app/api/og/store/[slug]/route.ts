@@ -118,22 +118,22 @@ export async function GET(_request: Request, context: RouteContext) {
       .jpeg({ quality: 90, mozjpeg: true })
       .toBuffer();
 
-    const composites: sharp.OverlayOptions[] = [
+    const composites = [
       {
         input: nameBarSvg(store.name, Boolean(logoBuffer)),
         top: OG_HEIGHT - BAR_HEIGHT,
         left: 0,
       },
+      ...(logoBuffer
+        ? [
+            {
+              input: await prepareLogo(logoBuffer),
+              top: OG_HEIGHT - BAR_HEIGHT + Math.round((BAR_HEIGHT - LOGO_SIZE) / 2),
+              left: 24,
+            },
+          ]
+        : []),
     ];
-
-    if (logoBuffer) {
-      const logo = await prepareLogo(logoBuffer);
-      composites.push({
-        input: logo,
-        top: OG_HEIGHT - BAR_HEIGHT + Math.round((BAR_HEIGHT - LOGO_SIZE) / 2),
-        left: 24,
-      });
-    }
 
     output = await compressJpeg(await sharp(background).composite(composites).toBuffer());
   } else if (logoBuffer) {
