@@ -76,6 +76,14 @@ export const VEHICLE_ENGINE_SIZES = [
   0.6, 0.8, 1.0, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.5, 3.0, 3.5, 4.0,
 ] as const;
 
+export const VEHICLE_TRIMS = [
+  'Base',
+  'Sport',
+  'Premium',
+  'Limited',
+  'Executive',
+] as const;
+
 export const VEHICLE_BODY_TYPES = [
   'Hatchback',
   'Saloon',

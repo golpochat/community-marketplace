@@ -85,6 +85,8 @@ export interface ListingVehicleAttributes {
   model?: string;
   year?: number;
   bodyType?: string;
+  /** Seller-chosen trim, such as Sport or Premium. Cars only. */
+  trim?: string;
   color?: string;
   engineSize?: number;
   fuelType?: string;
@@ -97,6 +99,10 @@ export interface ListingVehicleAttributes {
   vin?: string;
   nctExpiry?: string;
   roadTaxExpiry?: string;
+  /** NCT and road tax are still current; the buyer needs their own insurance. */
+  readyToDrive?: boolean;
+  /** Seller states the car can be used as a taxi. Not a taxi licence. */
+  suitableForTaxi?: boolean;
   owners?: number;
   auctionGrade?: string;
   isHybrid?: boolean;

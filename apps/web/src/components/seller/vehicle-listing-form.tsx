@@ -25,6 +25,7 @@ import {
   TITLE_AMEND_MIN_SIMILARITY,
   buildVehicleDisplayTitle,
   listingTitleSimilarity,
+  vehicleReadyToDriveAllowed,
 } from "@community-marketplace/utils";
 
 import { DeliveryPreviewModal } from "@/components/seller/DeliveryPreviewModal";
@@ -84,6 +85,7 @@ import {
   VEHICLE_MAKES,
   VEHICLE_SEATS,
   VEHICLE_TRANSMISSIONS,
+  VEHICLE_TRIMS,
   buildVehicleListingTitle,
   modelsForMake,
   vehicleYearOptions,
@@ -124,6 +126,7 @@ export interface VehicleFormData {
   model: string;
   year: string;
   bodyType: string;
+  trim: string;
   color: string;
   engineSize: string;
   fuelType: string;
@@ -136,6 +139,8 @@ export interface VehicleFormData {
   vin: string;
   nctExpiry: string;
   roadTaxExpiry: string;
+  readyToDrive: boolean;
+  suitableForTaxi: boolean;
   owners: string;
   auctionGrade: string;
   condition: ListingCondition | "";
@@ -160,6 +165,7 @@ const INITIAL: VehicleFormData = {
   model: "",
   year: "",
   bodyType: "",
+  trim: "",
   color: "",
   engineSize: "",
   fuelType: "",
@@ -172,6 +178,8 @@ const INITIAL: VehicleFormData = {
   vin: "",
   nctExpiry: "",
   roadTaxExpiry: "",
+  readyToDrive: false,
+  suitableForTaxi: false,
   owners: "",
   auctionGrade: "",
   condition: "",
@@ -970,6 +978,16 @@ export function VehicleListingForm({
             emptyLabel="Select colour"
             customPlaceholder="Enter colour"
           />
+          <VehicleHybridSelect
+            id="trim"
+            label="Trim"
+            value={data.trim}
+            options={VEHICLE_TRIMS}
+            onChange={(trim) => update({ trim })}
+            disabled={disabled}
+            emptyLabel="Select trim"
+            customPlaceholder="Enter trim, such as GR Sport"
+          />
           {titleAmendRequired && liveTitle ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-active)/0.25)] p-3">
@@ -1137,7 +1155,15 @@ export function VehicleListingForm({
                 id="nctExpiry"
                 type="month"
                 value={data.nctExpiry}
-                onChange={(e) => update({ nctExpiry: e.target.value })}
+                onChange={(e) => {
+                  const nctExpiry = e.target.value;
+                  update({
+                    nctExpiry,
+                    readyToDrive: vehicleReadyToDriveAllowed(nctExpiry, data.roadTaxExpiry)
+                      ? data.readyToDrive
+                      : false,
+                  });
+                }}
                 disabled={disabled}
               />
             </div>
@@ -1147,11 +1173,27 @@ export function VehicleListingForm({
                 id="roadTaxExpiry"
                 type="month"
                 value={data.roadTaxExpiry}
-                onChange={(e) => update({ roadTaxExpiry: e.target.value })}
+                onChange={(e) => {
+                  const roadTaxExpiry = e.target.value;
+                  update({
+                    roadTaxExpiry,
+                    readyToDrive: vehicleReadyToDriveAllowed(data.nctExpiry, roadTaxExpiry)
+                      ? data.readyToDrive
+                      : false,
+                  });
+                }}
                 disabled={disabled}
               />
             </div>
           </div>
+          <VehicleReadinessFields
+            readyToDrive={data.readyToDrive}
+            suitableForTaxi={data.suitableForTaxi}
+            readyToDriveAllowed={vehicleReadyToDriveAllowed(data.nctExpiry, data.roadTaxExpiry)}
+            disabled={disabled}
+            onReadyToDriveChange={(readyToDrive) => update({ readyToDrive })}
+            onSuitableForTaxiChange={(suitableForTaxi) => update({ suitableForTaxi })}
+          />
           <div>
             <Label htmlFor="vin">VIN (optional)</Label>
             <Input
@@ -1474,6 +1516,24 @@ export function VehicleListingForm({
                 <dd>{attrs.model}</dd>
               </>
             )}
+            {attrs.trim && (
+              <>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Trim</dt>
+                <dd>{attrs.trim}</dd>
+              </>
+            )}
+            {attrs.readyToDrive ? (
+              <>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Ready to drive</dt>
+                <dd>Yes</dd>
+              </>
+            ) : null}
+            {attrs.suitableForTaxi ? (
+              <>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Taxi use</dt>
+                <dd>Suitable</dd>
+              </>
+            ) : null}
             {attrs.mileage != null && (
               <>
                 <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Mileage</dt>
@@ -1620,6 +1680,68 @@ export function VehicleListingForm({
         notice="This is how the title, price, description, and photos will read. Delivery choices are confirmed on the previous step."
         onClose={() => setShowListingPreview(false)}
       />
+    </div>
+  );
+}
+
+function VehicleReadinessFields({
+  readyToDrive,
+  suitableForTaxi,
+  readyToDriveAllowed,
+  disabled,
+  onReadyToDriveChange,
+  onSuitableForTaxiChange,
+}: {
+  readyToDrive: boolean;
+  suitableForTaxi: boolean;
+  readyToDriveAllowed: boolean;
+  disabled?: boolean;
+  onReadyToDriveChange: (checked: boolean) => void;
+  onSuitableForTaxiChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <label
+        className={cn(
+          "flex min-h-11 items-start gap-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-3",
+          readyToDriveAllowed ? "cursor-pointer" : "cursor-not-allowed opacity-70",
+        )}
+      >
+        <input
+          type="checkbox"
+          className="mt-0.5 h-5 w-5 shrink-0 rounded border-[hsl(var(--dashboard-sidebar-border))]"
+          checked={readyToDriveAllowed && readyToDrive}
+          disabled={disabled || !readyToDriveAllowed}
+          onChange={(e) => onReadyToDriveChange(e.target.checked)}
+        />
+        <span>
+          <span className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
+            Ready to drive
+          </span>
+          <span className="mt-0.5 block text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+            {readyToDriveAllowed
+              ? "NCT and road tax are current, so the buyer only needs their own insurance."
+              : "Add an NCT expiry and a road tax expiry that have not passed."}
+          </span>
+        </span>
+      </label>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-3">
+        <input
+          type="checkbox"
+          className="mt-0.5 h-5 w-5 shrink-0 rounded border-[hsl(var(--dashboard-sidebar-border))]"
+          checked={suitableForTaxi}
+          disabled={disabled}
+          onChange={(e) => onSuitableForTaxiChange(e.target.checked)}
+        />
+        <span>
+          <span className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
+            Suitable for taxi use
+          </span>
+          <span className="mt-0.5 block text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+            Your statement that this car can be used as a taxi. It is not a taxi licence.
+          </span>
+        </span>
+      </label>
     </div>
   );
 }

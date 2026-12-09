@@ -37,6 +37,28 @@ export function toVehicleMonthYear(value?: string): string {
   return `${match[1]}-${match[2]}`;
 }
 
+/** True when a YYYY-MM expiry is this month or later. */
+export function vehicleMonthIsCurrent(value?: string, now = new Date()): boolean {
+  const monthYear = toVehicleMonthYear(value);
+  const match = VEHICLE_MONTH_RE.exec(monthYear);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) return false;
+  const expiry = year * 12 + month;
+  const current = now.getFullYear() * 12 + (now.getMonth() + 1);
+  return expiry >= current;
+}
+
+/** Ready to drive requires both the NCT and the road tax to still be current. */
+export function vehicleReadyToDriveAllowed(
+  nctExpiry?: string,
+  roadTaxExpiry?: string,
+  now = new Date(),
+): boolean {
+  return vehicleMonthIsCurrent(nctExpiry, now) && vehicleMonthIsCurrent(roadTaxExpiry, now);
+}
+
 /** Display NCT / road-tax as month + year (e.g. Dec 2027). */
 export function formatVehicleDate(iso?: string): string | undefined {
   if (!iso?.trim()) return undefined;

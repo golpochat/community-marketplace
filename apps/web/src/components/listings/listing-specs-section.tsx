@@ -35,6 +35,7 @@ function buildSpecRows(listing: Listing, specs: ListingVehicleAttributes): SpecR
   if (hasVehicleAttributeValue(specs.make)) rows.push({ label: 'Make', value: specs.make! });
   if (hasVehicleAttributeValue(specs.model)) rows.push({ label: 'Model', value: specs.model! });
   if (hasVehicleAttributeValue(specs.bodyType)) rows.push({ label: 'Body', value: specs.bodyType! });
+  if (hasVehicleAttributeValue(specs.trim)) rows.push({ label: 'Trim', value: specs.trim! });
   if (hasVehicleAttributeValue(specs.color)) rows.push({ label: 'Colour', value: specs.color! });
 
   const engineDisplay = resolveVehicleEngineSizeDisplay(specs);
@@ -58,6 +59,8 @@ function buildSpecRows(listing: Listing, specs: ListingVehicleAttributes): SpecR
   if (nct) rows.push({ label: 'NCT expiry', value: nct });
   const roadTax = formatVehicleDate(specs.roadTaxExpiry);
   if (roadTax) rows.push({ label: 'Road tax', value: roadTax });
+  if (specs.readyToDrive) rows.push({ label: 'Ready to drive', value: 'Yes' });
+  if (specs.suitableForTaxi) rows.push({ label: 'Taxi use', value: 'Suitable' });
   if (specs.owners != null) rows.push({ label: 'Owners', value: String(specs.owners) });
   if (hasVehicleAttributeValue(specs.auctionGrade)) {
     rows.push({ label: 'Auction grade', value: specs.auctionGrade! });

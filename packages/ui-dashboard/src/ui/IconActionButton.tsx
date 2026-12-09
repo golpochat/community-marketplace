@@ -13,6 +13,7 @@ export interface IconActionButtonProps {
   variant?: 'default' | 'accent' | 'danger';
   href?: string;
   type?: 'button' | 'submit';
+  className?: string;
 }
 
 const VARIANT_CLASSES = {
@@ -31,15 +32,17 @@ export function IconActionButton({
   variant = 'default',
   href,
   type = 'button',
+  className,
 }: IconActionButtonProps) {
-  const className = cn(
+  const buttonClassName = cn(
     'inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANT_CLASSES[variant],
+    className,
   );
 
   const content = href ? (
-    <Link href={href} className={className} aria-label={label}>
+    <Link href={href} className={buttonClassName} aria-label={label}>
       <Icon name={icon} size={16} />
     </Link>
   ) : (
@@ -47,7 +50,7 @@ export function IconActionButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={className}
+      className={buttonClassName}
       aria-label={label}
     >
       <Icon name={icon} size={16} />

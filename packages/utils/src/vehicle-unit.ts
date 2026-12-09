@@ -53,19 +53,37 @@ export function stripVehicleTitleSuffix(title: string): string {
   return dashIndex > 0 ? trimmed.slice(0, dashIndex).trim() : trimmed;
 }
 
+function appendVehicleTrim(base: string, trim?: string): string {
+  const value = trim?.trim();
+  if (!base || !value) return base;
+  const lowered = base.toLowerCase();
+  const trimLower = value.toLowerCase();
+  if (lowered === trimLower || lowered.endsWith(` ${trimLower}`)) return base;
+  return `${base} ${value}`;
+}
+
 export function buildVehicleDisplayTitle(
   year?: number | string,
   make?: string,
   model?: string,
   attrs?: Pick<
     ListingVehicleAttributes,
-    'mileage' | 'mileageUnit' | 'color' | 'chassis' | 'year' | 'yearText' | 'make' | 'model'
+    | 'mileage'
+    | 'mileageUnit'
+    | 'color'
+    | 'chassis'
+    | 'year'
+    | 'yearText'
+    | 'make'
+    | 'model'
+    | 'trim'
   >,
 ): string {
   const yearValue = year ?? attrs?.year ?? attrs?.yearText;
-  const base =
+  const named =
     buildVehicleListingTitle(yearValue, make ?? attrs?.make, model ?? attrs?.model) ||
     [attrs?.yearText, attrs?.make, attrs?.model].filter(Boolean).join(' ').trim();
+  const base = appendVehicleTrim(named, attrs?.trim);
   const suffix = buildVehicleUnitSuffix(attrs);
   if (!base) return suffix ?? '';
   if (!suffix) return base;

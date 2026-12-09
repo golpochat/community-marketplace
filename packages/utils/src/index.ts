@@ -87,6 +87,8 @@ export {
   formatEngineSizeLitres,
   formatVehicleDate,
   toVehicleMonthYear,
+  vehicleMonthIsCurrent,
+  vehicleReadyToDriveAllowed,
 } from './vehicle-attributes';
 export {
   DEFAULT_STORE_OPENING_HOURS,

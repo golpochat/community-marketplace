@@ -18,6 +18,7 @@ import {
   formatListedAgo,
   formatLocationLabel,
   formatUpdatedAgo,
+  listingHasSale,
   resolveListingListedAt,
   type ListingSaleCloseChannel,
 } from "@community-marketplace/utils";
@@ -42,7 +43,6 @@ import {
   DashboardClearFiltersButton,
   DashboardTableBody,
 } from "@/components/dashboard/dashboard-filtered-empty-state";
-import { ListingPriceDisplay } from "@/components/listings/listing-price-display";
 import { ListingMediaImage } from "@/components/listings/listing-media-image";
 import { IrishMobilePrefixTooltip } from "@/components/forms/irish-mobile-prefix-tooltip";
 import {
@@ -265,6 +265,41 @@ const STATUS_FILTER_OPTIONS = [
   { value: "removed", label: "Removed" },
   { value: "suspended_seller", label: "Seller suspended" },
 ] as const;
+
+function SellerListingPriceLine({ listing }: { listing: Listing }) {
+  const currency = listing.currency;
+  const hasSale = listingHasSale(
+    listing.originalPrice,
+    listing.salePrice,
+    listing.discountPercent,
+  );
+
+  if (!hasSale || listing.originalPrice == null || listing.salePrice == null) {
+    return (
+      <span className="whitespace-nowrap font-medium text-[hsl(var(--dashboard-main-fg))]">
+        {formatCurrency(listing.price, currency)}
+      </span>
+    );
+  }
+
+  const savings = Math.round((listing.originalPrice - listing.salePrice) * 100) / 100;
+
+  return (
+    <span className="inline-flex items-baseline gap-x-2 whitespace-nowrap">
+      <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">
+        {formatCurrency(listing.salePrice, currency)}
+      </span>
+      <span className="text-xs text-[hsl(var(--dashboard-sidebar-muted))] line-through">
+        {formatCurrency(listing.originalPrice, currency)}
+      </span>
+      {savings > 0 ? (
+        <span className="text-xs font-medium text-[hsl(var(--brand-accent))]">
+          save {formatCurrency(savings, currency)}
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 function SellerListingThumb({ listing }: { listing: Listing }) {
   const cover = listing.images[0];
@@ -863,14 +898,7 @@ export function SellerListingsPage() {
                               >
                                 {listing.title}
                               </Link>
-                              <ListingPriceDisplay
-                                price={listing.price}
-                                originalPrice={listing.originalPrice}
-                                salePrice={listing.salePrice}
-                                discountPercent={listing.discountPercent}
-                                currency={listing.currency}
-                                size="sm"
-                              />
+                              <SellerListingPriceLine listing={listing} />
                               <ListingStatusBadge status={listing.status} />
                               {note ? (
                                 <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
@@ -881,6 +909,7 @@ export function SellerListingsPage() {
                           </div>
                           <div className="mt-3">
                             <ListingSellerActions
+                              layout="icons"
                               listing={listing}
                               actionId={actionId}
                               onAction={(id, action) => void runAction(id, action)}
@@ -899,18 +928,18 @@ export function SellerListingsPage() {
                       );
                     })}
                   </ul>
-                  <div className="hidden overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] lg:block">
-                    <table className="min-w-[48rem] divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
+                  <div className="hidden w-full overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] lg:block">
+                    <table className="w-full min-w-[48rem] divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
                       <thead>
                         <tr className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-left text-[hsl(var(--dashboard-main-fg))]">
-                          <th className="px-3 py-2 font-medium">Photo</th>
+                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Photo</th>
                           <th className="px-3 py-2 font-medium">Title</th>
-                          <th className="px-3 py-2 font-medium">Storefront</th>
-                          <th className="px-3 py-2 font-medium">Price</th>
-                          <th className="px-3 py-2 font-medium">Status</th>
-                          <th className="px-3 py-2 font-medium">Listed</th>
-                          <th className="px-3 py-2 font-medium">Views</th>
-                          <th className="px-3 py-2 font-medium">Actions</th>
+                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Storefront</th>
+                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Price</th>
+                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Status</th>
+                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Listed</th>
+                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Views</th>
+                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))]">
@@ -919,7 +948,7 @@ export function SellerListingsPage() {
                             key={listing.id}
                             className={sellerListingRowClass(listing.status)}
                           >
-                            <td className="px-3 py-2">
+                            <td className="w-px whitespace-nowrap px-3 py-2">
                               <Link
                                 href={buildListingPath(listing)}
                                 className="inline-flex"
@@ -928,13 +957,17 @@ export function SellerListingsPage() {
                                 <SellerListingThumb listing={listing} />
                               </Link>
                             </td>
-                            <td className="max-w-xs px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
+                            <td className="px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
                               <div className="flex flex-wrap items-center gap-2">
                                 <Link
                                   href={buildListingPath(listing)}
                                   className="min-w-0 text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
                                 >
-                                  <TruncatedText text={listing.title} />
+                                  <TruncatedText
+                                    text={listing.title}
+                                    maxLength={160}
+                                    className="max-w-none"
+                                  />
                                 </Link>
                                 <FeaturedBadge
                                   featuredUntil={listing.featuredUntil}
@@ -948,7 +981,7 @@ export function SellerListingsPage() {
                                 </p>
                               ) : null}
                             </td>
-                            <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
+                            <td className="w-px whitespace-nowrap px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
                               {listing.store?.id ? (
                                 <Link
                                   href={`${WEB_APP_ROUTES.accountStorefront}?storeId=${listing.store.id}`}
@@ -967,84 +1000,62 @@ export function SellerListingsPage() {
                                 </span>
                               )}
                             </td>
-                            <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                              <ListingPriceDisplay
-                                price={listing.price}
-                                originalPrice={listing.originalPrice}
-                                salePrice={listing.salePrice}
-                                discountPercent={listing.discountPercent}
-                                currency={listing.currency}
-                                size="sm"
-                              />
+                            <td className="w-px whitespace-nowrap px-3 py-2">
+                              <SellerListingPriceLine listing={listing} />
                             </td>
-                            <td className="px-3 py-2">
-                              <ListingStatusBadge status={listing.status} />
-                              {(listing.status === "active" ||
-                                listing.status === "paused") &&
-                                listing.expiresAt && (
-                                  <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                            <td className="w-px px-3 py-2">
+                              <div className="flex items-center gap-2 whitespace-nowrap">
+                                <ListingStatusBadge status={listing.status} />
+                                {(listing.status === "active" ||
+                                  listing.status === "paused") &&
+                                listing.expiresAt ? (
+                                  <span className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
                                     {formatExpiresIn(listing.expiresAt)}
-                                  </p>
-                                )}
-                              {listing.status === "expired" &&
-                                listing.expiresAt && (
-                                  <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                                  </span>
+                                ) : null}
+                                {listing.status === "expired" && listing.expiresAt ? (
+                                  <span className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
                                     {formatExpiredAgo(listing.expiresAt)}
-                                  </p>
-                                )}
-                              {listing.status === "removed" &&
-                                listing.removalReason && (
-                                  <p className="mt-1 text-xs text-destructive">
-                                    {listing.removalReason}
-                                  </p>
-                                )}
-                              {listing.status === "rejected" &&
-                                listing.rejectionReason && (
-                                  <p className="mt-1 text-xs text-destructive">
-                                    {listing.rejectionReason}
-                                  </p>
-                                )}
+                                  </span>
+                                ) : null}
+                                {listing.status === "suspended_seller" ? (
+                                  <span className="text-xs text-destructive">
+                                    Seller suspended
+                                  </span>
+                                ) : null}
+                              </div>
+                              {listing.status === "removed" && listing.removalReason ? (
+                                <p className="mt-1 max-w-xs whitespace-normal text-xs text-destructive">
+                                  {listing.removalReason}
+                                </p>
+                              ) : null}
+                              {listing.status === "rejected" && listing.rejectionReason ? (
+                                <p className="mt-1 max-w-xs whitespace-normal text-xs text-destructive">
+                                  {listing.rejectionReason}
+                                </p>
+                              ) : null}
                               {(listing.status === "flagged" ||
                                 listing.status === "under_investigation" ||
                                 listing.status === "pending_review") &&
-                                listing.moderationNotes && (
-                                  <p className="mt-1 text-xs text-amber-700">
-                                    {listing.moderationNotes}
-                                  </p>
-                                )}
-                              {listing.status === "suspended_seller" && (
-                                <p className="mt-1 text-xs text-destructive">
-                                  Unavailable while your seller account is
-                                  suspended.
+                              listing.moderationNotes ? (
+                                <p className="mt-1 max-w-xs whitespace-normal text-xs text-amber-700">
+                                  {listing.moderationNotes}
                                 </p>
+                              ) : null}
+                            </td>
+                            <td className="w-px whitespace-nowrap px-3 py-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                              {formatListedAgo(
+                                resolveListingListedAt(
+                                  listing.createdAt,
+                                  listing.activatedAt,
+                                ),
                               )}
+                              <span> · {formatUpdatedAgo(listing.updatedAt)}</span>
                             </td>
-                            <td className="px-3 py-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                              <p>
-                                {formatListedAgo(
-                                  resolveListingListedAt(
-                                    listing.createdAt,
-                                    listing.activatedAt,
-                                  ),
-                                )}
-                              </p>
-                              <p className="mt-1">
-                                Listed on{" "}
-                                {new Date(
-                                  resolveListingListedAt(
-                                    listing.createdAt,
-                                    listing.activatedAt,
-                                  ),
-                                ).toLocaleDateString()}
-                              </p>
-                              <p className="mt-1">
-                                {formatUpdatedAgo(listing.updatedAt)}
-                              </p>
-                            </td>
-                            <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
+                            <td className="w-px whitespace-nowrap px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
                               {listing.viewCount}
                             </td>
-                            <td className="px-3 py-2">
+                            <td className="w-px whitespace-nowrap px-3 py-2">
                               <ListingSellerActions
                                 listing={listing}
                                 actionId={actionId}

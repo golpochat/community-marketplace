@@ -9,6 +9,7 @@ import { stripEmptyVehicleAttributes } from '@community-marketplace/validation';
 import {
   buildVehicleDisplayTitle,
   toVehicleMonthYear,
+  vehicleReadyToDriveAllowed,
 } from '@community-marketplace/utils';
 
 import type { VehicleFormData } from '@/components/seller/vehicle-listing-form';
@@ -65,6 +66,7 @@ const VEHICLE_FORM_ATTRIBUTE_KEYS = [
   'year',
   'yearText',
   'bodyType',
+  'trim',
   'color',
   'engineSize',
   'engineSizeText',
@@ -80,6 +82,8 @@ const VEHICLE_FORM_ATTRIBUTE_KEYS = [
   'vin',
   'nctExpiry',
   'roadTaxExpiry',
+  'readyToDrive',
+  'suitableForTaxi',
   'owners',
   'auctionGrade',
   'isHybrid',
@@ -110,6 +114,7 @@ export function vehicleAttributesFromForm(
     year: yearParsed,
     yearText: !yearParsed && data.year.trim() ? data.year.trim() : undefined,
     bodyType: data.bodyType.trim() || undefined,
+    trim: data.trim.trim() || undefined,
     color: data.color.trim() || undefined,
     engineSize: engineParsed,
     engineSizeText:
@@ -126,6 +131,12 @@ export function vehicleAttributesFromForm(
     vin: data.vin.trim() || undefined,
     nctExpiry: toVehicleMonthYear(data.nctExpiry) || undefined,
     roadTaxExpiry: toVehicleMonthYear(data.roadTaxExpiry) || undefined,
+    readyToDrive:
+      data.readyToDrive &&
+      vehicleReadyToDriveAllowed(data.nctExpiry, data.roadTaxExpiry)
+        ? true
+        : undefined,
+    suitableForTaxi: data.suitableForTaxi ? true : undefined,
     owners,
     auctionGrade: data.auctionGrade.trim() || undefined,
     isHybrid: isHybrid || undefined,
@@ -292,6 +303,7 @@ export function vehicleFormDataFromListing(
     model: attrText(attrs.model),
     year: attrText(yearValue),
     bodyType: attrText(attrs.bodyType),
+    trim: attrText(attrs.trim),
     color: attrText(attrs.color),
     engineSize:
       attrs.engineSize != null
@@ -311,6 +323,13 @@ export function vehicleFormDataFromListing(
     roadTaxExpiry: toVehicleMonthYear(
       attrText(attrs.roadTaxExpiry) || undefined,
     ),
+    readyToDrive:
+      attrs.readyToDrive === true &&
+      vehicleReadyToDriveAllowed(
+        toVehicleMonthYear(attrText(attrs.nctExpiry) || undefined),
+        toVehicleMonthYear(attrText(attrs.roadTaxExpiry) || undefined),
+      ),
+    suitableForTaxi: attrs.suitableForTaxi === true,
     owners: attrs.owners != null ? String(attrs.owners) : '',
     auctionGrade: attrText(attrs.auctionGrade),
     condition,
