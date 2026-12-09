@@ -62,6 +62,7 @@ import {
 import { BoostedBadge } from "@/components/listings/boosted-badge";
 import { FeaturedBadge } from "@/components/listings/featured-badge";
 import { LISTING_PACKAGE_OPTIONS } from "@/lib/listing-package-options";
+import { buildListingPath } from "@/lib/listing-slug";
 import {
   listingNeedsAttentionRowTone,
   partitionSellerListings,
@@ -848,11 +849,20 @@ export function SellerListingsPage() {
                           )}
                         >
                           <div className="flex gap-3">
-                            <SellerListingThumb listing={listing} />
+                            <Link
+                              href={buildListingPath(listing)}
+                              className="shrink-0"
+                              aria-label={`View listing: ${listing.title}`}
+                            >
+                              <SellerListingThumb listing={listing} />
+                            </Link>
                             <div className="min-w-0 flex-1 space-y-1">
-                              <p className="font-medium text-[hsl(var(--dashboard-main-fg))]">
+                              <Link
+                                href={buildListingPath(listing)}
+                                className="block font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
+                              >
                                 {listing.title}
-                              </p>
+                              </Link>
                               <ListingPriceDisplay
                                 price={listing.price}
                                 originalPrice={listing.originalPrice}
@@ -910,11 +920,22 @@ export function SellerListingsPage() {
                             className={sellerListingRowClass(listing.status)}
                           >
                             <td className="px-3 py-2">
-                              <SellerListingThumb listing={listing} />
+                              <Link
+                                href={buildListingPath(listing)}
+                                className="inline-flex"
+                                aria-label={`View listing: ${listing.title}`}
+                              >
+                                <SellerListingThumb listing={listing} />
+                              </Link>
                             </td>
                             <td className="max-w-xs px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
                               <div className="flex flex-wrap items-center gap-2">
-                                <TruncatedText text={listing.title} />
+                                <Link
+                                  href={buildListingPath(listing)}
+                                  className="min-w-0 text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
+                                >
+                                  <TruncatedText text={listing.title} />
+                                </Link>
                                 <FeaturedBadge
                                   featuredUntil={listing.featuredUntil}
                                   isFeatured={listing.isFeatured}
