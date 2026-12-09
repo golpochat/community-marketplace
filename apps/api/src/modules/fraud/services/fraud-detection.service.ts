@@ -101,7 +101,7 @@ export class FraudDetectionService {
       where: { sellerId, id: { not: listingId } },
       orderBy: { createdAt: 'desc' },
       take: 20,
-      select: { title: true, attributes: true },
+      select: { title: true, attributes: true, status: true },
     });
     const dup = detectListingFraudSignals({
       title: listing.title,

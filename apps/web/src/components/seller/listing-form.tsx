@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { ListingFormSteps } from '@/components/seller/listing-form-steps';
-import { SellerFeeNotice } from '@/components/seller/seller-fee-notice';
-import { SellerConnectBanner } from '@/components/seller/seller-connect-banner';
-import { cn } from '@community-marketplace/ui';
+import { ListingFormSteps } from "@/components/seller/listing-form-steps";
+import { SellerFeeNotice } from "@/components/seller/seller-fee-notice";
+import { SellerConnectBanner } from "@/components/seller/seller-connect-banner";
+import { cn } from "@community-marketplace/ui";
 import {
   LISTING_DESCRIPTION_HARD_MAX,
   LISTING_DESCRIPTION_SOFT_MAX,
@@ -223,10 +223,15 @@ export function ListingForm({
   const draftHydratedRef = useRef(false);
   const suppressDraftPersistRef = useRef(false);
   const locationTouchedRef = useRef(Boolean(initialData?.location?.trim()));
-  const pendingSubmitIntentRef = useRef<ListingWizardSubmitIntent>("save_draft");
+  const pendingSubmitIntentRef =
+    useRef<ListingWizardSubmitIntent>("save_draft");
 
   const [step, setStep] = useState(() => {
-    if (typeof initialStep === 'number' && initialStep >= 0 && initialStep < STEPS.length) {
+    if (
+      typeof initialStep === "number" &&
+      initialStep >= 0 &&
+      initialStep < STEPS.length
+    ) {
       return initialStep;
     }
     return 0;
@@ -324,7 +329,8 @@ export function ListingForm({
 
     setData((prev) => {
       const currentComplete = isCompleteIrelandListingLocation(prev.location);
-      const currentCounty = parseIrelandLocationLabel(prev.location)?.county.name;
+      const currentCounty = parseIrelandLocationLabel(prev.location)?.county
+        .name;
       if (locationTouchedRef.current && currentComplete) {
         if (currentCounty === seeded.countyName) return prev;
         // Storefront county changed after a completed pick — follow the store.
@@ -697,7 +703,9 @@ export function ListingForm({
     return false;
   }
 
-  function validateSubmitIntent(intent: ListingWizardSubmitIntent): string | null {
+  function validateSubmitIntent(
+    intent: ListingWizardSubmitIntent,
+  ): string | null {
     if (intent === "submit_for_review" && totalPhotoCount < 1) {
       return "Add at least one photo before submitting for review.";
     }
@@ -763,9 +771,7 @@ export function ListingForm({
       setStep(step + 1);
       return;
     }
-    void finalizeSubmit(
-      showReviewChoices ? "submit_for_review" : "save_draft",
-    );
+    void finalizeSubmit(showReviewChoices ? "submit_for_review" : "save_draft");
   }
 
   function handleBack() {
@@ -851,9 +857,7 @@ export function ListingForm({
               {data.title.trim() ? (
                 <>
                   {" "}
-                  (
-                  <span className="font-medium">{data.title.trim()}</span>
-                  )
+                  (<span className="font-medium">{data.title.trim()}</span>)
                 </>
               ) : null}
               .
@@ -923,7 +927,11 @@ export function ListingForm({
       )}
 
       {validationError && (
-        <p ref={validationAlertRef} className="mb-4 text-sm text-destructive" role="alert">
+        <p
+          ref={validationAlertRef}
+          className="mb-4 text-sm text-destructive"
+          role="alert"
+        >
           {validationError}
         </p>
       )}
@@ -968,7 +976,8 @@ export function ListingForm({
                 placeholder="What are you selling?"
               />
               <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                {data.title.trim().length}/{LISTING_TITLE_MAX_LENGTH} characters ·
+                {data.title.trim().length}/{LISTING_TITLE_MAX_LENGTH} characters
+                ·
                 {titleAmendRequired
                   ? " amend the live title — a full rewrite will be rejected"
                   : " use a clear, descriptive title (at least two words)"}
@@ -987,9 +996,12 @@ export function ListingForm({
                   )}
                 >
                   Similarity to live title:{" "}
-                  {Math.round(listingTitleSimilarity(liveTitle, data.title) * 100)}
-                  % · need at least {Math.round(TITLE_AMEND_MIN_SIMILARITY * 100)}%
-                  to submit as an amendment
+                  {Math.round(
+                    listingTitleSimilarity(liveTitle, data.title) * 100,
+                  )}
+                  % · need at least{" "}
+                  {Math.round(TITLE_AMEND_MIN_SIMILARITY * 100)}% to submit as
+                  an amendment
                 </p>
               ) : null}
               <ListingMarketingHub
@@ -1209,8 +1221,8 @@ export function ListingForm({
               ))}
             </Select>
             <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-              How long a verified buyer can hold this item after you approve their
-              request. Reserve is free; they still pay via Buy now.
+              How long a verified buyer can hold this item after you approve
+              their request. Reserve is free; they still pay via Buy now.
             </p>
           </div>
         </div>
@@ -1323,7 +1335,10 @@ export function ListingForm({
 
       {step === 4 && (
         <div className="space-y-4">
-          <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+          <p
+            className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            role="status"
+          >
             {isLiveListing ? (
               <>
                 Non-delivery changes will be saved. Use the Pickup &amp;
@@ -1410,7 +1425,7 @@ export function ListingForm({
         draftCoverFile={
           existingImages[0] || pricingPreview?.coverImage
             ? null
-            : data.images[0] ?? null
+            : (data.images[0] ?? null)
         }
         loading={pricingSubmitting}
         onConfirm={() => void confirmPricingSave()}
@@ -1425,7 +1440,8 @@ export function ListingForm({
         onClose={() => setShowDeliveryPreview(false)}
       />
 
-      {(step === 2 && !listingId) || (Boolean(listingId) && step === 3 && savesProgress) ? (
+      {(step === 2 && !listingId) ||
+      (Boolean(listingId) && step === 3 && savesProgress) ? (
         <p className="mt-6 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
           {step === 2 && !listingId
             ? "Next saves this draft to your account. You can leave and finish it from My listings. Photos are uploaded on the next step."
@@ -1460,7 +1476,12 @@ export function ListingForm({
                 type="button"
                 variant="outline"
                 onClick={() => void finalizeSubmit("save_draft")}
-                disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+                disabled={
+                  disabled ||
+                  catalogLoading ||
+                  pricingSubmitting ||
+                  savingProgress
+                }
                 className="h-11 w-full sm:w-auto"
               >
                 Save as draft
@@ -1468,7 +1489,12 @@ export function ListingForm({
               <Button
                 type="button"
                 onClick={() => void finalizeSubmit("submit_for_review")}
-                disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+                disabled={
+                  disabled ||
+                  catalogLoading ||
+                  pricingSubmitting ||
+                  savingProgress
+                }
                 className="h-11 w-full sm:w-auto"
               >
                 Save and submit for review
@@ -1477,7 +1503,12 @@ export function ListingForm({
           ) : (
             <Button
               onClick={() => void handleNext()}
-              disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+              disabled={
+                disabled ||
+                catalogLoading ||
+                pricingSubmitting ||
+                savingProgress
+              }
               className="h-11 w-full sm:w-auto"
             >
               {savingProgress

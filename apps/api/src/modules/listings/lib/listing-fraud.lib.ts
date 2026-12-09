@@ -1,4 +1,5 @@
 import {
+  normalizeIrishRegistration,
   parseVehicleAttributes,
   stripVehicleTitleSuffix,
   vehicleUnitsLikelyMatch,
@@ -13,6 +14,7 @@ const NEW_SELLER_ACCOUNT_DAYS = 30;
 export interface FraudCheckListingSnapshot {
   title: string;
   attributes?: unknown;
+  status?: string;
 }
 
 export interface FraudCheckInput {
@@ -35,12 +37,23 @@ export function detectListingFraudSignals(input: FraudCheckInput): {
   }
 
   const duplicateListings = input.recentListings.filter((listing) => {
+    const otherAttrs = parseVehicleAttributes(listing.attributes);
+    const currentRegistration = normalizeIrishRegistration(currentAttrs?.registration);
+    const otherRegistration = normalizeIrishRegistration(otherAttrs?.registration);
+    if (currentRegistration && otherRegistration) {
+      if (currentRegistration !== otherRegistration) return false;
+      if (
+        listing.status === 'sold' ||
+        listing.status === 'ended' ||
+        listing.status === 'removed' ||
+        listing.status === 'expired'
+      ) {
+        return false;
+      }
+    }
     const recentTitle = stripVehicleTitleSuffix(listing.title).trim().toLowerCase();
     if (recentTitle !== normalizedTitle) return false;
-    return vehicleUnitsLikelyMatch(
-      currentAttrs,
-      parseVehicleAttributes(listing.attributes),
-    );
+    return vehicleUnitsLikelyMatch(currentAttrs, otherAttrs);
   });
 
   if (duplicateListings.length >= 1) {

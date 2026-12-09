@@ -94,6 +94,8 @@ export interface ListingVehicleAttributes {
   mileage?: number;
   mileageUnit?: "km" | "mi";
   chassis?: string;
+  /** Irish registration, such as 201-D-35027. Shown to the seller and admins only. */
+  registration?: string;
   seats?: number;
   doors?: number;
   vin?: string;

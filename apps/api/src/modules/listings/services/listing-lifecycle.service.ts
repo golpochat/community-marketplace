@@ -31,6 +31,7 @@ import { ListingAuditService } from './listing-audit.service';
 import { CategoriesService } from './categories.service';
 import { ListingKeywordFilterService } from './listing-keyword-filter.service';
 import { ListingReserveService } from './listing-reserve.service';
+import { assessVehicleRegistration } from '../lib/listing-vehicle-conflict.lib';
 
 type PrismaListingStatus = ListingStatus;
 
@@ -40,8 +41,8 @@ const SELLER_SELF_ACTIVATE_FROM: ListingStatus[] = ['paused', 'sold'];
 const ALLOWED_TRANSITIONS: Record<ListingStatus, ListingStatus[]> = {
   draft: ['pending_review', 'flagged'],
   pending_review: ['active', 'rejected', 'draft', 'flagged', 'under_investigation'],
-  flagged: ['active', 'rejected', 'removed', 'pending_review', 'under_investigation'],
-  under_investigation: ['active', 'rejected', 'removed', 'flagged', 'pending_review'],
+  flagged: ['active', 'rejected', 'removed', 'ended', 'under_investigation'],
+  under_investigation: ['active', 'rejected', 'removed', 'ended', 'flagged'],
   suspended_seller: ['draft', 'removed', 'active'],
   active: [
     'paused',
@@ -97,11 +98,28 @@ export class ListingLifecycleService {
       select: {
         title: true,
         description: true,
+        status: true,
+        attributes: true,
         category: { select: { name: true, requiresReview: true } },
       },
     });
     if (!listing) {
       throw new NotFoundException(`Listing ${listingId} not found`);
+    }
+    if (listing.status === 'flagged' || listing.status === 'under_investigation') {
+      throw new BadRequestException(
+        'This listing is held for an admin. Withdraw it from My listings if you want to take it down.',
+      );
+    }
+
+    const registrationDecision = await assessVehicleRegistration(
+      this.prisma,
+      sellerId,
+      listing.attributes,
+      listingId,
+    );
+    if (registrationDecision.blockMessage) {
+      throw new BadRequestException(registrationDecision.blockMessage);
     }
 
     const keywordMatch = await this.keywordFilters.assertNotHardBlocked(
@@ -114,6 +132,10 @@ export class ListingLifecycleService {
       ...(categoryReason ? [categoryReason] : []),
     ];
 
+    const reviewNotes = [
+      ...softReasons,
+      ...(registrationDecision.reviewReason ? [registrationDecision.reviewReason] : []),
+    ];
     const result = await this.transition({
       listingId,
       actorId: sellerId,
@@ -121,10 +143,37 @@ export class ListingLifecycleService {
       toStatus: 'pending_review',
       changedByType: 'SELLER',
       eventType: 'listing.submitted_for_review',
-      ...(softReasons.length ? { reason: softReasons.join('; ') } : {}),
+      ...(reviewNotes.length ? { reason: reviewNotes.join('; ') } : {}),
+      ...(registrationDecision.reviewReason
+        ? {
+            extraData: {
+              moderationNotes: registrationDecision.reviewReason,
+              requiresFraudReview: registrationDecision.flag,
+            },
+          }
+        : {}),
     });
 
-    return result;
+    if (!registrationDecision.flag || !registrationDecision.reviewReason) {
+      return result;
+    }
+
+    return this.transition({
+      listingId,
+      actorId: null,
+      actorRole: 'ADMIN',
+      toStatus: 'flagged',
+      changedByType: 'SYSTEM',
+      reason: registrationDecision.reviewReason,
+      skipOwnershipCheck: true,
+      extraData: {
+        moderationNotes: registrationDecision.reviewReason,
+        moderationHiddenAt: new Date(),
+        requiresFraudReview: true,
+      },
+      eventType: 'listing.moderation_queued',
+      eventPayload: { reason: registrationDecision.reviewReason },
+    });
   }
 
   cancelReview(listingId: string, sellerId: string): Promise<Listing> {
@@ -320,13 +369,20 @@ export class ListingLifecycleService {
     });
   }
 
-  endListing(listingId: string, sellerId: string): Promise<Listing> {
+  async endListing(listingId: string, sellerId: string): Promise<Listing> {
+    const existing = await this.prisma.listing.findUnique({
+      where: { id: listingId },
+      select: { status: true },
+    });
+    const withdraw =
+      existing?.status === 'flagged' || existing?.status === 'under_investigation';
     return this.transition({
       listingId,
       actorId: sellerId,
       actorRole: 'SELLER',
       toStatus: 'ended',
       changedByType: 'SELLER',
+      ...(withdraw ? { reason: 'Seller withdrew this listing.' } : {}),
       setEndedAt: true,
       eventType: 'listing.ended',
     }).then(async (listing) => {

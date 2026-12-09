@@ -166,6 +166,15 @@ export function AdminListingReviewDialog({
                   <p>
                     <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">Location:</span> {listing.location.label}
                   </p>
+                  {listing.attributes?.registration ? (
+                    <p>
+                      <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">Registration:</span>{' '}
+                      {listing.attributes.registration}
+                      <span className="mt-0.5 block text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                        Hidden on the public listing
+                      </span>
+                    </p>
+                  ) : null}
                   <p>
                     <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">Status:</span> {listing.status}
                   </p>

@@ -14,10 +14,10 @@ import {
   LISTING_RESERVE_DEFAULT_WINDOW_HOURS,
   LISTING_RESERVE_WINDOW_HOURS,
 } from "@community-marketplace/types";
-import { ListingFormSteps } from '@/components/seller/listing-form-steps';
-import { SellerConnectBanner } from '@/components/seller/seller-connect-banner';
-import { SellerFeeNotice } from '@/components/seller/seller-fee-notice';
-import { Button, Input, Label, Select, cn } from '@community-marketplace/ui';
+import { ListingFormSteps } from "@/components/seller/listing-form-steps";
+import { SellerConnectBanner } from "@/components/seller/seller-connect-banner";
+import { SellerFeeNotice } from "@/components/seller/seller-fee-notice";
+import { Button, Input, Label, Select, cn } from "@community-marketplace/ui";
 import {
   computeListingPricing,
   formatCurrency,
@@ -25,6 +25,7 @@ import {
   TITLE_AMEND_MIN_SIMILARITY,
   buildVehicleDisplayTitle,
   listingTitleSimilarity,
+  normalizeIrishRegistration,
   vehicleReadyToDriveAllowed,
 } from "@community-marketplace/utils";
 
@@ -134,6 +135,7 @@ export interface VehicleFormData {
   mileage: string;
   mileageUnit: "km" | "mi";
   chassis: string;
+  registration: string;
   seats: string;
   doors: string;
   vin: string;
@@ -173,6 +175,7 @@ const INITIAL: VehicleFormData = {
   mileage: "",
   mileageUnit: "km",
   chassis: "",
+  registration: "",
   seats: "",
   doors: "",
   vin: "",
@@ -276,9 +279,14 @@ export function VehicleListingForm({
   const draftHydratedRef = useRef(false);
   const suppressDraftPersistRef = useRef(false);
   const locationTouchedRef = useRef(Boolean(initialData?.location?.trim()));
-  const pendingSubmitIntentRef = useRef<ListingWizardSubmitIntent>("save_draft");
+  const pendingSubmitIntentRef =
+    useRef<ListingWizardSubmitIntent>("save_draft");
   const [step, setStep] = useState(() => {
-    if (typeof initialStep === 'number' && initialStep >= 0 && initialStep < STEPS.length) {
+    if (
+      typeof initialStep === "number" &&
+      initialStep >= 0 &&
+      initialStep < STEPS.length
+    ) {
       return initialStep;
     }
     return 0;
@@ -419,7 +427,8 @@ export function VehicleListingForm({
 
     setData((prev) => {
       const currentComplete = isCompleteIrelandListingLocation(prev.location);
-      const currentCounty = parseIrelandLocationLabel(prev.location)?.county.name;
+      const currentCounty = parseIrelandLocationLabel(prev.location)?.county
+        .name;
       if (locationTouchedRef.current && currentComplete) {
         if (currentCounty === seeded.countyName) return prev;
       }
@@ -571,14 +580,16 @@ export function VehicleListingForm({
     if (!data.model.trim()) errors.model = "Select a model";
     if (!data.year.trim()) errors.year = "Select a year";
     if (!data.fuelType.trim()) errors.fuelType = "Select fuel type";
-    if (!data.transmission.trim())
-      errors.transmission = "Select transmission";
+    if (!data.transmission.trim()) errors.transmission = "Select transmission";
     if (!data.mileage.trim()) errors.mileage = "Enter mileage";
     else if (Number.isNaN(Number(data.mileage)) || Number(data.mileage) < 0)
       errors.mileage = "Enter a valid mileage";
     if (!data.salePrice.trim()) errors.salePrice = "Enter a price";
     else if (Number.isNaN(Number(data.salePrice)) || Number(data.salePrice) < 0)
       errors.salePrice = "Enter a valid price";
+    if (data.registration.trim() && !normalizeIrishRegistration(data.registration)) {
+      errors.registration = "Enter the plate number, such as 201-D-35027.";
+    }
     return errors;
   }
 
@@ -597,14 +608,21 @@ export function VehicleListingForm({
       else if (Number.isNaN(Number(data.mileage)) || Number(data.mileage) < 0)
         errors.mileage = "Enter a valid mileage";
     }
+    if (stepIndex === 2 && data.registration.trim() && !normalizeIrishRegistration(data.registration)) {
+      errors.registration = "Enter the plate number, such as 201-D-35027.";
+    }
     if (stepIndex === 4) {
       if (!data.salePrice.trim()) errors.salePrice = "Enter a price";
-      else if (Number.isNaN(Number(data.salePrice)) || Number(data.salePrice) < 0)
+      else if (
+        Number.isNaN(Number(data.salePrice)) ||
+        Number(data.salePrice) < 0
+      )
         errors.salePrice = "Enter a valid price";
       if (data.originalPrice.trim()) {
         const sale = Number(data.salePrice);
         const original = Number(data.originalPrice);
-        if (original <= 0) errors.originalPrice = "Original price must be greater than 0";
+        if (original <= 0)
+          errors.originalPrice = "Original price must be greater than 0";
         else if (sale >= original)
           errors.originalPrice = "Discount price must be lower than original";
       }
@@ -616,7 +634,7 @@ export function VehicleListingForm({
   }
 
   function firstIncompleteStep(): number | null {
-    for (const index of [0, 1, 4]) {
+    for (const index of [0, 1, 2, 4]) {
       if (Object.keys(validateStep(index)).length > 0) return index;
     }
     if (!isCompleteIrelandListingLocation(data.location)) return 4;
@@ -638,7 +656,9 @@ export function VehicleListingForm({
   async function openDeliveryPreviewModal() {
     if (!listingId || catalog.length === 0) return;
     try {
-      const selections = buildVehicleDeliverySelections(...deliverySelectionsArgs());
+      const selections = buildVehicleDeliverySelections(
+        ...deliverySelectionsArgs(),
+      );
       const preview = await deliveryService.previewUpdate(
         listingId,
         selections,
@@ -656,7 +676,9 @@ export function VehicleListingForm({
     if (!listingId) return;
     setDeliverySubmitting(true);
     try {
-      const selections = buildVehicleDeliverySelections(...deliverySelectionsArgs());
+      const selections = buildVehicleDeliverySelections(
+        ...deliverySelectionsArgs(),
+      );
       const result = await deliveryService.updateDelivery(
         listingId,
         selections,
@@ -734,7 +756,9 @@ export function VehicleListingForm({
     }
   }
 
-  function validateSubmitIntent(intent: ListingWizardSubmitIntent): string | null {
+  function validateSubmitIntent(
+    intent: ListingWizardSubmitIntent,
+  ): string | null {
     if (intent === "submit_for_review" && totalPhotoCount < 1) {
       return "Add at least one photo before submitting for review.";
     }
@@ -814,9 +838,7 @@ export function VehicleListingForm({
       setStep(step + 1);
       return;
     }
-    void finalizeSubmit(
-      showReviewChoices ? "submit_for_review" : "save_draft",
-    );
+    void finalizeSubmit(showReviewChoices ? "submit_for_review" : "save_draft");
   }
 
   function handleBack() {
@@ -854,8 +876,17 @@ export function VehicleListingForm({
 
   const attrs = vehicleAttributesFromForm(data);
   const previewTitle =
-    buildVehicleDisplayTitle(attrs.year ?? attrs.yearText, attrs.make, attrs.model, attrs) ||
-    buildVehicleListingTitle(attrs.year ?? attrs.yearText, attrs.make, attrs.model);
+    buildVehicleDisplayTitle(
+      attrs.year ?? attrs.yearText,
+      attrs.make,
+      attrs.model,
+      attrs,
+    ) ||
+    buildVehicleListingTitle(
+      attrs.year ?? attrs.yearText,
+      attrs.make,
+      attrs.model,
+    );
   let pricingSummary: ReturnType<typeof computeListingPricing> | null = null;
   try {
     if (data.salePrice.trim()) {
@@ -867,7 +898,10 @@ export function VehicleListingForm({
     pricingSummary = null;
   }
 
-  const deliveryLabels: Record<Exclude<VehicleDeliveryMode, "custom">, string> = {
+  const deliveryLabels: Record<
+    Exclude<VehicleDeliveryMode, "custom">,
+    string
+  > = {
     collection: "Collection only",
     delivery: "Delivery available",
     both: "Delivery & collection",
@@ -875,7 +909,9 @@ export function VehicleListingForm({
   const reviewDeliveryLabel =
     data.deliveryMode === "custom"
       ? data.customDeliveryLabel
-      : deliveryLabels[data.deliveryMode as Exclude<VehicleDeliveryMode, "custom">];
+      : deliveryLabels[
+          data.deliveryMode as Exclude<VehicleDeliveryMode, "custom">
+        ];
 
   const resumeTitle =
     [data.year, data.make, data.model].filter(Boolean).join(" ").trim() ||
@@ -900,9 +936,7 @@ export function VehicleListingForm({
               {resumeTitle ? (
                 <>
                   {" "}
-                  (
-                  <span className="font-medium">{resumeTitle}</span>
-                  )
+                  (<span className="font-medium">{resumeTitle}</span>)
                 </>
               ) : null}
               .
@@ -924,7 +958,11 @@ export function VehicleListingForm({
       )}
 
       {validationError && (
-        <p ref={validationAlertRef} className="mb-4 text-sm text-destructive" role="alert">
+        <p
+          ref={validationAlertRef}
+          className="mb-4 text-sm text-destructive"
+          role="alert"
+        >
           {validationError}
         </p>
       )}
@@ -1010,7 +1048,10 @@ export function VehicleListingForm({
           ) : null}
           {previewTitle && !titleAmendRequired && (
             <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
-              Buyers will see: <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">{previewTitle}</span>
+              Buyers will see:{" "}
+              <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">
+                {previewTitle}
+              </span>
             </p>
           )}
           {titleAmendRequired && liveTitle && previewTitle ? (
@@ -1024,7 +1065,9 @@ export function VehicleListingForm({
               )}
             >
               Similarity to live title:{" "}
-              {Math.round(listingTitleSimilarity(liveTitle, previewTitle) * 100)}
+              {Math.round(
+                listingTitleSimilarity(liveTitle, previewTitle) * 100,
+              )}
               % · need at least {Math.round(TITLE_AMEND_MIN_SIMILARITY * 100)}%
               to submit as an amendment
               {titleReviewStatus === "pending-review"
@@ -1148,6 +1191,22 @@ export function VehicleListingForm({
 
       {step === 2 && (
         <div className="space-y-4">
+          <div>
+            <Label htmlFor="registration">Registration number</Label>
+            <Input
+              id="registration"
+              value={data.registration}
+              onChange={(e) => update({ registration: e.target.value })}
+              placeholder="201-D-35027"
+              disabled={disabled}
+              className="uppercase"
+              autoCapitalize="characters"
+            />
+            <p className="mt-1 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+              The number on the plate. Buyers do not see it. We use it to tell this car from another one, including if you sell it again later.
+            </p>
+            <FieldError message={fieldErrors.registration} />
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="nctExpiry">NCT expiry</Label>
@@ -1159,7 +1218,10 @@ export function VehicleListingForm({
                   const nctExpiry = e.target.value;
                   update({
                     nctExpiry,
-                    readyToDrive: vehicleReadyToDriveAllowed(nctExpiry, data.roadTaxExpiry)
+                    readyToDrive: vehicleReadyToDriveAllowed(
+                      nctExpiry,
+                      data.roadTaxExpiry,
+                    )
                       ? data.readyToDrive
                       : false,
                   });
@@ -1177,7 +1239,10 @@ export function VehicleListingForm({
                   const roadTaxExpiry = e.target.value;
                   update({
                     roadTaxExpiry,
-                    readyToDrive: vehicleReadyToDriveAllowed(data.nctExpiry, roadTaxExpiry)
+                    readyToDrive: vehicleReadyToDriveAllowed(
+                      data.nctExpiry,
+                      roadTaxExpiry,
+                    )
                       ? data.readyToDrive
                       : false,
                   });
@@ -1189,10 +1254,15 @@ export function VehicleListingForm({
           <VehicleReadinessFields
             readyToDrive={data.readyToDrive}
             suitableForTaxi={data.suitableForTaxi}
-            readyToDriveAllowed={vehicleReadyToDriveAllowed(data.nctExpiry, data.roadTaxExpiry)}
+            readyToDriveAllowed={vehicleReadyToDriveAllowed(
+              data.nctExpiry,
+              data.roadTaxExpiry,
+            )}
             disabled={disabled}
             onReadyToDriveChange={(readyToDrive) => update({ readyToDrive })}
-            onSuitableForTaxiChange={(suitableForTaxi) => update({ suitableForTaxi })}
+            onSuitableForTaxiChange={(suitableForTaxi) =>
+              update({ suitableForTaxi })
+            }
           />
           <div>
             <Label htmlFor="vin">VIN (optional)</Label>
@@ -1205,7 +1275,8 @@ export function VehicleListingForm({
               disabled={disabled}
             />
             <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-              Optional. Helps prevent the same car being listed twice. Each vehicle needs its own listing.
+              Optional. Helps prevent the same car being listed twice. Each
+              vehicle needs its own listing.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -1308,7 +1379,9 @@ export function VehicleListingForm({
             />
           </div>
           <div>
-            <Label htmlFor="originalPrice">Original price / discount (optional)</Label>
+            <Label htmlFor="originalPrice">
+              Original price / discount (optional)
+            </Label>
             <Input
               id="originalPrice"
               type="number"
@@ -1359,8 +1432,8 @@ export function VehicleListingForm({
               ))}
             </Select>
             <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-              Free hold for a verified buyer after you approve. They still pay via
-              Buy now.
+              Free hold for a verified buyer after you approve. They still pay
+              via Buy now.
             </p>
           </div>
           <div>
@@ -1389,10 +1462,13 @@ export function VehicleListingForm({
             emptyLabel="Select delivery option"
             customPlaceholder="Describe delivery arrangement"
           />
-          {(data.deliveryMode === "delivery" || data.deliveryMode === "both") && (
+          {(data.deliveryMode === "delivery" ||
+            data.deliveryMode === "both") && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="feeDublin">Delivery fee — within Dublin (optional)</Label>
+                <Label htmlFor="feeDublin">
+                  Delivery fee — within Dublin (optional)
+                </Label>
                 <Input
                   id="feeDublin"
                   type="number"
@@ -1405,7 +1481,9 @@ export function VehicleListingForm({
                 />
               </div>
               <div>
-                <Label htmlFor="feeIreland">Delivery fee — within Ireland (optional)</Label>
+                <Label htmlFor="feeIreland">
+                  Delivery fee — within Ireland (optional)
+                </Label>
                 <Input
                   id="feeIreland"
                   type="number"
@@ -1482,7 +1560,10 @@ export function VehicleListingForm({
 
       {step === 6 && (
         <div className="space-y-4 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-4 text-sm">
-          <p className="rounded-lg bg-amber-50 px-4 py-3 text-amber-900" role="status">
+          <p
+            className="rounded-lg bg-amber-50 px-4 py-3 text-amber-900"
+            role="status"
+          >
             {isLiveListing
               ? "Non-delivery changes will be saved. Use Price & delivery to preview delivery updates separately."
               : showReviewChoices
@@ -1500,43 +1581,70 @@ export function VehicleListingForm({
           <dl className="grid gap-2 sm:grid-cols-2">
             {(attrs.yearText || attrs.year != null) && (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Year</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Year
+                </dt>
                 <dd>{attrs.yearText ?? attrs.year}</dd>
               </>
             )}
             {attrs.make && (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Make</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Make
+                </dt>
                 <dd>{attrs.make}</dd>
               </>
             )}
             {attrs.model && (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Model</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Model
+                </dt>
                 <dd>{attrs.model}</dd>
+              </>
+            )}
+            {attrs.registration && (
+              <>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Registration
+                </dt>
+                <dd>
+                  {attrs.registration}
+                  <span className="mt-0.5 block text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                    Not shown on the public listing
+                  </span>
+                </dd>
               </>
             )}
             {attrs.trim && (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Trim</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Trim
+                </dt>
                 <dd>{attrs.trim}</dd>
               </>
             )}
             {attrs.readyToDrive ? (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Ready to drive</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Ready to drive
+                </dt>
                 <dd>Yes</dd>
               </>
             ) : null}
             {attrs.suitableForTaxi ? (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Taxi use</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Taxi use
+                </dt>
                 <dd>Suitable</dd>
               </>
             ) : null}
             {attrs.mileage != null && (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Mileage</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Mileage
+                </dt>
                 <dd>
                   {attrs.mileage.toLocaleString()} {attrs.mileageUnit ?? "km"}
                 </dd>
@@ -1544,13 +1652,17 @@ export function VehicleListingForm({
             )}
             {attrs.fuelType && (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Fuel</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Fuel
+                </dt>
                 <dd>{attrs.fuelType}</dd>
               </>
             )}
             {attrs.transmission && (
               <>
-                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">Transmission</dt>
+                <dt className="text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Transmission
+                </dt>
                 <dd>{attrs.transmission}</dd>
               </>
             )}
@@ -1561,7 +1673,9 @@ export function VehicleListingForm({
             </p>
           )}
           {reviewDeliveryLabel && (
-            <p className="text-[hsl(var(--dashboard-sidebar-muted))]">{reviewDeliveryLabel}</p>
+            <p className="text-[hsl(var(--dashboard-sidebar-muted))]">
+              {reviewDeliveryLabel}
+            </p>
           )}
           <p className="whitespace-pre-wrap text-sm text-[hsl(var(--dashboard-main-fg))]">
             <span className="font-medium">Description: </span>
@@ -1573,7 +1687,8 @@ export function VehicleListingForm({
         </div>
       )}
 
-      {(step === 4 && !listingId) || (Boolean(listingId) && step === 5 && savesProgress) ? (
+      {(step === 4 && !listingId) ||
+      (Boolean(listingId) && step === 5 && savesProgress) ? (
         <p className="mt-6 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
           {step === 4 && !listingId
             ? "Next saves this draft to your account. You can leave and finish it from My listings. Photos are uploaded on the next step."
@@ -1609,7 +1724,12 @@ export function VehicleListingForm({
                 type="button"
                 variant="outline"
                 onClick={() => void finalizeSubmit("save_draft")}
-                disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+                disabled={
+                  disabled ||
+                  catalogLoading ||
+                  pricingSubmitting ||
+                  savingProgress
+                }
                 className="h-11 w-full sm:w-auto"
               >
                 Save as draft
@@ -1617,7 +1737,12 @@ export function VehicleListingForm({
               <Button
                 type="button"
                 onClick={() => void finalizeSubmit("submit_for_review")}
-                disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+                disabled={
+                  disabled ||
+                  catalogLoading ||
+                  pricingSubmitting ||
+                  savingProgress
+                }
                 className="h-11 w-full sm:w-auto"
               >
                 Save and submit for review
@@ -1627,7 +1752,12 @@ export function VehicleListingForm({
             <Button
               type="button"
               onClick={() => void handleNext()}
-              disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+              disabled={
+                disabled ||
+                catalogLoading ||
+                pricingSubmitting ||
+                savingProgress
+              }
               className="h-11 w-full sm:w-auto"
             >
               {savingProgress
@@ -1654,7 +1784,7 @@ export function VehicleListingForm({
         draftCoverFile={
           existingImages[0] || pricingPreview?.coverImage
             ? null
-            : data.images[0] ?? null
+            : (data.images[0] ?? null)
         }
         loading={pricingSubmitting}
         onClose={() => setShowPricingPreview(false)}
@@ -1663,18 +1793,20 @@ export function VehicleListingForm({
 
       <ListingPreviewDialog
         open={showListingPreview}
-        data={{
-          title: previewTitle,
-          description: buildVehicleDescription(data, attrs),
-          salePrice: data.salePrice,
-          originalPrice: data.originalPrice,
-          condition: data.condition || "good",
-          categoryId: data.categoryId,
-          location: data.location,
-          reserveWindowHours: data.reserveWindowHours,
-          images: data.images,
-          delivery: { selectedOptionIds: [], customFields: [] },
-        } satisfies ListingFormData}
+        data={
+          {
+            title: previewTitle,
+            description: buildVehicleDescription(data, attrs),
+            salePrice: data.salePrice,
+            originalPrice: data.originalPrice,
+            condition: data.condition || "good",
+            categoryId: data.categoryId,
+            location: data.location,
+            reserveWindowHours: data.reserveWindowHours,
+            images: data.images,
+            delivery: { selectedOptionIds: [], customFields: [] },
+          } satisfies ListingFormData
+        }
         categoryName="Vehicles"
         existingImages={existingImages}
         notice="This is how the title, price, description, and photos will read. Delivery choices are confirmed on the previous step."
@@ -1704,7 +1836,9 @@ function VehicleReadinessFields({
       <label
         className={cn(
           "flex min-h-11 items-start gap-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-3",
-          readyToDriveAllowed ? "cursor-pointer" : "cursor-not-allowed opacity-70",
+          readyToDriveAllowed
+            ? "cursor-pointer"
+            : "cursor-not-allowed opacity-70",
         )}
       >
         <input
@@ -1738,7 +1872,8 @@ function VehicleReadinessFields({
             Suitable for taxi use
           </span>
           <span className="mt-0.5 block text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Your statement that this car can be used as a taxi. It is not a taxi licence.
+            Your statement that this car can be used as a taxi. It is not a taxi
+            licence.
           </span>
         </span>
       </label>

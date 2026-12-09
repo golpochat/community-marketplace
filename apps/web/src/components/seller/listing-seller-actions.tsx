@@ -241,6 +241,12 @@ export function ListingSellerActions({
     case 'flagged':
     case 'under_investigation':
       primary = { href: editHref, label: 'View' };
+      menu.push({
+        key: 'end',
+        label: 'Withdraw listing',
+        onSelect: select('end'),
+        disabled: busy,
+      });
       break;
     case 'suspended_seller':
     case 'removed':

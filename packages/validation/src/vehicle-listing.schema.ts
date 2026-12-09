@@ -26,6 +26,7 @@ export const listingVehicleAttributesSchema = z
     mileage: z.number().min(0).max(2_000_000).optional(),
     mileageUnit: z.enum(['km', 'mi']).optional(),
     chassis: z.string().max(40).optional(),
+    registration: z.string().max(16).optional(),
     seats: z.number().int().min(1).max(12).optional(),
     doors: z.number().int().min(2).max(5).optional(),
     vin: z.string().max(17).optional(),

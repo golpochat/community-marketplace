@@ -43,7 +43,12 @@ export function ListingDetailUnavailable({
       </Link>
 
       <div className={`mt-6 ${LISTING_DETAIL_GRID_CLASS}`}>
-        <div className={`order-1 lg:col-start-1 lg:row-start-1 ${LISTING_DETAIL_MAIN_CLASS}`}>
+        <div className={`order-1 space-y-2 lg:col-start-1 lg:row-start-1 ${LISTING_DETAIL_MAIN_CLASS}`}>
+          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{listing.title}</h1>
+          <p className="text-muted-foreground">{message}</p>
+        </div>
+
+        <div className={`order-2 lg:col-start-1 lg:row-start-2 ${LISTING_DETAIL_MAIN_CLASS}`}>
           <div className="relative">
             <Gallery images={listing.images} title={listing.title} />
             <ListingBadge tone="default" className="pointer-events-none absolute left-3 top-3 z-20">
@@ -52,7 +57,7 @@ export function ListingDetailUnavailable({
           </div>
         </div>
 
-        <aside className="order-2 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+        <aside className="order-3 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
           <ListingDetailSidebar
             listing={listing}
             initialSaved={initialSaved}
@@ -60,11 +65,6 @@ export function ListingDetailUnavailable({
             hideActions
           />
         </aside>
-
-        <div className={`order-3 space-y-2 lg:col-start-1 lg:row-start-2 ${LISTING_DETAIL_MAIN_CLASS}`}>
-          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{listing.title}</h1>
-          <p className="text-muted-foreground">{message}</p>
-        </div>
       </div>
 
       {similar.length > 0 ? (

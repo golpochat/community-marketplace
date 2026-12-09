@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 
-import type { Listing, ListingSummary } from '@community-marketplace/types';
+import type { Listing, ListingSummary } from "@community-marketplace/types";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,23 +12,23 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
-} from '@community-marketplace/ui';
+} from "@community-marketplace/ui";
 
-import { DescriptionSection } from '@/components/listings/description-section';
-import { Gallery } from '@/components/listings/gallery';
-import { ListingDetailHeader } from '@/components/listings/listing-detail-header';
-import { ListingDetailSidebar } from '@/components/listings/listing-detail-sidebar';
-import { ListingDetailUnavailable } from '@/components/listings/listing-detail-unavailable';
-import { SimilarListings } from '@/components/listings/similar-listings';
-import { useListingFavorite } from '@/hooks/use-listing-favorite';
-import { getListingUnavailableMessage } from '@/lib/listing-availability';
+import { DescriptionSection } from "@/components/listings/description-section";
+import { Gallery } from "@/components/listings/gallery";
+import { ListingDetailHeader } from "@/components/listings/listing-detail-header";
+import { ListingDetailSidebar } from "@/components/listings/listing-detail-sidebar";
+import { ListingDetailUnavailable } from "@/components/listings/listing-detail-unavailable";
+import { SimilarListings } from "@/components/listings/similar-listings";
+import { useListingFavorite } from "@/hooks/use-listing-favorite";
+import { getListingUnavailableMessage } from "@/lib/listing-availability";
 import {
   LISTING_DETAIL_GRID_CLASS,
   LISTING_DETAIL_MAIN_CLASS,
   SITE_PAGE_CLASS,
-} from '@/lib/page-layout';
-import { listingsService } from '@/services/listings.service';
-import { useAuth } from '@/hooks/use-auth';
+} from "@/lib/page-layout";
+import { listingsService } from "@/services/listings.service";
+import { useAuth } from "@/hooks/use-auth";
 
 interface ListingDetailClientProps {
   id: string;
@@ -57,13 +57,15 @@ export function ListingDetailClient({
         listingsService.getSimilar(id),
       ]);
       if (!nextListing) {
-        setRefreshError('This listing is no longer available.');
+        setRefreshError("This listing is no longer available.");
         return;
       }
       setListing(nextListing);
       setSimilar(nextSimilar);
     } catch {
-      setRefreshError('Could not refresh this listing. Check your connection and try again.');
+      setRefreshError(
+        "Could not refresh this listing. Check your connection and try again.",
+      );
     } finally {
       setRefreshing(false);
     }
@@ -115,7 +117,9 @@ export function ListingDetailClient({
           ) : null}
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage className="max-w-[70vw] truncate sm:max-w-md">{listing.title}</BreadcrumbPage>
+            <BreadcrumbPage className="max-w-[70vw] truncate sm:max-w-md">
+              {listing.title}
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -126,18 +130,32 @@ export function ListingDetailClient({
           role="alert"
         >
           <span>{refreshError}</span>
-          <Button type="button" variant="outline" size="sm" disabled={refreshing} onClick={retryRefresh}>
-            {refreshing ? 'Retrying…' : 'Retry'}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={refreshing}
+            onClick={retryRefresh}
+          >
+            {refreshing ? "Retrying…" : "Retry"}
           </Button>
         </div>
       )}
 
       <div className={`mt-6 ${LISTING_DETAIL_GRID_CLASS}`}>
-        <div className={`order-2 lg:col-start-1 lg:row-start-1 ${LISTING_DETAIL_MAIN_CLASS}`}>
+        <div
+          className={`order-1 lg:col-start-1 lg:row-start-1 ${LISTING_DETAIL_MAIN_CLASS}`}
+        >
+          <ListingDetailHeader listing={listing} />
+        </div>
+
+        <div
+          className={`order-2 lg:col-start-1 lg:row-start-2 ${LISTING_DETAIL_MAIN_CLASS}`}
+        >
           <Gallery images={listing.images} title={listing.title} />
         </div>
 
-        <aside className="order-3 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-3">
+        <aside className="order-3 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-4">
           <ListingDetailSidebar
             listing={listing}
             initialSaved={initialSaved}
@@ -145,12 +163,15 @@ export function ListingDetailClient({
           />
         </aside>
 
-        <div className={`order-1 space-y-6 lg:col-start-1 lg:row-start-2 ${LISTING_DETAIL_MAIN_CLASS}`}>
-          <ListingDetailHeader listing={listing} />
+        <div
+          className={`order-4 space-y-6 lg:col-start-1 lg:row-start-3 ${LISTING_DETAIL_MAIN_CLASS}`}
+        >
           <DescriptionSection listing={listing} />
         </div>
 
-        <div className={`order-4 lg:col-start-1 lg:row-start-3 ${LISTING_DETAIL_MAIN_CLASS}`}>
+        <div
+          className={`order-5 lg:col-start-1 lg:row-start-4 ${LISTING_DETAIL_MAIN_CLASS}`}
+        >
           <SimilarListings
             listings={similar}
             categoryName={listing.category?.name}

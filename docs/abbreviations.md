@@ -86,6 +86,7 @@
 | PaaS | Platform as a service (Railway, Render, Fly, and similar) |
 | PCI | Payment Card Industry; card data stays on Stripe (SAQ A) |
 | PDF | Portable Document Format |
+| PHV | Plug-in hybrid vehicle; the Toyota Prius PHV model |
 | PII | Personally identifiable information |
 | PK | Primary key |
 | PNG | Portable Network Graphics image format |

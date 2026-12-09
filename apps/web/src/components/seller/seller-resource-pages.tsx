@@ -530,11 +530,19 @@ export function SellerListingsPage() {
                 "Add at least one photo before submitting this listing for review.",
               );
             }
-            await sellerService.submitForReview(listingId);
-            feedback.success(
-              "Submitted for review",
-              "Open the listing to prepare share captions while you wait for approval.",
-            );
+            const submitted = await sellerService.submitForReview(listingId);
+            if (submitted.data?.status === "flagged") {
+              feedback.success(
+                "Held for review",
+                submitted.data.moderationNotes?.trim() ||
+                  "An admin will check this car before it can be listed.",
+              );
+            } else {
+              feedback.success(
+                "Submitted for review",
+                "Open the listing to prepare share captions while you wait for approval.",
+              );
+            }
           }
           break;
         case "cancel-review":
@@ -554,9 +562,20 @@ export function SellerListingsPage() {
           setActionId(null);
           setAvailableListingId(listingId);
           return;
-        case "end":
+        case "end": {
+          const target = listings.find((item) => item.id === listingId);
           await sellerService.endListing(listingId);
+          if (
+            target?.status === "flagged" ||
+            target?.status === "under_investigation"
+          ) {
+            feedback.success(
+              "Listing withdrawn",
+              "It stays in your history and is off the review queue.",
+            );
+          }
           break;
+        }
         case "renew":
           setActionId(null);
           setPackageDialog({ listingId, mode: "renew" });
@@ -1776,14 +1795,16 @@ export function SellerCreateListingPage() {
           );
         }
         setSubmitStatus("Submitting for review…");
-        await sellerService.submitForReview(listingId);
-        listingStatus = "pending_review";
+        const submitted = await sellerService.submitForReview(listingId);
+        listingStatus = submitted.data?.status ?? "pending_review";
       }
 
       setSubmitStatus("Finishing…");
 
       const message = photoUploadFailed
         ? USER_FACING_ERRORS.draftSavedPhotoFailed
+        : listingStatus === "flagged"
+          ? "Held for review. An admin will check this car before it can be listed."
         : listingStatus === "pending_review"
           ? nudge
             ? `Submitted for review. ${nudge}`
@@ -1924,14 +1945,16 @@ export function SellerCreateListingPage() {
           );
         }
         setSubmitStatus("Submitting for review…");
-        await sellerService.submitForReview(listingId);
-        listingStatus = "pending_review";
+        const submitted = await sellerService.submitForReview(listingId);
+        listingStatus = submitted.data?.status ?? "pending_review";
       }
 
       setSubmitStatus("Finishing…");
 
       const message = photoUploadFailed
         ? USER_FACING_ERRORS.draftSavedPhotoFailed
+        : listingStatus === "flagged"
+          ? "Held for review. An admin will check this car before it can be listed."
         : listingStatus === "pending_review"
           ? nudge
             ? `Submitted for review. ${nudge}`
@@ -2011,19 +2034,26 @@ export function SellerCreateListingPage() {
     setSubmittingReview(true);
     setError(null);
     try {
-      await sellerService.submitForReview(shareSuccess.listingId);
+      const submitted = await sellerService.submitForReview(shareSuccess.listingId);
+      const held = submitted.data?.status === "flagged";
       feedback.success(
-        "Submitted for review",
-        "An admin will check your listing before it goes live.",
+        held ? "Held for review" : "Submitted for review",
+        held
+          ? submitted.data?.moderationNotes?.trim() ||
+              "An admin will check this car before it can be listed."
+          : "An admin will check your listing before it goes live.",
       );
       setShareSuccess({
         ...shareSuccess,
-        listingStatus: "pending_review",
-        message:
-          "Submitted for review. Keep preparing share assets while you wait.",
+        listingStatus: submitted.data?.status ?? "pending_review",
+        message: held
+          ? "Held for review. An admin will check this car before it can be listed."
+          : "Submitted for review. Keep preparing share assets while you wait.",
       });
       setSuccess(
-        "Submitted for review. Keep preparing share assets while you wait.",
+        held
+          ? "Held for review. An admin will check this car before it can be listed."
+          : "Submitted for review. Keep preparing share assets while you wait.",
       );
     } catch (err) {
       setError(
@@ -2159,6 +2189,7 @@ export function SellerEditListingPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<SellerFormError | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const editProgressLockRef = useRef(false);
   const [deliverySelections, setDeliverySelections] = useState<
     ListingDeliverySelection[]
@@ -2361,6 +2392,7 @@ export function SellerEditListingPage({
     if (editProgressLockRef.current) return {};
     editProgressLockRef.current = true;
     setSubmitting(true);
+    setSubmitStatus("Saving draft…");
     setError(null);
     try {
       const catalog = await deliveryService.getCatalog();
@@ -2377,9 +2409,15 @@ export function SellerEditListingPage({
       clearGenericListingEditDraft(listingId);
       let uploadedImages: Listing["images"] | undefined;
       if (completedStep === 3 && data.images.length > 0) {
+        setSubmitStatus(`Uploading photos (0/${data.images.length})…`);
         uploadedImages = await sellerService.uploadListingImages(
           listingId,
           data.images,
+          {
+            onProgress: (done, total) => {
+              setSubmitStatus(`Uploading photos (${done}/${total})…`);
+            },
+          },
         );
         if (uploadedImages.length > 0) {
           setExistingImages((prev) => [...prev, ...uploadedImages!]);
@@ -2393,6 +2431,7 @@ export function SellerEditListingPage({
     } finally {
       editProgressLockRef.current = false;
       setSubmitting(false);
+      setSubmitStatus(null);
     }
   }
 
@@ -2405,6 +2444,7 @@ export function SellerEditListingPage({
     if (editProgressLockRef.current) return {};
     editProgressLockRef.current = true;
     setSubmitting(true);
+    setSubmitStatus("Saving draft…");
     setError(null);
     try {
       const categoryId = data.categoryId || initialCategoryId;
@@ -2429,9 +2469,15 @@ export function SellerEditListingPage({
       clearVehicleListingEditDraft(listingId);
       let uploadedImages: Listing["images"] | undefined;
       if (completedStep === 5 && data.images.length > 0) {
+        setSubmitStatus(`Uploading photos (0/${data.images.length})…`);
         uploadedImages = await sellerService.uploadListingImages(
           listingId,
           data.images,
+          {
+            onProgress: (done, total) => {
+              setSubmitStatus(`Uploading photos (${done}/${total})…`);
+            },
+          },
         );
         if (uploadedImages.length > 0) {
           setExistingImages((prev) => [...prev, ...uploadedImages!]);
@@ -2445,6 +2491,7 @@ export function SellerEditListingPage({
     } finally {
       editProgressLockRef.current = false;
       setSubmitting(false);
+      setSubmitStatus(null);
     }
   }
 
@@ -2454,6 +2501,7 @@ export function SellerEditListingPage({
   ) {
     const submitForReview = intent === "submit_for_review";
     setSubmitting(true);
+    setSubmitStatus(submitForReview ? "Saving listing…" : "Saving draft…");
     setError(null);
     let detailsSaved = false;
     try {
@@ -2491,8 +2539,13 @@ export function SellerEditListingPage({
         }
       }
       if (data.images.length > 0) {
+        setSubmitStatus(`Uploading photos (0/${data.images.length})…`);
         try {
-          await sellerService.uploadListingImages(listingId, data.images);
+          await sellerService.uploadListingImages(listingId, data.images, {
+            onProgress: (done, total) => {
+              setSubmitStatus(`Uploading photos (${done}/${total})…`);
+            },
+          });
         } catch {
           setError({
             message:
@@ -2502,11 +2555,20 @@ export function SellerEditListingPage({
         }
       }
       if (submitForReview) {
-        await sellerService.submitForReview(listingId);
-        feedback.success(
-          "Submitted for review",
-          "An admin will check your listing before it goes live.",
-        );
+        setSubmitStatus("Submitting for review…");
+        const submitted = await sellerService.submitForReview(listingId);
+        if (submitted.data?.status === "flagged") {
+          feedback.success(
+            "Held for review",
+            submitted.data.moderationNotes?.trim() ||
+              "An admin will check this car before it can be listed.",
+          );
+        } else {
+          feedback.success(
+            "Submitted for review",
+            "An admin will check your listing before it goes live.",
+          );
+        }
       } else {
         feedback.success(
           listingStatus === "draft" || listingStatus === "rejected"
@@ -2514,6 +2576,7 @@ export function SellerEditListingPage({
             : "Listing updated",
         );
       }
+      setSubmitStatus("Finishing…");
       router.push("/account/listings");
     } catch (err) {
       if (detailsSaved) {
@@ -2530,6 +2593,7 @@ export function SellerEditListingPage({
       );
     } finally {
       setSubmitting(false);
+      setSubmitStatus(null);
     }
   }
 
@@ -2539,6 +2603,7 @@ export function SellerEditListingPage({
   ) {
     const submitForReview = intent === "submit_for_review";
     setSubmitting(true);
+    setSubmitStatus(submitForReview ? "Saving listing…" : "Saving draft…");
     setError(null);
     let detailsSaved = false;
     try {
@@ -2595,8 +2660,13 @@ export function SellerEditListingPage({
         }
       }
       if (data.images.length > 0) {
+        setSubmitStatus(`Uploading photos (0/${data.images.length})…`);
         try {
-          await sellerService.uploadListingImages(listingId, data.images);
+          await sellerService.uploadListingImages(listingId, data.images, {
+            onProgress: (done, total) => {
+              setSubmitStatus(`Uploading photos (${done}/${total})…`);
+            },
+          });
         } catch {
           setError({
             message:
@@ -2606,11 +2676,20 @@ export function SellerEditListingPage({
         }
       }
       if (submitForReview) {
-        await sellerService.submitForReview(listingId);
-        feedback.success(
-          "Submitted for review",
-          "An admin will check your listing before it goes live.",
-        );
+        setSubmitStatus("Submitting for review…");
+        const submitted = await sellerService.submitForReview(listingId);
+        if (submitted.data?.status === "flagged") {
+          feedback.success(
+            "Held for review",
+            submitted.data.moderationNotes?.trim() ||
+              "An admin will check this car before it can be listed.",
+          );
+        } else {
+          feedback.success(
+            "Submitted for review",
+            "An admin will check your listing before it goes live.",
+          );
+        }
       } else {
         feedback.success(
           listingStatus === "draft" || listingStatus === "rejected"
@@ -2618,6 +2697,7 @@ export function SellerEditListingPage({
             : "Listing updated",
         );
       }
+      setSubmitStatus("Finishing…");
       router.push("/account/listings");
     } catch (err) {
       if (detailsSaved) {
@@ -2634,6 +2714,7 @@ export function SellerEditListingPage({
       );
     } finally {
       setSubmitting(false);
+      setSubmitStatus(null);
     }
   }
 
@@ -2643,9 +2724,7 @@ export function SellerEditListingPage({
       description="Update your listing details. Listings must follow our prohibited items policy."
       loading={loading}
     >
-      {submitting && (
-        <p className="mb-4 text-sm text-[hsl(var(--dashboard-main-fg))]">Saving changes…</p>
-      )}
+      <ListingSubmitOverlay open={submitting} status={submitStatus} />
       <SellerFormErrorBanner error={error} />
       <p className="mb-4 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
         Before you save, review our{" "}
@@ -2662,7 +2741,7 @@ export function SellerEditListingPage({
         <div className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
           <p>
             {vehicleInitialData
-              ? "This is a new copy — add photos and mileage for this vehicle."
+              ? "This is a new copy — add photos, mileage, and the registration for this vehicle."
               : "This is a new copy — add photos and update the details before publishing."}
           </p>
           <Button
@@ -2716,6 +2795,7 @@ export function SellerEditListingPage({
         <Card>
           <ListingFormRouter
             categories={categories}
+            disabled={submitting}
             initialCategoryId={initialCategoryId}
             initialStoreId={initialStoreId}
             genericInitialData={initialData ?? undefined}

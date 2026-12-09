@@ -108,6 +108,12 @@ export {
   stripVehicleUnitIdentity,
 } from './vehicle-unit';
 export {
+  normalizeIrishRegistration,
+  decideVehicleRegistration,
+  type RegistrationHistoryRow,
+  type RegistrationDecision,
+} from './vehicle-registration';
+export {
   resolveVehicleYearDisplay,
   resolveVehicleEngineSizeDisplay,
   resolveVehicleSeatsDisplay,

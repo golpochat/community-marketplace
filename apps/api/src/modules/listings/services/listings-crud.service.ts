@@ -39,7 +39,10 @@ import {
   isNewSellerAccount,
   NEW_SELLER_DAILY_LISTING_LIMIT,
 } from "../lib/listing-fraud.lib";
-import { assertVehicleUnitAvailable } from "../lib/listing-vehicle-conflict.lib";
+import {
+  assertSellerRegistrationAvailable,
+  assertVehicleUnitAvailable,
+} from "../lib/listing-vehicle-conflict.lib";
 import { resolvePriceDroppedAt } from "../lib/listing-price-dropped.lib";
 import {
   normalizeListingTitle,
@@ -319,8 +322,14 @@ export class ListingsCrudService {
       where: { sellerId },
       orderBy: { createdAt: "desc" },
       take: 20,
-      select: { title: true, attributes: true },
+      select: { title: true, attributes: true, status: true },
     });
+
+    await assertSellerRegistrationAvailable(
+      this.prisma,
+      sellerId,
+      parsed.attributes,
+    );
 
     const normalizedAttributes = parsed.attributes
       ? normalizeVehicleAttributesForSave(parsed.attributes)
@@ -538,6 +547,12 @@ export class ListingsCrudService {
         : undefined;
 
     if (mergedAttributes) {
+      await assertSellerRegistrationAvailable(
+        this.prisma,
+        existing.sellerId,
+        mergedAttributes,
+        listingId,
+      );
       await assertVehicleUnitAvailable(
         this.prisma,
         existing.sellerId,
@@ -756,6 +771,14 @@ export class ListingsCrudService {
     if (!source) throw new NotFoundException(`Listing ${listingId} not found`);
     if (source.sellerId !== sellerId) {
       throw new ForbiddenException("You can only duplicate your own listings");
+    }
+    if (
+      source.status === "flagged" ||
+      source.status === "under_investigation"
+    ) {
+      throw new BadRequestException(
+        "This listing is held for an admin. Withdraw it from My listings if you want to take it down.",
+      );
     }
 
     await this.sellerListingGate.assertCanCreateListing(sellerId);

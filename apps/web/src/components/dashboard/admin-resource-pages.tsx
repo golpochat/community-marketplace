@@ -532,7 +532,11 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
             onClick={() => setHistoryListing({ id: listing.id, title: listing.title })}
           />
         </IconActionGroup>
-      ) : listing.status === 'active' || listing.status === 'paused' || listing.status === 'expired' ? (
+      ) : listing.status === 'active' ||
+        listing.status === 'paused' ||
+        listing.status === 'expired' ||
+        listing.status === 'flagged' ||
+        listing.status === 'under_investigation' ? (
         <IconActionGroup key={`actions-${listing.id}`}>
           <IconActionButton
             icon="trash"

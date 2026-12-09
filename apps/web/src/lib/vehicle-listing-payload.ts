@@ -8,6 +8,7 @@ import { stripEmptyVehicleAttributes } from '@community-marketplace/validation';
 
 import {
   buildVehicleDisplayTitle,
+  normalizeIrishRegistration,
   toVehicleMonthYear,
   vehicleReadyToDriveAllowed,
 } from '@community-marketplace/utils';
@@ -75,6 +76,7 @@ const VEHICLE_FORM_ATTRIBUTE_KEYS = [
   'mileage',
   'mileageUnit',
   'chassis',
+  'registration',
   'seats',
   'seatsText',
   'doors',
@@ -124,6 +126,7 @@ export function vehicleAttributesFromForm(
     mileage,
     mileageUnit: mileage != null ? data.mileageUnit : undefined,
     chassis: data.chassis.trim() || undefined,
+    registration: normalizeIrishRegistration(data.registration),
     seats: seatsParsed,
     seatsText: !seatsParsed && data.seats.trim() ? data.seats.trim() : undefined,
     doors: doorsParsed,
@@ -314,6 +317,7 @@ export function vehicleFormDataFromListing(
     mileage: attrs.mileage != null ? String(attrs.mileage) : '',
     mileageUnit: attrs.mileageUnit === 'mi' ? 'mi' : 'km',
     chassis: attrText(attrs.chassis),
+    registration: attrText(attrs.registration),
     seats:
       attrs.seats != null ? String(attrs.seats) : attrText(attrs.seatsText),
     doors:

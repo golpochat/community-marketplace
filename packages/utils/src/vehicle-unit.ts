@@ -1,5 +1,7 @@
 import type { ListingVehicleAttributes } from '@community-marketplace/types';
 
+import { normalizeIrishRegistration } from './vehicle-registration';
+
 export function buildVehicleListingTitle(
   year?: number | string,
   make?: string,
@@ -129,6 +131,14 @@ export function normalizeVehicleAttributesForSave(
   } else {
     delete next.vin;
   }
+  const registration = normalizeIrishRegistration(attrs.registration);
+  if (registration) {
+    next.registration = registration;
+  } else if (typeof attrs.registration === 'string' && attrs.registration.trim()) {
+    next.registration = attrs.registration.trim().toUpperCase();
+  } else {
+    delete next.registration;
+  }
   return next as Record<string, unknown>;
 }
 
@@ -161,5 +171,6 @@ export function stripVehicleUnitIdentity(
   const next = { ...attrs };
   delete next.vin;
   delete next.chassis;
+  delete next.registration;
   return next as Record<string, unknown>;
 }
