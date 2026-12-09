@@ -375,6 +375,10 @@ export function SellerListingsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<{
+    message: string;
+    listingId?: string;
+  } | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
   const [bucketFilter, setBucketFilter] = useState<SellerListingsBucket>("all");
   const [statusFilter, setStatusFilter] = useState("");
@@ -479,6 +483,7 @@ export function SellerListingsPage() {
   async function runAction(listingId: string, action: SellerListingAction) {
     setActionId(listingId);
     setError(null);
+    setActionNotice(null);
     try {
       switch (action) {
         case "submit":
@@ -548,7 +553,10 @@ export function SellerListingsPage() {
       if (err instanceof ApiClientError && err.status === 403) {
         setShowGateModal(true);
       }
-      setError(err instanceof Error ? err.message : "Action failed");
+      setActionNotice({
+        message: err instanceof Error ? err.message : "Action failed",
+        listingId,
+      });
     } finally {
       setActionId(null);
     }
@@ -559,6 +567,7 @@ export function SellerListingsPage() {
     const listingId = deleteListingId;
     setActionId(listingId);
     setError(null);
+    setActionNotice(null);
     try {
       await sellerService.deleteListing(listingId);
       setDeleteListingId(null);
@@ -568,7 +577,10 @@ export function SellerListingsPage() {
       if (err instanceof ApiClientError && err.status === 403) {
         setShowGateModal(true);
       }
-      setError(err instanceof Error ? err.message : "Failed to delete listing");
+      setActionNotice({
+        message: err instanceof Error ? err.message : "Failed to delete listing",
+        listingId,
+      });
     } finally {
       setActionId(null);
     }
@@ -579,12 +591,16 @@ export function SellerListingsPage() {
     const listingId = soldListingId;
     setActionId(listingId);
     setError(null);
+    setActionNotice(null);
     try {
       await sellerService.markListingSold(listingId, closeChannel);
       setSoldListingId(null);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to mark listing as sold");
+      setActionNotice({
+        message: err instanceof Error ? err.message : "Failed to mark listing as sold",
+        listingId,
+      });
     } finally {
       setActionId(null);
     }
@@ -595,6 +611,7 @@ export function SellerListingsPage() {
     const listingId = availableListingId;
     setActionId(listingId);
     setError(null);
+    setActionNotice(null);
     try {
       await sellerService.markListingAvailableAgain(listingId);
       setAvailableListingId(null);
@@ -604,9 +621,11 @@ export function SellerListingsPage() {
       );
       await load();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to mark listing as available",
-      );
+      setActionNotice({
+        message:
+          err instanceof Error ? err.message : "Failed to mark listing as available",
+        listingId,
+      });
     } finally {
       setActionId(null);
     }
@@ -620,11 +639,15 @@ export function SellerListingsPage() {
     setPackageDialog(null);
     setActionId(listingId);
     setError(null);
+    setActionNotice(null);
     try {
       await sellerService.renewListing(listingId, packageType);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Action failed");
+      setActionNotice({
+        message: err instanceof Error ? err.message : "Action failed",
+        listingId,
+      });
     } finally {
       setActionId(null);
     }
@@ -641,6 +664,23 @@ export function SellerListingsPage() {
       emptyTitle="No listings yet"
       emptyDescription="Create your first listing to start selling."
     >
+      {actionNotice ? (
+        <p className="mb-4 text-sm text-destructive" role="alert">
+          {actionNotice.message}
+          {actionNotice.listingId &&
+          actionNotice.message.toLowerCase().includes("photo") ? (
+            <>
+              {" "}
+              <Link
+                href={`/account/listings/${actionNotice.listingId}/edit?step=photos`}
+                className="font-medium underline underline-offset-2"
+              >
+                Add a photo
+              </Link>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <SellerConnectBanner
         className="mb-4"
         listingPriceEur={listings.reduce((max, listing) => Math.max(max, listing.price ?? 0), 0)}

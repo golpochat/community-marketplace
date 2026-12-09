@@ -76,6 +76,7 @@ import {
   pricingInputFromForm,
   pricingService,
 } from "@/services/pricing.service";
+import { ListingPhotoPicker } from "@/components/seller/listing-photo-picker";
 import {
   MAX_LISTING_IMAGES,
   listingPhotoSlotsHelperText,
@@ -778,10 +779,7 @@ export function ListingForm({
     }
   }
 
-  function handleImagesChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const selected = Array.from(event.target.files ?? []);
-    event.target.value = "";
-
+  function addSelectedImages(selected: File[]) {
     setData((prev) => {
       const slotsLeft =
         MAX_LISTING_IMAGES - existingImages.length - prev.images.length;
@@ -1273,31 +1271,18 @@ export function ListingForm({
 
       {step === 3 && (
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="images">Photos</Label>
-            <input
-              id="images"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              disabled={disabled || uploadAtCapacity}
-              onChange={handleImagesChange}
-              className={cn(
-                "mt-1 block min-h-11 w-full text-base text-[hsl(var(--dashboard-main-fg))]",
-                uploadAtCapacity && "cursor-not-allowed opacity-50",
-              )}
-            />
-            <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-              {listingPhotoSlotsHelperText({
-                totalPhotoCount,
-                remainingPhotoSlots,
-                atCapacity: uploadAtCapacity,
-              })}
-            </p>
-            {photosNotice && (
-              <p className="mt-2 text-sm text-amber-800">{photosNotice}</p>
-            )}
-          </div>
+          <ListingPhotoPicker
+            id="images"
+            disabled={disabled}
+            atCapacity={uploadAtCapacity}
+            helperText={listingPhotoSlotsHelperText({
+              totalPhotoCount,
+              remainingPhotoSlots,
+              atCapacity: uploadAtCapacity,
+            })}
+            notice={photosNotice}
+            onFiles={addSelectedImages}
+          />
           {existingImages.length > 0 && (
             <ExistingListingPhotos
               images={existingImages}

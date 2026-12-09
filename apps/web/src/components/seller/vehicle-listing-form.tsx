@@ -92,6 +92,7 @@ import {
   buildVehicleDescription,
   vehicleAttributesFromForm,
 } from "@/lib/vehicle-listing-payload";
+import { ListingPhotoPicker } from "@/components/seller/listing-photo-picker";
 import {
   MAX_LISTING_IMAGES,
   listingPhotoSlotsHelperText,
@@ -822,9 +823,7 @@ export function VehicleListingForm({
     }
   }
 
-  function handleImagesChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const selected = Array.from(event.target.files ?? []);
-    event.target.value = "";
+  function addSelectedImages(selected: File[]) {
     setData((prev) => {
       const slotsLeft =
         MAX_LISTING_IMAGES - existingImages.length - prev.images.length;
@@ -1402,28 +1401,18 @@ export function VehicleListingForm({
             removeDisabled={disabled || reorderingImages}
             reordering={reorderingImages}
           />
-          <div>
-            <Label htmlFor="vehicle-photos">Photos</Label>
-            <Input
-              id="vehicle-photos"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              onChange={handleImagesChange}
-              disabled={disabled || uploadAtCapacity}
-            />
-            <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-              {listingPhotoSlotsHelperText({
-                totalPhotoCount,
-                remainingPhotoSlots,
-                atCapacity: uploadAtCapacity,
-              })}{' '}
-              16:9 crop on upload.
-            </p>
-            {photosNotice && (
-              <p className="mt-2 text-sm text-amber-800">{photosNotice}</p>
-            )}
-          </div>
+          <ListingPhotoPicker
+            id="vehicle-photos"
+            disabled={disabled}
+            atCapacity={uploadAtCapacity}
+            helperText={`${listingPhotoSlotsHelperText({
+              totalPhotoCount,
+              remainingPhotoSlots,
+              atCapacity: uploadAtCapacity,
+            })} 16:9 crop on upload.`}
+            notice={photosNotice}
+            onFiles={addSelectedImages}
+          />
           <SelectedFilePreviews
             files={data.images}
             onRemove={removeSelectedImage}

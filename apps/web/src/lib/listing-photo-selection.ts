@@ -59,12 +59,19 @@ export function selectListingPhotos(
   }
 
   if (invalidType.length > 0) {
+    const heic = invalidType.filter(
+      (file) => /hei[cf]$/i.test(file.name) || /hei[cf]/i.test(file.type),
+    );
     messages.push(
       `${invalidType.length} file${invalidType.length === 1 ? ' was' : 's were'} skipped — only JPEG, PNG, or WebP are allowed${
         invalidType.length <= 3
           ? `: ${invalidType.map((file) => file.name).join(', ')}`
           : ''
-      }.`,
+      }.${
+        heic.length > 0
+          ? ' iPhone HEIC photos are not accepted. Use Take a photo, or save the picture as JPEG.'
+          : ''
+      }`,
     );
   }
 
