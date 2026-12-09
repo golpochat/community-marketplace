@@ -121,7 +121,7 @@ export function AdminListingReviewDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-listing-review-title"
@@ -251,7 +251,7 @@ export function AdminListingReviewDialog({
         </div>
 
         {canApprove && listing && (
-          <div className="flex justify-end gap-3 border-t border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
+          <div className="flex flex-wrap justify-end gap-3 border-t border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>

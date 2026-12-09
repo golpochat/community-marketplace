@@ -401,7 +401,7 @@ export function ListingMarketingHub({
             }
             badge="Copy only"
             collapsible
-            defaultOpen
+            defaultOpen={false}
           >
             <ListingAiPanel
               embedded
@@ -455,7 +455,7 @@ export function ListingMarketingHub({
             description="Campaign pack free · boost when the listing is live"
             badge="Free pack"
             collapsible
-            defaultOpen
+            defaultOpen={false}
           >
             <ListingAiCampaignPanel
               embedded

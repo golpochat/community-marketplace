@@ -28,7 +28,7 @@ export function BrowseMobileFilterDrawer({
       <Button
         type="button"
         variant="outline"
-        className="h-10 w-full justify-center gap-2 text-sm font-medium lg:hidden"
+        className="h-11 w-full justify-center gap-2 text-sm font-medium lg:hidden"
         onClick={() => setOpen(true)}
       >
         <SlidersHorizontal className="h-4 w-4" aria-hidden />
@@ -55,6 +55,7 @@ export function BrowseMobileFilterDrawer({
                   categories={categories}
                   filters={filters}
                   onChange={onChange}
+                  hideSearch
                 />
               </div>
 

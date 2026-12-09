@@ -211,6 +211,7 @@ export function RegisterForm() {
           <Input
             id="email"
             type="email"
+            inputMode="email"
             required
             autoComplete="email"
             value={email}
@@ -257,6 +258,7 @@ export function RegisterForm() {
           <Input
             id="phone"
             type="tel"
+            inputMode="tel"
             required
             autoComplete="tel"
             placeholder="087 123 4567 or +353 87 123 4567"
@@ -327,6 +329,7 @@ export function RegisterForm() {
           <Input
             id="email-phone"
             type="email"
+            inputMode="email"
             required
             autoComplete="email"
             value={email}

@@ -326,7 +326,6 @@ export function SuperAdminUserManagementPage() {
                 <DataTable
                   columns={[...USER_MANAGEMENT_ADMIN_COLUMNS]}
                   rows={adminRows}
-                  scrollable={false}
                   columnWidths={[...USER_MANAGEMENT_ADMIN_COLUMN_WIDTHS]}
                   columnClassNames={[...USER_MANAGEMENT_ADMIN_COLUMN_CLASSES]}
                 />

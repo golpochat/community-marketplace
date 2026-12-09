@@ -19,7 +19,7 @@ export function FeaturedStores({ stores }: FeaturedStoresProps) {
             Seller-promoted storefronts with premium homepage placement
           </p>
         </div>
-        <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {items.slice(0, 6).map((store) => (
             <li key={store.id}>
               <Link

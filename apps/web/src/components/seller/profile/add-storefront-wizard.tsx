@@ -178,12 +178,12 @@ export function AddStorefrontWizard({
   const stepLabel = showUnlock ? 'Step 1 of 2' : needsUnlock ? 'Step 2 of 2' : 'New storefront';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
       <div
         role="dialog"
         aria-modal
         aria-labelledby="add-storefront-wizard-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-lg"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -205,7 +205,7 @@ export function AddStorefrontWizard({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-lg px-2 py-1 text-sm text-[hsl(var(--dashboard-sidebar-muted))] hover:bg-[hsl(var(--dashboard-sidebar-active))]"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm text-[hsl(var(--dashboard-sidebar-muted))] hover:bg-[hsl(var(--dashboard-sidebar-active))]"
             aria-label="Close"
           >
             Close

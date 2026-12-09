@@ -43,8 +43,8 @@ export function Footer() {
   return (
     <footer className="bg-[hsl(var(--brand-primary-dark))] text-white">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-4">
-          <div className="sm:col-span-2 md:col-span-1">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Logo size="footer" variant="dark" linked={false} />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-300">
               Ireland&apos;s trusted community marketplace for {PLATFORM_COUNTRY_NAME}. Trade locally,

@@ -270,7 +270,7 @@ export function Gallery({ images, title }: GalleryProps) {
                     e.stopPropagation();
                     goPrev();
                   }}
-                  className="absolute left-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 md:block"
+                  className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="h-5 w-5" />
@@ -281,7 +281,7 @@ export function Gallery({ images, title }: GalleryProps) {
                     e.stopPropagation();
                     goNext();
                   }}
-                  className="absolute right-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 md:block"
+                  className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
                   aria-label="Next image"
                 >
                   <ChevronRight className="h-5 w-5" />

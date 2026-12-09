@@ -14,7 +14,7 @@ import { authService } from '@/services/auth.service';
 
 export default function ActivateEmailPage() {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-md py-16 text-center text-muted-foreground">Loading activation…</p>}>
+    <Suspense fallback={<p className="text-center text-sm text-muted-foreground">Loading activation…</p>}>
       <ActivateEmailContent />
     </Suspense>
   );
@@ -99,7 +99,7 @@ function ActivateEmailContent() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
+      <div className="rounded-xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
         <p className="text-muted-foreground">Loading activation…</p>
       </div>
     );
@@ -107,8 +107,8 @@ function ActivateEmailContent() {
 
   if (error && !preview) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <p className="text-destructive">{error}</p>
+      <div className="rounded-xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
+        <p className="text-destructive" role="alert">{error}</p>
         <Button className="mt-6" asChild>
           <Link href="/auth/login">Go to sign in</Link>
         </Button>
@@ -118,7 +118,7 @@ function ActivateEmailContent() {
 
   if (preview?.alreadyActivated) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
+      <div className="rounded-xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
         <p className="text-muted-foreground">
           Your account for <span className="font-medium text-foreground">{preview.email}</span> is
           already active. You can sign in.
@@ -131,8 +131,8 @@ function ActivateEmailContent() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-16">
-      <h1 className="text-2xl font-bold text-foreground">Set your password</h1>
+    <div className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
+      <h1 className="text-2xl font-semibold text-foreground">Set your password</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Almost done — create a password for your SellNearby account ({preview?.email}).
       </p>
@@ -181,7 +181,7 @@ function ActivateEmailContent() {
             </p>
           ) : null}
         </div>
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
         <Button
           type="submit"
           className="w-full"

@@ -14,6 +14,7 @@ import type { AccountSellingPhase, SellerOnboardingSnapshot } from '@community-m
 import { deriveAccountSellingPhase } from '@community-marketplace/types';
 
 import { useAuth } from '@/hooks/use-auth';
+import { useAuthStore } from '@/store/auth.store';
 import { sellerOnboardingService } from '@/services/seller-onboarding.service';
 
 interface SellerOnboardingContextValue {
@@ -26,13 +27,40 @@ interface SellerOnboardingContextValue {
 
 const SellerOnboardingContext = createContext<SellerOnboardingContextValue | null>(null);
 
+function useAuthStoreHydrated(): boolean {
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const persistApi = useAuthStore.persist;
+    if (!persistApi?.hasHydrated) {
+      setHydrated(true);
+      return;
+    }
+    if (persistApi.hasHydrated()) {
+      setHydrated(true);
+      return;
+    }
+    return persistApi.onFinishHydration(() => {
+      setHydrated(true);
+    });
+  }, []);
+
+  return hydrated;
+}
+
 export function SellerOnboardingProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const authHydrated = useAuthStoreHydrated();
   const [snapshot, setSnapshot] = useState<SellerOnboardingSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    if (!authHydrated) {
+      setLoading(true);
+      return;
+    }
+
     if (!user || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
       setSnapshot(null);
       setError(null);
@@ -51,7 +79,7 @@ export function SellerOnboardingProvider({ children }: { children: ReactNode }) 
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [authHydrated, user]);
 
   useEffect(() => {
     void refresh();

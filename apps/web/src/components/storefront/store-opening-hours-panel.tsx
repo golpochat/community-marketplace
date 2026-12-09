@@ -66,8 +66,8 @@ export function StoreOpeningHoursPanel({ openingHours }: StoreOpeningHoursPanelP
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start gap-3 rounded-lg bg-brand-50/80 px-3 py-2.5">
-        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />
+      <div className="flex items-start gap-3 rounded-lg bg-brand-primary/10 px-3 py-2.5">
+        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" aria-hidden />
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-brand-700">Open today</p>
           <p className="text-sm font-semibold text-foreground">{todayLabel}</p>

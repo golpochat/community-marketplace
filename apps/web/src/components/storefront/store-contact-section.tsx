@@ -18,7 +18,7 @@ function ContactRow({
 }) {
   return (
     <div className="flex gap-3">
-      <div className="mt-0.5 text-brand-600" aria-hidden>
+      <div className="mt-0.5 text-brand-primary" aria-hidden>
         {icon}
       </div>
       <div className="min-w-0">

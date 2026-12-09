@@ -115,7 +115,7 @@ export function ListingDetailClient({
           ) : null}
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage className="max-w-[12rem] truncate sm:max-w-md">{listing.title}</BreadcrumbPage>
+            <BreadcrumbPage className="max-w-[70vw] truncate sm:max-w-md">{listing.title}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -133,11 +133,11 @@ export function ListingDetailClient({
       )}
 
       <div className={`mt-6 ${LISTING_DETAIL_GRID_CLASS}`}>
-        <div className={`order-1 lg:col-start-1 lg:row-start-1 ${LISTING_DETAIL_MAIN_CLASS}`}>
+        <div className={`order-2 lg:col-start-1 lg:row-start-1 ${LISTING_DETAIL_MAIN_CLASS}`}>
           <Gallery images={listing.images} title={listing.title} />
         </div>
 
-        <aside className="order-2 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-3">
+        <aside className="order-3 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-3">
           <ListingDetailSidebar
             listing={listing}
             initialSaved={initialSaved}
@@ -145,7 +145,7 @@ export function ListingDetailClient({
           />
         </aside>
 
-        <div className={`order-3 space-y-6 lg:col-start-1 lg:row-start-2 ${LISTING_DETAIL_MAIN_CLASS}`}>
+        <div className={`order-1 space-y-6 lg:col-start-1 lg:row-start-2 ${LISTING_DETAIL_MAIN_CLASS}`}>
           <ListingDetailHeader listing={listing} />
           <DescriptionSection listing={listing} />
         </div>

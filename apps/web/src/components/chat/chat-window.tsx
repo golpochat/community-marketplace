@@ -190,7 +190,7 @@ export function ChatWindow({
   );
 
   return (
-    <div className="flex h-[min(32rem,70vh)] flex-col rounded-xl border border-border bg-card shadow-sm md:h-[32rem]">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="border-b border-border px-4 py-3">
         {header ?? (
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -393,7 +393,7 @@ export function ChatWindow({
               onTyping?.();
             }}
             placeholder={isBlocked ? 'Conversation blocked' : 'Type a message...'}
-            className="min-h-[44px] flex-1 rounded-lg border border-border px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:bg-muted/50 sm:text-sm"
+            className="min-h-11 flex-1 rounded-lg border border-border px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:bg-muted/50"
           />
           <Button
             type="submit"

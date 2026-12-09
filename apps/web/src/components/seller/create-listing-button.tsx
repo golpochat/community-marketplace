@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { SELLER_VERIFICATION_MESSAGES } from '@community-marketplace/types';
 
 import { SellerVerificationModal } from '@/components/seller/seller-verification-modal';
-import { useSellerListingGate } from '@/hooks/use-seller-listing-gate';
+import { listingGateTitle, useSellerListingGate } from '@/hooks/use-seller-listing-gate';
 import { SELLER_ROUTES } from '@/lib/seller-routes';
 
 interface CreateListingButtonProps {
@@ -51,23 +51,25 @@ export function CreateListingButton({
   }
 
   return (
-    <>
-      <span title={blocked ? tooltip : undefined} className="inline-block">
-        <button
-          type="button"
-          onClick={handleClick}
-          disabled={loading}
-          className={loading ? disabledClassName : disabledClassName}
-        >
-          {label}
-        </button>
-      </span>
+    <div className="space-y-2">
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={loading}
+        className={disabledClassName}
+      >
+        {label}
+      </button>
+      {blocked && tooltip ? (
+        <p className="max-w-xs text-sm text-muted-foreground">{tooltip}</p>
+      ) : null}
       <SellerVerificationModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
+        title={listingGateTitle(status)}
         message={blockMessage ?? SELLER_VERIFICATION_MESSAGES.BLOCK_VERIFICATION_REQUIRED}
-        dismissible={false}
+        dismissible
       />
-    </>
+    </div>
   );
 }

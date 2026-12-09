@@ -86,7 +86,7 @@ export function MobileNavDrawer({
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 lg:hidden">
+    <div className="fixed inset-0 z-50 md:hidden">
       <button
         type="button"
         className="absolute inset-0 bg-black/50"
@@ -193,11 +193,13 @@ export function MobileNavDrawer({
                   Sign in
                 </Button>
               </Link>
-              <Link href={WEB_APP_ROUTES.register} onClick={onClose}>
-                <Button className="h-11 w-full text-[15px] font-semibold">
-                  <UserPlus className="mr-2 h-4 w-4" aria-hidden />
-                  Join free
-                </Button>
+              <Link
+                href={WEB_APP_ROUTES.register}
+                onClick={onClose}
+                className="btn-brand-accent h-11 w-full text-[15px]"
+              >
+                <UserPlus className="mr-2 h-4 w-4" aria-hidden />
+                Join free
               </Link>
             </div>
           )}
@@ -205,8 +207,8 @@ export function MobileNavDrawer({
 
         {isAuthenticated && showSellCta ? (
           <div className="border-t border-border p-4">
-            <Link href={sellHref} onClick={onClose}>
-              <Button className="h-11 w-full text-[15px] font-semibold">{sellCtaLabel}</Button>
+            <Link href={sellHref} onClick={onClose} className="btn-brand-accent h-11 w-full text-[15px]">
+              {sellCtaLabel}
             </Link>
           </div>
         ) : null}

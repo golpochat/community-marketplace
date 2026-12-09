@@ -231,7 +231,7 @@ export function NearbyFeedSection({ initialListings = [] }: NearbyFeedSectionPro
               </Link>
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {listings.map((listing) => (
                 <ListingCard key={listing.id} listing={listing} showTrust={false} />
               ))}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Category, ListingSearchFilters, ListingSummary } from '@community-marketplace/types';
 
-import { BrowseFilterSidebar } from '@/components/listings/browse/browse-filter-sidebar';
+import { BrowseFilterSidebar, BrowseQueryField } from '@/components/listings/browse/browse-filter-sidebar';
 import { BrowseListingsToolbar } from '@/components/listings/browse/browse-listings-toolbar';
 import { BrowseMobileFilterDrawer } from '@/components/listings/browse/browse-mobile-filter-drawer';
 import { LocalBrowseBar } from '@/components/local/local-browse-bar';
@@ -135,7 +135,7 @@ export function ListingsBrowseClient({
   return (
     <div className={SITE_PAGE_CLASS}>
       <header className="mb-6 space-y-1">
-        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
+        <h1 className="text-h1 text-foreground">
           {pageTitle ?? 'Browse listings'}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -145,7 +145,7 @@ export function ListingsBrowseClient({
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="hidden w-full shrink-0 lg:block lg:w-72 xl:w-80">
-          <div className="sticky top-4 max-h-[calc(100vh-2rem)] space-y-4 overflow-y-auto">
+          <div className="sticky top-24 max-h-[calc(100vh-7.5rem)] space-y-4 overflow-y-auto">
             <div className="rounded-xl border border-border bg-card p-3 shadow-brand-sm">
               <BrowseFilterSidebar
                 categories={categories}
@@ -162,6 +162,11 @@ export function ListingsBrowseClient({
       </div>
 
         <div className="min-w-0 flex-1 space-y-4">
+          <BrowseQueryField
+            className="lg:hidden"
+            value={filters.q ?? ''}
+            onChange={(q) => updateFilters({ ...filters, q, page: 1 })}
+          />
           <LocalBrowseBar filters={filters} onFiltersChange={updateFilters} />
 
           <BrowseMobileFilterDrawer

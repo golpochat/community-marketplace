@@ -38,8 +38,8 @@ export const adminTheme: RoleThemeDefinition = {
   id: 'admin',
   label: 'Admin',
   description: 'Neutral slate management theme',
-  /** #64748B */
-  primary: '215 16% 47%',
+  /** Darker slate so the active border stays visible against muted text */
+  primary: '215 28% 32%',
   /** #F8FAFC */
   sidebarBackground: '210 40% 98%',
   /** #E2E8F0 */

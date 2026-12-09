@@ -14,6 +14,8 @@ interface StoreContactButtonProps {
   label?: string;
   icon?: React.ReactNode;
   className?: string;
+  /** Phone bar is omitted entirely when this viewer cannot message the store. */
+  frame?: 'inline' | 'mobile-bar';
 }
 
 export function StoreContactButton({
@@ -22,21 +24,22 @@ export function StoreContactButton({
   label = 'Message seller',
   icon,
   className,
+  frame = 'inline',
 }: StoreContactButtonProps) {
   const { isAuthenticated, user } = useAuth();
 
+  let content: React.ReactNode = null;
+
   if (!listingId) {
-    return (
+    content = (
       <Button className={className} disabled title="No active listings to message about">
         {icon}
         {label}
       </Button>
     );
-  }
-
-  if (!isAuthenticated) {
+  } else if (!isAuthenticated) {
     const returnUrl = buildListingMessageHref(listingId, sellerId);
-    return (
+    content = (
       <Link
         href={`${WEB_APP_ROUTES.login}?returnUrl=${encodeURIComponent(returnUrl)}`}
         className={className}
@@ -44,21 +47,29 @@ export function StoreContactButton({
         <Button className="w-full">Sign in to message</Button>
       </Link>
     );
+  } else if (user?.id !== sellerId) {
+    content = (
+      <Link
+        href={buildListingMessageHref(listingId, sellerId)}
+        className={className ?? 'block w-full'}
+      >
+        <Button className="w-full">
+          {icon}
+          {label}
+        </Button>
+      </Link>
+    );
   }
 
-  if (user?.id === sellerId) {
-    return null;
+  if (!content) return null;
+
+  if (frame === 'mobile-bar') {
+    return (
+      <div className="fixed inset-x-0 z-40 border-t border-border bg-card/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-sm lg:hidden [bottom:var(--cookie-banner-offset,0px)]">
+        {content}
+      </div>
+    );
   }
 
-  return (
-    <Link
-      href={buildListingMessageHref(listingId, sellerId)}
-      className={className ?? 'block w-full'}
-    >
-      <Button className="w-full">
-        {icon}
-        {label}
-      </Button>
-    </Link>
-  );
+  return content;
 }

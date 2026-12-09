@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { PageHeader } from '@community-marketplace/ui-dashboard';
 
 import { cn } from '@community-marketplace/ui';
 import { usePageTitle } from '@community-marketplace/ui-dashboard';
@@ -75,22 +76,13 @@ export function SuperAdminDashboardHome({ title, description }: SuperAdminDashbo
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[hsl(var(--dashboard-sidebar-border))] pb-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[hsl(var(--dashboard-main-fg))]">
-            {title}
-          </h1>
-          {description ? (
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[hsl(var(--dashboard-sidebar-muted))]">
-              {description}
-            </p>
-          ) : null}
-        </div>
+      <PageHeader title={title} description={description} />
+      <div className="mb-4 flex justify-end">
         <button
           type="button"
           onClick={() => void loadOverview(true)}
           disabled={loading || refreshing}
-          className="inline-flex items-center gap-2 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-3 py-2 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] shadow-sm transition-all hover:border-[hsl(var(--dashboard-accent)/0.35)] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.25)] hover:shadow disabled:opacity-60"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-3 py-2 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] shadow-sm transition-all hover:border-[hsl(var(--dashboard-accent)/0.35)] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.25)] hover:shadow disabled:opacity-60"
         >
           <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
           {refreshing ? 'Refreshing…' : 'Refresh'}

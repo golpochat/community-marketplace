@@ -63,6 +63,20 @@ export function ExistingListingPhotos({
     [localImages, onReorder],
   );
 
+  const handleMove = useCallback(
+    async (index: number, direction: -1 | 1) => {
+      const target = index + direction;
+      if (!onReorder || target < 0 || target >= localImages.length) return;
+      const next = [...localImages];
+      const [moved] = next.splice(index, 1);
+      if (!moved) return;
+      next.splice(target, 0, moved);
+      setLocalImages(next);
+      await onReorder(next);
+    },
+    [localImages, onReorder],
+  );
+
   if (localImages.length === 0) return null;
 
   return (
@@ -71,11 +85,11 @@ export function ExistingListingPhotos({
         <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">{title}</p>
         {sortable && (
           <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Drag to reorder · first photo is the cover
+            Use Earlier and Later. The first photo is the cover.
           </p>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {localImages.map((image, index) => (
           <ExistingPhotoThumb
             key={image.id}
@@ -92,6 +106,14 @@ export function ExistingListingPhotos({
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => void handleDrop(index)}
             onSetCover={() => void handleSetCover(index)}
+            onMoveEarlier={
+              sortable && index > 0 ? () => void handleMove(index, -1) : undefined
+            }
+            onMoveLater={
+              sortable && index < localImages.length - 1
+                ? () => void handleMove(index, 1)
+                : undefined
+            }
             reordering={reordering}
           />
         ))}
@@ -114,6 +136,8 @@ function ExistingPhotoThumb({
   onDragOver,
   onDrop,
   onSetCover,
+  onMoveEarlier,
+  onMoveLater,
   reordering = false,
 }: {
   image: ListingImage;
@@ -129,6 +153,8 @@ function ExistingPhotoThumb({
   onDragOver: (e: React.DragEvent) => void;
   onDrop: () => void;
   onSetCover: () => void;
+  onMoveEarlier?: () => void;
+  onMoveLater?: () => void;
   reordering?: boolean;
 }) {
   return (
@@ -161,12 +187,34 @@ function ExistingPhotoThumb({
           </span>
         )}
       </div>
-      <div className="flex flex-wrap gap-1 border-t border-[hsl(var(--dashboard-sidebar-border))] p-1.5">
+      <div className="flex flex-col gap-1 border-t border-[hsl(var(--dashboard-sidebar-border))] p-1.5">
+        {onMoveEarlier && (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full px-2 text-sm"
+            disabled={removeDisabled || reordering}
+            onClick={onMoveEarlier}
+          >
+            Earlier
+          </Button>
+        )}
+        {onMoveLater && (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full px-2 text-sm"
+            disabled={removeDisabled || reordering}
+            onClick={onMoveLater}
+          >
+            Later
+          </Button>
+        )}
         {sortable && !isCover && (
           <Button
             type="button"
             variant="outline"
-            className="h-7 px-2 text-xs"
+            className="h-11 w-full px-2 text-sm"
             disabled={removeDisabled || reordering}
             onClick={onSetCover}
           >
@@ -177,7 +225,7 @@ function ExistingPhotoThumb({
           <Button
             type="button"
             variant="outline"
-            className="h-7 px-2 text-xs"
+            className="h-11 w-full px-2 text-sm"
             disabled={removeDisabled || removing}
             onClick={() => onRemove(image.id)}
           >
@@ -247,6 +295,19 @@ export function SelectedFilePreviews({
     [files, onReorder],
   );
 
+  const handleMove = useCallback(
+    (index: number, direction: -1 | 1) => {
+      const target = index + direction;
+      if (!onReorder || target < 0 || target >= files.length) return;
+      const next = [...files];
+      const [moved] = next.splice(index, 1);
+      if (!moved) return;
+      next.splice(target, 0, moved);
+      onReorder(next);
+    },
+    [files, onReorder],
+  );
+
   if (files.length === 0) return null;
 
   return (
@@ -255,11 +316,11 @@ export function SelectedFilePreviews({
         <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">{title}</p>
         {onReorder && files.length > 1 && (
           <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Drag to reorder · first will be the cover
+            Use Earlier and Later. The first photo is the cover.
           </p>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {files.map((file, index) => {
           const previewSrc = previewUrls[index];
           const isReady = previewUrls.length === files.length && Boolean(previewSrc);
@@ -300,13 +361,32 @@ export function SelectedFilePreviews({
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap gap-1 border-t border-[hsl(var(--dashboard-sidebar-border))] p-1.5">
+            <div className="flex flex-col gap-1 border-t border-[hsl(var(--dashboard-sidebar-border))] p-1.5">
               {onReorder && index > 0 && (
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  className="h-7 px-2 text-xs"
+                  className="h-11 w-full px-2 text-sm"
+                  onClick={() => handleMove(index, -1)}
+                >
+                  Earlier
+                </Button>
+              )}
+              {onReorder && index < files.length - 1 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 w-full px-2 text-sm"
+                  onClick={() => handleMove(index, 1)}
+                >
+                  Later
+                </Button>
+              )}
+              {onReorder && index > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 w-full px-2 text-sm"
                   onClick={() => handleSetCover(index)}
                 >
                   Set as cover
@@ -316,8 +396,7 @@ export function SelectedFilePreviews({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  className="h-7 px-2 text-xs"
+                  className="h-11 w-full px-2 text-sm"
                   aria-label={`Remove ${file.name}`}
                   onClick={() => onRemove(index)}
                 >

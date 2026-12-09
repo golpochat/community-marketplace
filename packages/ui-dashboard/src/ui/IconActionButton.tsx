@@ -33,7 +33,7 @@ export function IconActionButton({
   type = 'button',
 }: IconActionButtonProps) {
   const className = cn(
-    'inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors',
+    'inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANT_CLASSES[variant],
   );

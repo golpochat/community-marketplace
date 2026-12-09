@@ -12,7 +12,7 @@ interface StoreBannerProps {
 function StorefrontBadge() {
   return (
     <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 rounded-full border border-border/80 bg-white/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-sm">
-      <Store className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden />
+      <Store className="h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden />
       <span>Storefront</span>
     </div>
   );
@@ -50,7 +50,7 @@ export function StoreBanner({ bannerUrl, name }: StoreBannerProps) {
         aria-hidden
       />
       <div className="absolute inset-0 flex items-center justify-center" aria-hidden>
-        <span className="select-none text-7xl font-bold tracking-tight text-brand-600/10 sm:text-8xl">
+        <span className="select-none text-7xl font-bold tracking-tight text-brand-primary/10 sm:text-8xl">
           {initials}
         </span>
       </div>

@@ -97,10 +97,10 @@ export function ListingCardImage({
       className={cn(
         'relative shrink-0 overflow-hidden bg-muted',
         isList
-          ? 'aspect-video w-full sm:aspect-auto sm:h-44 sm:w-60'
+          ? 'aspect-[4/5] w-full sm:aspect-auto sm:h-44 sm:w-60'
           : isCompact
             ? 'aspect-[4/3]'
-            : 'aspect-video',
+            : 'aspect-[4/5] sm:aspect-[4/3]',
       )}
     >
       <ListingMediaImage

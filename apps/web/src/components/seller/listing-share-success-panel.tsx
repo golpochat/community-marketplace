@@ -8,7 +8,6 @@ import { Button } from "@community-marketplace/ui";
 import { Card } from "@community-marketplace/ui-dashboard";
 
 import { ListingMarketingHub } from "@/components/seller/marketing-hub/listing-marketing-hub";
-import { WEB_APP_ROUTES } from "@/lib/rbac-routes";
 
 export interface ListingShareSuccessContext {
   listingId: string;
@@ -65,65 +64,62 @@ export function ListingShareSuccessPanel({
           </p>
           <p className="mt-2 text-sm text-[hsl(var(--dashboard-main-fg))]">
             {isPendingReview
-              ? "An admin will check your listing before it goes live. You can prepare captions and creatives while you wait. Boost is available once it is live."
-              : "You can prepare captions and creatives now. An admin reviews the listing only after you submit. Boost is available once it is live."}
+              ? "An admin will check your listing before it goes live. You can open captions and creatives below while you wait. Boost is available once it is live."
+              : "This draft is on My listings. Submit it for review when the photos and details are ready. Boost is available once it is live."}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {canSubmit && (
-            <Button
-              type="button"
-              size="sm"
-              disabled={submittingReview}
-              onClick={() => void onSubmitForReview?.()}
-            >
-              {submittingReview ? "Submitting…" : "Submit for review"}
-            </Button>
-          )}
-          <Button type="button" size="sm" variant="outline" asChild>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <Button type="button" className="h-11 w-full sm:w-auto" onClick={onDone}>
+            Back to My listings
+          </Button>
+          <Button type="button" variant="outline" className="h-11 w-full sm:w-auto" asChild>
             <Link href={`/account/listings/${context.listingId}/edit`}>
               Edit listing
             </Link>
           </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={onDone}>
-            Back to listings
-          </Button>
+          {canSubmit && (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 w-full sm:w-auto"
+              disabled={submittingReview}
+              onClick={() => void onSubmitForReview?.()}
+            >
+              {submittingReview ? "Submitting…" : "Submit this draft for review"}
+            </Button>
+          )}
         </div>
 
         {!images.length && !isPendingReview && (
-          <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Add at least one photo (via Edit) before submitting for review.
+          <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+            Add at least one photo from Edit listing before submitting for review.
           </p>
         )}
       </Card>
 
-      <ListingMarketingHub
-        step="share"
-        listingId={context.listingId}
-        listingStatus={context.listingStatus}
-        title={context.title}
-        description={context.description}
-        categoryId={context.categoryId}
-        categoryName={context.categoryName}
-        condition={context.condition}
-        location={context.location}
-        price={context.price}
-        images={images}
-        hiddenTasks={context.isVehicle ? ["seo_title"] : undefined}
-        onListingImagesChange={handleImagesChange}
-      />
-
-      <p className="text-center text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-        Or{" "}
-        <Link
-          href={WEB_APP_ROUTES.accountListings}
-          className="font-medium text-[hsl(var(--dashboard-accent))] underline"
-          onClick={onDone}
-        >
-          skip and go to My listings
-        </Link>
-      </p>
+      <details className="rounded-xl border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))]">
+        <summary className="cursor-pointer list-none px-5 py-4 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] [&::-webkit-details-marker]:hidden">
+          Prepare captions and creatives
+        </summary>
+        <div className="px-5 pb-5">
+          <ListingMarketingHub
+            step="share"
+            listingId={context.listingId}
+            listingStatus={context.listingStatus}
+            title={context.title}
+            description={context.description}
+            categoryId={context.categoryId}
+            categoryName={context.categoryName}
+            condition={context.condition}
+            location={context.location}
+            price={context.price}
+            images={images}
+            hiddenTasks={context.isVehicle ? ["seo_title"] : undefined}
+            onListingImagesChange={handleImagesChange}
+          />
+        </div>
+      </details>
     </div>
   );
 }

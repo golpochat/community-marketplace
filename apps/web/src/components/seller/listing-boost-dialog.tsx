@@ -115,7 +115,7 @@ export function ListingBoostDialog({
       : catalog?.firstBoostDiscountPercent;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
       <div
         role="dialog"
         aria-modal

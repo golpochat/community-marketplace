@@ -52,6 +52,12 @@ export function listingGateBlockMessage(status: SellerVerificationStatus | null)
   return listingGateTooltip(status);
 }
 
+export function listingGateTitle(status: SellerVerificationStatus | null): string {
+  if (status?.sellerStatus === 'suspended') return 'Account suspended';
+  if (status?.sellerStatus === 'under_review') return 'Account under review';
+  return 'Verification required';
+}
+
 export function useSellerListingGate() {
   const [status, setStatus] = useState<SellerVerificationStatus | null>(null);
   const [loading, setLoading] = useState(true);

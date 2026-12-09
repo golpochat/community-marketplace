@@ -53,7 +53,7 @@ export function SidebarNavGroup({ item, collapsed = false, onNavigate }: Sidebar
         aria-controls={`sidebar-group-${item.id}`}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors',
+          'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors',
           'border-l-[3px]',
           parentActive
             ? 'border-[hsl(var(--dashboard-accent))] bg-[hsl(var(--dashboard-sidebar-active))] text-[hsl(var(--dashboard-sidebar-fg))]'

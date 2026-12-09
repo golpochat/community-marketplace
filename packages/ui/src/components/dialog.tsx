@@ -44,7 +44,7 @@ export function Dialog({
   if (!open) return null;
 
   const titleId = React.useId();
-  const layerClass = elevated ? 'z-[80]' : 'z-50';
+  const layerClass = elevated ? 'z-[80]' : 'z-[60]';
 
   return (
     <div className={cn('fixed inset-0 flex items-center justify-center p-4', layerClass)}>
@@ -69,7 +69,7 @@ export function Dialog({
         {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
         {children && <div className="mt-4">{children}</div>}
         {footer ?? (
-          <div className="mt-6 flex justify-end gap-2">
+          <div className="mt-6 flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               variant="outline"

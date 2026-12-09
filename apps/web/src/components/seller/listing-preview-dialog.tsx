@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { computeListingPricing, formatCurrency } from '@community-marketplace/utils';
+import { computeListingPricing, formatCurrency, formatListingConditionLabel } from '@community-marketplace/utils';
 import { Button, BrandMediaImage } from '@community-marketplace/ui';
 
 import type { ListingDeliverySelection, ListingImage } from '@community-marketplace/types';
@@ -20,11 +20,8 @@ interface ListingPreviewDialogProps {
   categoryName?: string;
   deliverySelections?: ListingDeliverySelection[];
   existingImages?: ListingImage[];
+  notice?: string;
   onClose: () => void;
-}
-
-function conditionLabel(condition: ListingFormData['condition']): string {
-  return condition.replace(/_/g, ' ');
 }
 
 export function ListingPreviewDialog({
@@ -33,6 +30,7 @@ export function ListingPreviewDialog({
   categoryName,
   deliverySelections = [],
   existingImages = [],
+  notice = 'Save as draft keeps this private. Submit for review sends it to an admin. It appears publicly only after approval.',
   onClose,
 }: ListingPreviewDialogProps) {
   const fileKey = useMemo(
@@ -75,14 +73,14 @@ export function ListingPreviewDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="listing-preview-title"
     >
       <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-amber-700">
                 Preview — not published yet
@@ -91,7 +89,7 @@ export function ListingPreviewDialog({
                 {data.title || 'Untitled listing'}
               </h2>
             </div>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" className="h-11 shrink-0" onClick={onClose}>
               Close
             </Button>
           </div>
@@ -162,7 +160,7 @@ export function ListingPreviewDialog({
               </p>
             )}
             <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
-              {categoryName ?? 'Category'} · {conditionLabel(data.condition)} · {data.location || 'Location'}
+              {categoryName ?? 'Category'} · {formatListingConditionLabel(data.condition) ?? 'Condition'} · {data.location || 'Location'}
             </p>
           </div>
 
@@ -186,9 +184,8 @@ export function ListingPreviewDialog({
             </div>
           )}
 
-          <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            Saving will store this listing as a <strong>draft</strong>. An administrator must approve it
-            before it appears on the public marketplace.
+          <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+            {notice}
           </p>
         </div>
       </div>

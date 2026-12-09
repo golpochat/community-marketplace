@@ -15,9 +15,9 @@ export const metadata = publicPageMetadata({
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold text-foreground">About {APP_NAME}</h1>
-      <p className="mt-4 text-lg text-muted-foreground">
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <h1 className="text-h1 text-foreground">About {APP_NAME}</h1>
+      <p className="mt-4 text-base text-muted-foreground">
         {APP_NAME} is Ireland&apos;s trusted community marketplace — built so neighbours can buy and
         sell safely. Listing and messaging are free. Card checkout is optional and uses a seller
         service fee so both sides get a receipt.
@@ -53,8 +53,8 @@ export default function AboutPage() {
         <Link href="/listings">
           <Button>Browse listings</Button>
         </Link>
-        <Link href="/auth/register">
-          <Button variant="secondary">Join the community</Button>
+        <Link href="/auth/register" className="btn-brand-accent h-11 px-5">
+          Join the community
         </Link>
       </div>
     </div>

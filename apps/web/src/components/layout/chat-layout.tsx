@@ -45,11 +45,11 @@ export function ChatLayout({
   const showThread = Boolean(activeThreadId);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+    <div className="grid gap-4 md:grid-cols-[240px_1fr]">
       <div
         className={cn(
           'overflow-hidden rounded-xl border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] shadow-sm',
-          showInbox ? 'block' : 'hidden lg:block',
+          showInbox ? 'block' : 'hidden md:block',
         )}
       >
         <ConversationList
@@ -60,10 +60,10 @@ export function ChatLayout({
       </div>
 
       {showThread ? (
-        <div className="flex min-h-[min(32rem,70vh)] flex-col overflow-hidden rounded-xl border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] shadow-sm lg:min-h-[32rem]">
+        <div className="flex max-h-[calc(100dvh-11rem)] min-h-0 flex-col overflow-hidden rounded-xl border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] shadow-sm md:max-h-[calc(100dvh-8rem)] md:min-h-[32rem]">
           <button
             type="button"
-            className="flex items-center gap-1 border-b border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm font-medium text-[hsl(var(--dashboard-accent))] lg:hidden"
+            className="flex min-h-11 items-center gap-1 border-b border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm font-medium text-[hsl(var(--dashboard-accent))] md:hidden"
             onClick={() => onSelectThread(undefined)}
           >
             <span aria-hidden>←</span>
@@ -86,7 +86,7 @@ export function ChatLayout({
           />
         </div>
       ) : (
-        <div className="hidden h-[min(32rem,70vh)] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[hsl(var(--dashboard-sidebar-border))] px-6 text-center lg:flex lg:h-[32rem]">
+        <div className="hidden h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[hsl(var(--dashboard-sidebar-border))] px-6 text-center md:flex md:h-[32rem]">
           {inbox.length > 0 ? (
             <>
               <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">

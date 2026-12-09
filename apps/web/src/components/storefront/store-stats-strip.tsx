@@ -20,7 +20,7 @@ function StatCard({
 }) {
   return (
     <div className="flex min-w-0 items-start gap-3 rounded-brand-md border border-border bg-card px-4 py-3 shadow-brand-sm">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary">
         {icon}
       </div>
       <div className="min-w-0">

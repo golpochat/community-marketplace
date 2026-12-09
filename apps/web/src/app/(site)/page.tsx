@@ -48,7 +48,7 @@ export default async function HomePage() {
       <HomepageJsonLd />
       <HeroSection />
       <SocialProofBar />
-      <DisplayAdsSection context="homepage" className="container py-4" />
+      <DisplayAdsSection context="homepage" className="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8" />
       <CategoryShortcuts categories={categories} />
       <LocalFeedSection />
       <FeaturedStores stores={featuredStores} />

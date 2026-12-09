@@ -33,6 +33,8 @@ import {
   MarketingHubRoot,
 } from "@/components/seller/marketing-hub/listing-marketing-hub";
 import { PricingPreviewModal } from "@/components/seller/PricingPreviewModal";
+import { ListingPreviewDialog } from "@/components/seller/listing-preview-dialog";
+import type { ListingFormData } from "@/components/seller/listing-form";
 import {
   ExistingListingPhotos,
   SelectedFilePreviews,
@@ -97,6 +99,7 @@ import {
 } from "@/lib/listing-photo-selection";
 import {
   listingAllowsReviewSubmitChoices,
+  type ListingProgressSaveResult,
   type ListingWizardSubmitIntent,
 } from "@/lib/listing-wizard-submit";
 
@@ -203,6 +206,11 @@ interface VehicleListingFormProps {
   submitLabel?: string;
   disabled?: boolean;
   onSubmit?: (data: VehicleFormData, intent: ListingWizardSubmitIntent) => void;
+  /** Save a draft once price and delivery are complete, and upload photos before Review. */
+  onSaveProgress?: (
+    data: VehicleFormData,
+    completedStep: number,
+  ) => Promise<ListingProgressSaveResult | void>;
   onDeliveryUpdated?: (result: { status: string; message: string }) => void;
   onPricingUpdated?: (result: { status: string; message: string }) => void;
   onRemoveExistingImage?: (imageId: string) => void | Promise<void>;
@@ -239,6 +247,7 @@ export function VehicleListingForm({
   submitLabel = "Save draft",
   disabled = false,
   onSubmit,
+  onSaveProgress,
   onDeliveryUpdated,
   onPricingUpdated,
   onRemoveExistingImage,
@@ -275,6 +284,7 @@ export function VehicleListingForm({
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [validationError, setValidationError] = useState<string | null>(null);
+  const validationAlertRef = useRef<HTMLParagraphElement>(null);
   const [photosNotice, setPhotosNotice] = useState<string | null>(null);
   const [deliveryPreview, setDeliveryPreview] =
     useState<DeliveryPreview | null>(null);
@@ -284,7 +294,9 @@ export function VehicleListingForm({
     null,
   );
   const [showPricingPreview, setShowPricingPreview] = useState(false);
+  const [showListingPreview, setShowListingPreview] = useState(false);
   const [pricingSubmitting, setPricingSubmitting] = useState(false);
+  const [savingProgress, setSavingProgress] = useState(false);
 
   const deliverySeededRef = useRef(false);
   const initialDeliveryKey = initialDeliverySelections
@@ -293,6 +305,12 @@ export function VehicleListingForm({
 
   const isLiveListing =
     listingStatus === "active" || listingStatus === "paused";
+  const savesProgress =
+    !isLiveListing &&
+    (!listingStatus ||
+      listingStatus === "draft" ||
+      listingStatus === "rejected" ||
+      listingStatus === "pending_review");
   const totalPhotoCount = existingImages.length + data.images.length;
   const remainingPhotoSlots = MAX_LISTING_IMAGES - totalPhotoCount;
   const uploadAtCapacity = remainingPhotoSlots <= 0;
@@ -339,6 +357,11 @@ export function VehicleListingForm({
   useEffect(() => {
     setData((prev) => ({ ...prev, categoryId }));
   }, [categoryId]);
+
+  useEffect(() => {
+    if (!validationError) return;
+    validationAlertRef.current?.scrollIntoView({ block: "nearest" });
+  }, [validationError, step]);
 
   useEffect(() => {
     const nextStoreId = initialData?.storeId;
@@ -426,6 +449,39 @@ export function VehicleListingForm({
     }, 400);
     return () => window.clearTimeout(timer);
   }, [listingId, step, highestCompletedStep, data, aiPreviews]);
+
+  const draftSnapshotRef = useRef({
+    listingId,
+    step,
+    highestCompletedStep,
+    data,
+    aiPreviews,
+  });
+  draftSnapshotRef.current = {
+    listingId,
+    step,
+    highestCompletedStep,
+    data,
+    aiPreviews,
+  };
+  useEffect(() => {
+    return () => {
+      if (!draftHydratedRef.current || suppressDraftPersistRef.current) return;
+      const snapshot = draftSnapshotRef.current;
+      const { images: _images, ...persistable } = snapshot.data;
+      const payload = {
+        step: snapshot.step,
+        highestCompletedStep: snapshot.highestCompletedStep,
+        data: persistable,
+        aiPreviews: snapshot.aiPreviews,
+      };
+      if (snapshot.listingId) {
+        saveVehicleListingEditDraft(snapshot.listingId, payload);
+      } else {
+        saveVehicleListingDraft(payload);
+      }
+    };
+  }, []);
 
   function discardResumedDraft() {
     suppressDraftPersistRef.current = true;
@@ -550,6 +606,14 @@ export function VehicleListingForm({
     return errors;
   }
 
+  function firstIncompleteStep(): number | null {
+    for (const index of [0, 1, 4]) {
+      if (Object.keys(validateStep(index)).length > 0) return index;
+    }
+    if (!isCompleteIrelandListingLocation(data.location)) return 4;
+    return null;
+  }
+
   function validateAllSteps(): string | null {
     const errors = validateRequiredFields();
     if (Object.keys(errors).length > 0) {
@@ -672,6 +736,8 @@ export function VehicleListingForm({
     pendingSubmitIntentRef.current = intent;
     const stepError = validateAllSteps();
     if (stepError) {
+      const index = firstIncompleteStep();
+      if (index != null) setStep(index);
       setValidationError(stepError);
       return;
     }
@@ -703,13 +769,37 @@ export function VehicleListingForm({
     await confirmPricingSave();
   }
 
-  function handleNext() {
+  async function handleNext() {
     const errors = validateStep(step);
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       return;
     }
     setFieldErrors({});
+    const shouldSave =
+      Boolean(onSaveProgress) &&
+      savesProgress &&
+      (step === 4 || (Boolean(listingId) && step === 5));
+    if (shouldSave && onSaveProgress) {
+      setSavingProgress(true);
+      try {
+        const result = await onSaveProgress(data, step);
+        if (result?.uploadedImages) {
+          setData((prev) => ({ ...prev, images: [] }));
+        }
+        setHighestCompletedStep((prev) => Math.max(prev, step));
+        if (result?.leftPage) return;
+      } catch (err) {
+        setValidationError(
+          err instanceof Error
+            ? err.message
+            : "Could not save your draft. Please try again.",
+        );
+        return;
+      } finally {
+        setSavingProgress(false);
+      }
+    }
     setHighestCompletedStep((prev) => Math.max(prev, step));
     if (step < STEPS.length - 1) {
       setStep(step + 1);
@@ -827,7 +917,9 @@ export function VehicleListingForm({
       )}
 
       {validationError && (
-        <p className="mb-4 text-sm text-destructive">{validationError}</p>
+        <p ref={validationAlertRef} className="mb-4 text-sm text-destructive" role="alert">
+          {validationError}
+        </p>
       )}
 
       {step === 0 && (
@@ -1311,7 +1403,7 @@ export function VehicleListingForm({
             reordering={reorderingImages}
           />
           <div>
-            <Label htmlFor="vehicle-photos">Add photos</Label>
+            <Label htmlFor="vehicle-photos">Photos</Label>
             <Input
               id="vehicle-photos"
               type="file"
@@ -1359,12 +1451,13 @@ export function VehicleListingForm({
 
       {step === 6 && (
         <div className="space-y-4 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-4 text-sm">
-          {showReviewChoices ? (
-            <p className="text-[hsl(var(--dashboard-sidebar-muted))]">
-              Save as draft to finish later, or submit for review when photos and
-              details are ready. An admin must approve before the listing goes live.
-            </p>
-          ) : null}
+          <p className="rounded-lg bg-amber-50 px-4 py-3 text-amber-900" role="status">
+            {isLiveListing
+              ? "Non-delivery changes will be saved. Use Price & delivery to preview delivery updates separately."
+              : showReviewChoices
+                ? "Save as draft keeps this listing private. Submit for review sends it to an admin. Buyers see it only after approval."
+                : "Your listing will be saved as a draft. An administrator must approve it before it appears on the public marketplace."}
+          </p>
           <VehicleReviewCover
             existingCover={existingImages[0]}
             pendingCoverFile={
@@ -1421,40 +1514,62 @@ export function VehicleListingForm({
           {reviewDeliveryLabel && (
             <p className="text-[hsl(var(--dashboard-sidebar-muted))]">{reviewDeliveryLabel}</p>
           )}
-          <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Description preview: {buildVehicleDescription(data, attrs).slice(0, 120)}
-            …
+          <p className="whitespace-pre-wrap text-sm text-[hsl(var(--dashboard-main-fg))]">
+            <span className="font-medium">Description: </span>
+            {(() => {
+              const description = buildVehicleDescription(data, attrs);
+              return description || "—";
+            })()}
           </p>
         </div>
       )}
 
-      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+      {(step === 4 && !listingId) || (Boolean(listingId) && step === 5 && savesProgress) ? (
+        <p className="mt-6 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+          {step === 4 && !listingId
+            ? "Next saves this draft to your account. You can leave and finish it from My listings. Photos are uploaded on the next step."
+            : "Next uploads any new photos to your saved draft."}
+        </p>
+      ) : null}
+
+      <div className="sticky bottom-0 z-20 -mx-4 mt-8 flex flex-col-reverse gap-3 border-t border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:flex-row sm:justify-between sm:px-6">
         <Button
           type="button"
           variant="outline"
           onClick={handleBack}
-          disabled={step === 0 || disabled}
-          className="w-full sm:w-auto"
+          disabled={step === 0 || disabled || savingProgress}
+          className="h-11 w-full sm:w-auto"
         >
           Back
         </Button>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+          {step === STEPS.length - 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowListingPreview(true)}
+              disabled={disabled || savingProgress}
+              className="h-11 w-full sm:w-auto"
+            >
+              Preview listing
+            </Button>
+          )}
           {step === STEPS.length - 1 && showReviewChoices ? (
             <>
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => void finalizeSubmit("save_draft")}
-                disabled={disabled || catalogLoading || pricingSubmitting}
-                className="w-full sm:w-auto"
+                disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+                className="h-11 w-full sm:w-auto"
               >
                 Save as draft
               </Button>
               <Button
                 type="button"
                 onClick={() => void finalizeSubmit("submit_for_review")}
-                disabled={disabled || catalogLoading || pricingSubmitting}
-                className="w-full sm:w-auto"
+                disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+                className="h-11 w-full sm:w-auto"
               >
                 Save and submit for review
               </Button>
@@ -1462,11 +1577,15 @@ export function VehicleListingForm({
           ) : (
             <Button
               type="button"
-              onClick={handleNext}
-              disabled={disabled || catalogLoading || pricingSubmitting}
-              className="w-full sm:w-auto"
+              onClick={() => void handleNext()}
+              disabled={disabled || catalogLoading || pricingSubmitting || savingProgress}
+              className="h-11 w-full sm:w-auto"
             >
-              {step === STEPS.length - 1 ? submitLabel : "Next"}
+              {savingProgress
+                ? "Saving draft…"
+                : step === STEPS.length - 1
+                  ? submitLabel
+                  : "Next"}
             </Button>
           )}
         </div>
@@ -1491,6 +1610,26 @@ export function VehicleListingForm({
         loading={pricingSubmitting}
         onClose={() => setShowPricingPreview(false)}
         onConfirm={() => void confirmPricingSave()}
+      />
+
+      <ListingPreviewDialog
+        open={showListingPreview}
+        data={{
+          title: previewTitle,
+          description: buildVehicleDescription(data, attrs),
+          salePrice: data.salePrice,
+          originalPrice: data.originalPrice,
+          condition: data.condition || "good",
+          categoryId: data.categoryId,
+          location: data.location,
+          reserveWindowHours: data.reserveWindowHours,
+          images: data.images,
+          delivery: { selectedOptionIds: [], customFields: [] },
+        } satisfies ListingFormData}
+        categoryName="Vehicles"
+        existingImages={existingImages}
+        notice="This is how the title, price, description, and photos will read. Delivery choices are confirmed on the previous step."
+        onClose={() => setShowListingPreview(false)}
       />
     </div>
   );

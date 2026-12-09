@@ -23,7 +23,7 @@ export function HowItWorks() {
         <h2 className="text-section-title">How it works</h2>
         <p className="text-body mt-3">Three simple steps to buy or sell locally on SellNearby.</p>
       </div>
-      <div className="mt-12 grid gap-8 md:grid-cols-3">
+      <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {STEPS.map((item) => (
           <div
             key={item.step}

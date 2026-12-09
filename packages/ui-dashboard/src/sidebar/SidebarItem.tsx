@@ -22,6 +22,7 @@ export function SidebarItem({ item, isActive, collapsed = false, onNavigate }: S
       onClick={onNavigate}
       className={cn(
         'flex items-center rounded-lg text-sm font-medium transition-colors',
+        'min-h-11',
         collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5',
         isActive
           ? 'border-l-[3px] border-[hsl(var(--dashboard-accent))] bg-[hsl(var(--dashboard-sidebar-active))] text-[hsl(var(--dashboard-sidebar-fg))]'

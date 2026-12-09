@@ -33,14 +33,14 @@
   --dashboard-main-fg: 0 0% 10%;
 }
 
-/* Light admin theme — Neutral Slate — primary #64748B, sidebar #F8FAFC, active #E2E8F0, text #1A1A1A */
+/* Light admin theme — Neutral Slate — darker accent than muted text, sidebar #F8FAFC, active #E2E8F0 */
 [data-dashboard-theme='admin'] {
   --dashboard-sidebar-bg: 210 40% 98%;
   --dashboard-sidebar-fg: 0 0% 10%;
   --dashboard-sidebar-muted: 215 16% 47%;
   --dashboard-sidebar-active: 214 32% 91%;
   --dashboard-sidebar-border: 214 32% 85%;
-  --dashboard-accent: 215 16% 47%;
+  --dashboard-accent: 215 28% 32%;
   --dashboard-topbar-bg: 0 0% 100%;
   --dashboard-topbar-fg: 0 0% 10%;
   --dashboard-main-bg: 0 0% 98%;
@@ -53,7 +53,7 @@
   --dashboard-sidebar-muted: 215 16% 47%;
   --dashboard-sidebar-active: 214 32% 91%;
   --dashboard-sidebar-border: 214 32% 85%;
-  --dashboard-accent: 215 16% 47%;
+  --dashboard-accent: 215 28% 32%;
   --dashboard-topbar-bg: 0 0% 100%;
   --dashboard-topbar-fg: 0 0% 10%;
   --dashboard-main-bg: 0 0% 98%;
@@ -115,15 +115,66 @@
   --dashboard-main-fg: 0 0% 10%;
 }
 
-/* Dark mode — shared dashboard shell; role accent tokens stay on [data-dashboard-role] */
+/* Theme wins over role when a member account is in the selling flow. */
+[data-dashboard-theme='seller'][data-dashboard-role] {
+  --dashboard-sidebar-bg: 168 33% 97%;
+  --dashboard-sidebar-fg: 0 0% 10%;
+  --dashboard-sidebar-muted: 215 16% 40%;
+  --dashboard-sidebar-active: 160 45% 89%;
+  --dashboard-sidebar-border: 160 20% 88%;
+  --dashboard-accent: 160 84% 36%;
+  --dashboard-topbar-bg: 0 0% 100%;
+  --dashboard-topbar-fg: 0 0% 10%;
+  --dashboard-main-bg: 0 0% 98%;
+  --dashboard-main-fg: 0 0% 10%;
+}
+
+/* Primary actions inside a dashboard follow that dashboard's accent. */
+.dashboard-theme-root {
+  --primary: var(--dashboard-accent);
+  --primary-foreground: 0 0% 100%;
+}
+
+/* Dark mode keeps a readable shell, with a tint and accent for each role. */
 .dark [data-dashboard-role] {
-  --dashboard-sidebar-bg: 228 16% 12%;
+  --dashboard-sidebar-bg: 217 28% 14%;
   --dashboard-sidebar-fg: 220 14% 96%;
-  --dashboard-sidebar-muted: 220 9% 65%;
-  --dashboard-sidebar-active: 228 14% 18%;
-  --dashboard-sidebar-border: 228 12% 22%;
-  --dashboard-topbar-bg: 228 16% 14%;
+  --dashboard-sidebar-muted: 220 9% 72%;
+  --dashboard-sidebar-active: 217 32% 22%;
+  --dashboard-sidebar-border: 217 18% 26%;
+  --dashboard-topbar-bg: 217 24% 16%;
   --dashboard-topbar-fg: 220 14% 96%;
-  --dashboard-main-bg: 228 18% 10%;
+  --dashboard-main-bg: 217 22% 10%;
   --dashboard-main-fg: 220 14% 96%;
+  --dashboard-accent: 217 91% 64%;
+}
+
+.dark [data-dashboard-theme='seller'],
+.dark [data-dashboard-role='SELLER'] {
+  --dashboard-sidebar-bg: 166 28% 12%;
+  --dashboard-sidebar-active: 166 30% 18%;
+  --dashboard-sidebar-border: 166 16% 24%;
+  --dashboard-topbar-bg: 166 22% 14%;
+  --dashboard-main-bg: 166 18% 9%;
+  --dashboard-accent: 160 72% 42%;
+}
+
+.dark [data-dashboard-theme='admin'],
+.dark [data-dashboard-role='ADMIN'] {
+  --dashboard-sidebar-bg: 215 22% 16%;
+  --dashboard-sidebar-active: 215 18% 24%;
+  --dashboard-sidebar-border: 215 14% 28%;
+  --dashboard-topbar-bg: 215 18% 18%;
+  --dashboard-main-bg: 215 16% 11%;
+  --dashboard-accent: 215 16% 68%;
+}
+
+.dark [data-dashboard-theme='superAdmin'],
+.dark [data-dashboard-role='SUPER_ADMIN'] {
+  --dashboard-sidebar-bg: 271 28% 14%;
+  --dashboard-sidebar-active: 271 24% 22%;
+  --dashboard-sidebar-border: 271 16% 26%;
+  --dashboard-topbar-bg: 271 22% 16%;
+  --dashboard-main-bg: 271 20% 10%;
+  --dashboard-accent: 271 70% 70%;
 }

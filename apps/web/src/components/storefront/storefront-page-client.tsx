@@ -85,7 +85,7 @@ function StorefrontSkeleton() {
 
       <Skeleton className={`w-full rounded-none ${STOREFRONT_HERO_BANNER_CLASS}`} />
 
-      <div className={`${STOREFRONT_CONTAINER_CLASS} space-y-6 pb-8 pt-0`}>
+      <div className={`${STOREFRONT_CONTAINER_CLASS} space-y-6 pb-28 pt-0 lg:pb-8`}>
 
         <div className={`flex gap-4 ${STOREFRONT_LOGO_OVERLAP_CLASS}`}>
 

@@ -22,7 +22,7 @@ export default function SuccessStoriesPage() {
       title="Success stories"
       subtitle="Real wins from neighbours buying and selling locally — Dublin to Galway and beyond."
     >
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         {SUCCESS_STORIES.map((story) => (
           <article
             key={story.id}

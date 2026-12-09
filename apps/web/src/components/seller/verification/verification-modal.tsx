@@ -8,6 +8,7 @@ import { SELLER_ROUTES } from '@/lib/seller-routes';
 
 export interface VerificationModalProps {
   open: boolean;
+  title?: string;
   message?: string;
   /** When false, the modal cannot be closed without verifying (hard stop). */
   dismissible?: boolean;
@@ -16,6 +17,7 @@ export interface VerificationModalProps {
 
 export function VerificationModal({
   open,
+  title = 'Verification required',
   message = SELLER_VERIFICATION_MESSAGES.BLOCK_VERIFICATION_REQUIRED,
   dismissible = true,
   onClose,
@@ -24,14 +26,14 @@ export function VerificationModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="verification-modal-title"
     >
       <div className="w-full max-w-md rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
         <h2 id="verification-modal-title" className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
-          Verification required
+          {title}
         </h2>
         <p className="mt-2 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">{message}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
@@ -39,14 +41,14 @@ export function VerificationModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-4 py-2 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)]"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-4 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)]"
             >
               Close
             </button>
           ) : null}
           <Link
             href={SELLER_ROUTES.verification}
-            className="rounded-lg bg-[hsl(var(--dashboard-accent))] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+            className="inline-flex min-h-11 items-center rounded-lg bg-[hsl(var(--dashboard-accent))] px-4 text-sm font-medium text-white hover:opacity-90"
           >
             Verify Now
           </Link>

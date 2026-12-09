@@ -74,6 +74,7 @@ export function LoginForm() {
         <Input
           id="email"
           type="email"
+          inputMode="email"
           required
           autoComplete="email"
           value={email}

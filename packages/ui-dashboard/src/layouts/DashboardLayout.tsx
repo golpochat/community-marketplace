@@ -109,7 +109,7 @@ function DashboardLayoutFrame({
             verified={verified}
             verifyHref={verifyHref}
           />
-          <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4 sm:px-6 sm:py-6">
+          <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-6">
             {children}
           </main>
           <FooterBar copyright={footerCopyright} brand={brand} />

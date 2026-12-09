@@ -23,7 +23,7 @@ import {
 } from '@/components/seller/vehicle-listing-form';
 import { useSellerStoreData } from '@/hooks/use-seller-store-data';
 import { peekCreateListingDraft } from '@/lib/listing-form-draft';
-import type { ListingWizardSubmitIntent } from '@/lib/listing-wizard-submit';
+import type { ListingWizardSubmitIntent, ListingProgressSaveResult } from '@/lib/listing-wizard-submit';
 import { SELLER_ROUTES } from '@/lib/seller-routes';
 import { isVehicleCategory } from '@/lib/vehicle-catalog';
 import {
@@ -64,6 +64,14 @@ interface ListingFormRouterProps {
     data: VehicleFormData,
     intent: ListingWizardSubmitIntent,
   ) => void;
+  onGenericSaveProgress?: (
+    data: ListingFormData,
+    completedStep: number,
+  ) => Promise<ListingProgressSaveResult | void>;
+  onVehicleSaveProgress?: (
+    data: VehicleFormData,
+    completedStep: number,
+  ) => Promise<ListingProgressSaveResult | void>;
   onDeliveryUpdated?: (result: { status: string; message: string }) => void;
   onPricingUpdated?: (result: { status: string; message: string }) => void;
   onRemoveExistingImage?: (imageId: string) => void | Promise<void>;
@@ -98,6 +106,8 @@ export function ListingFormRouter({
   disabled,
   onGenericSubmit,
   onVehicleSubmit,
+  onGenericSaveProgress,
+  onVehicleSaveProgress,
   onDeliveryUpdated,
   onPricingUpdated,
   onRemoveExistingImage,
@@ -169,10 +179,12 @@ export function ListingFormRouter({
     if (categoryId && categories.some((category) => category.id === categoryId)) {
       return;
     }
+    const nonVehicleCategory = categories.find((category) => !isVehicleCategory(category));
     const fallback =
       initialCategoryId ??
       genericInitialData?.categoryId ??
       vehicleInitialData?.categoryId ??
+      (isCreateFlow ? nonVehicleCategory?.id : undefined) ??
       categories[0]?.id ??
       '';
     if (fallback) setCategoryId(fallback);
@@ -278,6 +290,12 @@ export function ListingFormRouter({
           onSubmit={(data, intent) =>
             onVehicleSubmit?.(withStoreId(data), intent)
           }
+          onSaveProgress={
+            onVehicleSaveProgress
+              ? (data, completedStep) =>
+                  onVehicleSaveProgress(withStoreId(data), completedStep)
+              : undefined
+          }
           onDeliveryUpdated={onDeliveryUpdated}
           onPricingUpdated={onPricingUpdated}
           onRemoveExistingImage={onRemoveExistingImage}
@@ -313,6 +331,12 @@ export function ListingFormRouter({
           disabled={formDisabled}
           onSubmit={(data, intent) =>
             onGenericSubmit?.(withStoreId(data), intent)
+          }
+          onSaveProgress={
+            onGenericSaveProgress
+              ? (data, completedStep) =>
+                  onGenericSaveProgress(withStoreId(data), completedStep)
+              : undefined
           }
           onDeliveryUpdated={onDeliveryUpdated}
           onPricingUpdated={onPricingUpdated}

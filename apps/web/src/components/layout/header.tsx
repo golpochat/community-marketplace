@@ -111,11 +111,11 @@ export function Header() {
         <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 flex-1 items-center gap-1 lg:gap-3">
             <Logo size="nav" />
-            <div className="hidden lg:block">
+            <div className="hidden md:block">
               <NavCategoriesDropdown />
             </div>
             <nav
-              className="ml-1 hidden items-center gap-0.5 lg:flex"
+              className="ml-1 hidden items-center gap-0.5 md:flex"
               aria-label="Primary navigation"
             >
               <HeaderNavLink href={WEB_APP_ROUTES.listings} active={buyActive}>
@@ -134,10 +134,10 @@ export function Header() {
               <NotificationBell
                 href={notificationsHref}
                 variant="site"
-                className="hidden sm:inline-flex lg:hidden"
+                className="hidden sm:inline-flex md:hidden"
               />
             ) : null}
-            <div className="hidden shrink-0 items-center gap-3 lg:flex">
+            <div className="hidden shrink-0 items-center gap-3 md:flex">
               {hasAuthState && user && navLinks && menuUser ? (
                 <>
                   {user.role ? (
@@ -178,7 +178,7 @@ export function Header() {
 
             <button
               type="button"
-              className="inline-flex items-center justify-center rounded-lg p-2 text-foreground/80 transition-colors duration-150 hover:bg-muted lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground/80 transition-colors duration-150 hover:bg-muted md:hidden"
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               onClick={() => setMobileOpen(true)}

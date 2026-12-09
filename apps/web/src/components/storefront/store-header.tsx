@@ -66,7 +66,7 @@ export function StoreHeader({ store, listingCount }: StoreHeaderProps) {
                   {joinedLabel ? <span>Joined {joinedLabel}</span> : null}
                   {store.location ? (
                     <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden />
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden />
                       {store.location}
                     </span>
                   ) : null}
@@ -127,14 +127,13 @@ export function StoreHeader({ store, listingCount }: StoreHeaderProps) {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 p-3 shadow-lg backdrop-blur-sm lg:hidden">
-        <StoreContactButton
-          sellerId={store.sellerId}
-          listingId={store.contactListingId}
-          icon={<MessageCircle className="h-4 w-4" aria-hidden />}
-          label="Message seller"
-        />
-      </div>
+      <StoreContactButton
+        sellerId={store.sellerId}
+        listingId={store.contactListingId}
+        icon={<MessageCircle className="h-4 w-4" aria-hidden />}
+        label="Message seller"
+        frame="mobile-bar"
+      />
     </header>
   );
 }

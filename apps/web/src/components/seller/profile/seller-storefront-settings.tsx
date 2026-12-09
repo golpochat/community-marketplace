@@ -520,11 +520,12 @@ export function SellerStorefrontSettings({
       />
 
       {activeStore ? (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[hsl(var(--dashboard-sidebar-border))] bg-background/90 backdrop-blur-lg">
-          <div className="mx-auto flex max-w-2xl items-center justify-end gap-3 px-4 py-3">
+        <div className="sticky bottom-0 z-20 mt-6 border-t border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))]/95 backdrop-blur-lg">
+          <div className="flex items-center justify-end gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <Button
               type="button"
               variant="outline"
+              className="h-11"
               disabled={saving || !name.trim()}
               onClick={() => void handleSave()}
             >

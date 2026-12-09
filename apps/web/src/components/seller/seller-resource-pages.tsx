@@ -32,7 +32,7 @@ import {
   ListingStatusBadge,
   TruncatedText,
 } from "@community-marketplace/ui-dashboard";
-import { cn, useAppFeedback } from "@community-marketplace/ui";
+import { Button, cn, useAppFeedback } from "@community-marketplace/ui";
 
 import {
   DashboardPageShell,
@@ -79,6 +79,7 @@ import {
   isListingCreationBlocked,
   isSellerVerified,
   listingGateBlockMessage,
+  listingGateTitle,
   useSellerListingGate,
 } from "@/hooks/use-seller-listing-gate";
 import { useSellerStoreData } from "@/hooks/use-seller-store-data";
@@ -98,7 +99,7 @@ import {
   clearVehicleListingDraft,
   clearVehicleListingEditDraft,
 } from "@/lib/listing-form-draft";
-import type { ListingWizardSubmitIntent } from "@/lib/listing-wizard-submit";
+import type { ListingWizardSubmitIntent, ListingProgressSaveResult } from "@/lib/listing-wizard-submit";
 import { buildVehicleDeliverySelections } from "@/components/seller/vehicle-delivery.helpers";
 import {
   buildVehicleListingCreatePayload,
@@ -233,6 +234,20 @@ function buildListingUpdatePayload(
   return result;
 }
 
+function rememberListingWizardStep(listingId: string, step: string) {
+  if (typeof window === "undefined") return;
+  const url = `/account/listings/${listingId}/edit?step=${step}`;
+  window.history.replaceState(window.history.state, "", url);
+}
+
+function listingAllowsProgressWrite(status: string | null | undefined): boolean {
+  return (
+    status === "draft" ||
+    status === "rejected" ||
+    status === "pending_review"
+  );
+}
+
 const STATUS_FILTER_OPTIONS = [
   { value: "", label: "All" },
   { value: "draft", label: "Draft" },
@@ -278,6 +293,39 @@ function sellerListingRowClass(status: Listing["status"]): string {
     return "border-l-4 border-l-red-400 bg-red-50/40";
   }
   return "";
+}
+
+function listingAttentionNote(listing: Listing): string | null {
+  if (
+    (listing.status === "active" || listing.status === "paused") &&
+    listing.expiresAt
+  ) {
+    return formatExpiresIn(listing.expiresAt);
+  }
+  if (listing.status === "expired" && listing.expiresAt) {
+    return formatExpiredAgo(listing.expiresAt);
+  }
+  if (listing.status === "removed" && listing.removalReason) {
+    return listing.removalReason;
+  }
+  if (listing.status === "rejected" && listing.rejectionReason) {
+    return listing.rejectionReason;
+  }
+  if (
+    (listing.status === "flagged" ||
+      listing.status === "under_investigation" ||
+      listing.status === "pending_review") &&
+    listing.moderationNotes
+  ) {
+    return listing.moderationNotes;
+  }
+  if (listing.status === "suspended_seller") {
+    return "Unavailable while your seller account is suspended.";
+  }
+  if (listing.status === "draft") {
+    return "Not visible to buyers yet";
+  }
+  return null;
 }
 
 function SellerListingsBucketChip({
@@ -748,8 +796,61 @@ export function SellerListingsPage() {
                       {section.description}
                     </p>
                   </div>
-                  <div className="overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
-                    <table className="min-w-full divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
+                  <ul className="space-y-3 lg:hidden">
+                    {section.rows.map((listing) => {
+                      const note = listingAttentionNote(listing);
+                      return (
+                        <li
+                          key={listing.id}
+                          className={cn(
+                            "rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-3",
+                            sellerListingRowClass(listing.status),
+                          )}
+                        >
+                          <div className="flex gap-3">
+                            <SellerListingThumb listing={listing} />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="font-medium text-[hsl(var(--dashboard-main-fg))]">
+                                {listing.title}
+                              </p>
+                              <ListingPriceDisplay
+                                price={listing.price}
+                                originalPrice={listing.originalPrice}
+                                salePrice={listing.salePrice}
+                                discountPercent={listing.discountPercent}
+                                currency={listing.currency}
+                                size="sm"
+                              />
+                              <ListingStatusBadge status={listing.status} />
+                              {note ? (
+                                <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                                  {note}
+                                </p>
+                              ) : null}
+                            </div>
+                          </div>
+                          <div className="mt-3">
+                            <ListingSellerActions
+                              listing={listing}
+                              actionId={actionId}
+                              onAction={(id, action) => void runAction(id, action)}
+                              listingActionsBlocked={sellerSuspended}
+                              listingActionsBlockedReason={sellerBlockMessage}
+                              duplicateBlocked={duplicateBlocked}
+                              duplicateBlockedReason={listingGateMessage}
+                              sellerVerified={isSellerVerified(
+                                sellerVerificationStatus?.sellerStatus,
+                              )}
+                              boostsEnabled={boostsEnabled}
+                              featuredEnabled={featuredEnabled}
+                            />
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="hidden overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] lg:block">
+                    <table className="min-w-[48rem] divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
                       <thead>
                         <tr className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-left text-[hsl(var(--dashboard-main-fg))]">
                           <th className="px-3 py-2 font-medium">Photo</th>
@@ -976,8 +1077,9 @@ export function SellerListingsPage() {
       <SellerVerificationModal
         open={showGateModal}
         onClose={() => setShowGateModal(false)}
+        title={listingGateTitle(sellerVerificationStatus)}
         message={listingGateMessage}
-        dismissible={false}
+        dismissible
       />
     </DashboardPageShell>
   );
@@ -1397,8 +1499,10 @@ export function SellerCreateListingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [verificationBlocked, setVerificationBlocked] = useState(false);
+  const [gateStatus, setGateStatus] = useState<SellerVerificationStatus | null>(null);
   const [gateModalOpen, setGateModalOpen] = useState(false);
   const [blockMessage, setBlockMessage] = useState<string | undefined>();
+  const progressLockRef = useRef(false);
 
   useEffect(() => {
     void sellerVerificationService
@@ -1406,6 +1510,7 @@ export function SellerCreateListingPage() {
       .then((status) => {
         const blocked = isListingCreationBlocked(status);
         setVerificationBlocked(blocked);
+        setGateStatus(status);
         setBlockMessage(listingGateBlockMessage(status));
 
         if (blocked && status.sellerStatus === "verification_required") {
@@ -1446,6 +1551,104 @@ export function SellerCreateListingPage() {
       cancelled = true;
     };
   }, []);
+
+  async function handleGenericProgress(
+    data: ListingFormData,
+    completedStep: number,
+  ): Promise<ListingProgressSaveResult> {
+    if (completedStep !== 2) return {};
+    if (progressLockRef.current) return { leftPage: true };
+    progressLockRef.current = true;
+    setSubmitting(true);
+    setSubmitStatus("Saving draft…");
+    setError(null);
+    try {
+      const catalog = await deliveryService.getCatalog();
+      const deliverySelections = selectionsFromDeliveryState(
+        catalog,
+        data.delivery,
+      );
+      const payload = buildListingCreatePayload(
+        data,
+        categories,
+        deliverySelections,
+      );
+      const response = await sellerService.createListing(payload);
+      const listingId = response.data?.id;
+      if (!listingId) {
+        throw new Error(USER_FACING_ERRORS.listingCreateIncomplete);
+      }
+      clearGenericListingDraft();
+      router.replace(`/account/listings/${listingId}/edit?step=photos`);
+      return { leftPage: true };
+    } catch (err) {
+      progressLockRef.current = false;
+      if (err instanceof ApiClientError && err.status === 403) {
+        setVerificationBlocked(true);
+        setGateModalOpen(true);
+        setBlockMessage(err.message);
+      }
+      throw err instanceof Error
+        ? err
+        : new Error("We could not save your draft. Please try again.");
+    } finally {
+      setSubmitting(false);
+      setSubmitStatus(null);
+    }
+  }
+
+  async function handleVehicleProgress(
+    data: VehicleFormData,
+    completedStep: number,
+  ): Promise<ListingProgressSaveResult> {
+    if (completedStep !== 4) return {};
+    if (progressLockRef.current) return { leftPage: true };
+    progressLockRef.current = true;
+    setSubmitting(true);
+    setSubmitStatus("Saving draft…");
+    setError(null);
+    try {
+      const categoryId =
+        data.categoryId || categories.find((c) => isVehicleCategory(c))?.id;
+      if (!categoryId) {
+        throw new Error("Select the Vehicles category.");
+      }
+      const catalog = await deliveryService.getCatalog();
+      const deliverySelections = buildVehicleDeliverySelections(
+        catalog,
+        data.deliveryMode,
+        data.feeDublin,
+        data.feeIreland,
+        data.customDeliveryLabel,
+      );
+      const payload = buildVehicleListingCreatePayload(
+        data,
+        categoryId,
+        deliverySelections,
+      );
+      const response = await sellerService.createListing(payload);
+      const listingId = response.data?.id;
+      if (!listingId) {
+        throw new Error(USER_FACING_ERRORS.listingCreateIncomplete);
+      }
+      clearVehicleListingDraft();
+      router.replace(`/account/listings/${listingId}/edit?step=photos`);
+      return { leftPage: true };
+    } catch (err) {
+      progressLockRef.current = false;
+      if (err instanceof ApiClientError && err.status === 403) {
+        setVerificationBlocked(true);
+        setGateModalOpen(true);
+        setBlockMessage(err.message);
+      }
+      throw err instanceof Error
+        ? err
+        : new Error("We could not save your draft. Please try again.");
+    } finally {
+      setSubmitting(false);
+      setSubmitStatus(null);
+    }
+  }
 
   async function handleGenericSubmit(
     data: ListingFormData,
@@ -1808,8 +2011,9 @@ export function SellerCreateListingPage() {
       <SellerVerificationModal
         open={gateModalOpen}
         onClose={() => setGateModalOpen(false)}
+        title={listingGateTitle(gateStatus)}
         message={blockMessage}
-        dismissible={false}
+        dismissible
       />
       {nudgeMessage && (
         <VerificationBanner type="info" message={nudgeMessage} className="mb-4" />
@@ -1848,6 +2052,8 @@ export function SellerCreateListingPage() {
           submitLabel="Save draft"
           onGenericSubmit={(data, intent) => void handleGenericSubmit(data, intent)}
           onVehicleSubmit={(data, intent) => void handleVehicleSubmit(data, intent)}
+          onGenericSaveProgress={handleGenericProgress}
+          onVehicleSaveProgress={handleVehicleProgress}
         />
       </Card>
         </>
@@ -1881,6 +2087,7 @@ export function SellerEditListingPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<SellerFormError | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const editProgressLockRef = useRef(false);
   const [deliverySelections, setDeliverySelections] = useState<
     ListingDeliverySelection[]
   >([]);
@@ -2070,6 +2277,102 @@ export function SellerEditListingPage({
       );
     } finally {
       setRemovingImageId(null);
+    }
+  }
+
+  async function handleGenericProgress(
+    data: ListingFormData,
+    completedStep: number,
+  ): Promise<ListingProgressSaveResult> {
+    if (completedStep !== 2 && completedStep !== 3) return {};
+    if (!listingAllowsProgressWrite(listingStatus)) return {};
+    if (editProgressLockRef.current) return {};
+    editProgressLockRef.current = true;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const catalog = await deliveryService.getCatalog();
+      const selections = selectionsFromDeliveryState(catalog, data.delivery);
+      const payload = buildListingUpdatePayload(
+        data,
+        categories,
+        selections,
+        true,
+        true,
+        !titleAmendRequired,
+      );
+      await sellerService.updateListing(listingId, payload);
+      clearGenericListingEditDraft(listingId);
+      let uploadedImages: Listing["images"] | undefined;
+      if (completedStep === 3 && data.images.length > 0) {
+        uploadedImages = await sellerService.uploadListingImages(
+          listingId,
+          data.images,
+        );
+        if (uploadedImages.length > 0) {
+          setExistingImages((prev) => [...prev, ...uploadedImages!]);
+        }
+      }
+      rememberListingWizardStep(
+        listingId,
+        completedStep === 2 ? "photos" : "review",
+      );
+      return { uploadedImages };
+    } finally {
+      editProgressLockRef.current = false;
+      setSubmitting(false);
+    }
+  }
+
+  async function handleVehicleProgress(
+    data: VehicleFormData,
+    completedStep: number,
+  ): Promise<ListingProgressSaveResult> {
+    if (completedStep !== 4 && completedStep !== 5) return {};
+    if (!listingAllowsProgressWrite(listingStatus)) return {};
+    if (editProgressLockRef.current) return {};
+    editProgressLockRef.current = true;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const categoryId = data.categoryId || initialCategoryId;
+      if (!categoryId) throw new Error("Missing category.");
+      const catalog = await deliveryService.getCatalog();
+      const selections = buildVehicleDeliverySelections(
+        catalog,
+        data.deliveryMode,
+        data.feeDublin,
+        data.feeIreland,
+        data.customDeliveryLabel,
+      );
+      const payload = buildVehicleListingUpdatePayload(
+        data,
+        categoryId,
+        selections,
+        true,
+        true,
+        !titleAmendRequired,
+      );
+      await sellerService.updateListing(listingId, payload);
+      clearVehicleListingEditDraft(listingId);
+      let uploadedImages: Listing["images"] | undefined;
+      if (completedStep === 5 && data.images.length > 0) {
+        uploadedImages = await sellerService.uploadListingImages(
+          listingId,
+          data.images,
+        );
+        if (uploadedImages.length > 0) {
+          setExistingImages((prev) => [...prev, ...uploadedImages!]);
+        }
+      }
+      rememberListingWizardStep(
+        listingId,
+        completedStep === 4 ? "photos" : "review",
+      );
+      return { uploadedImages };
+    } finally {
+      editProgressLockRef.current = false;
+      setSubmitting(false);
     }
   }
 
@@ -2265,13 +2568,24 @@ export function SellerEditListingPage({
   return (
     <DashboardPageShell
       title="Edit Listing"
-      description="Update your listing details."
+      description="Update your listing details. Listings must follow our prohibited items policy."
       loading={loading}
     >
       {submitting && (
         <p className="mb-4 text-sm text-[hsl(var(--dashboard-main-fg))]">Saving changes…</p>
       )}
       <SellerFormErrorBanner error={error} />
+      <p className="mb-4 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
+        Before you save, review our{" "}
+        <Link
+          href="/policies/prohibited-items"
+          className="font-medium text-[hsl(var(--dashboard-accent))] underline"
+        >
+          Prohibited Items Policy
+        </Link>
+        . Alcohol, pork, adult items, gambling, intoxicants, weapons, and illegal goods are not
+        allowed.
+      </p>
       {showDuplicatedBanner && listingStatus === "draft" && (
         <div className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
           <p>
@@ -2279,13 +2593,14 @@ export function SellerEditListingPage({
               ? "This is a new copy — add photos and mileage for this vehicle."
               : "This is a new copy — add photos and update the details before publishing."}
           </p>
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => setShowDuplicatedBanner(false)}
-            className="shrink-0 font-medium text-blue-700 hover:underline"
+            className="h-11 shrink-0"
           >
             Dismiss
-          </button>
+          </Button>
         </div>
       )}
       {listingStatus &&
@@ -2349,6 +2664,8 @@ export function SellerEditListingPage({
             stepSlug={stepSlug}
             onGenericSubmit={(data, intent) => void handleGenericSubmit(data, intent)}
             onVehicleSubmit={(data, intent) => void handleVehicleSubmit(data, intent)}
+            onGenericSaveProgress={handleGenericProgress}
+            onVehicleSaveProgress={handleVehicleProgress}
             onDeliveryUpdated={({ message }) => {
               feedback.success(message);
               setDeliveryReviewStatus(

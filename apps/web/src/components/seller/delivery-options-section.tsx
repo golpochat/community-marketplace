@@ -260,7 +260,7 @@ export function DeliveryOptionsSection({
             Custom delivery options
           </p>
           {value.customFields.map((field, index) => (
-            <div key={field.id} className="grid gap-3 sm:grid-cols-[1fr_120px_auto]">
+            <div key={field.id} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_7.5rem_auto]">
               <div>
                 <Label htmlFor={`custom-label-${field.id}`}>Label</Label>
                 <Input
@@ -297,6 +297,7 @@ export function DeliveryOptionsSection({
                 <Button
                   type="button"
                   variant="outline"
+                  className="h-11"
                   disabled={disabled || value.customFields.length <= 1}
                   onClick={() =>
                     onChange({
@@ -309,7 +310,7 @@ export function DeliveryOptionsSection({
                 </Button>
               </div>
               {index === value.customFields.length - 1 && (
-                <div className="sm:col-span-3">
+                <div className="md:col-span-3">
                   <Button
                     type="button"
                     variant="outline"

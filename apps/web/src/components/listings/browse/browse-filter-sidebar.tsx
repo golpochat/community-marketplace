@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+
 import { Input, Select } from '@community-marketplace/ui';
 import type { Category, ListingCondition, ListingSearchFilters } from '@community-marketplace/types';
 import { cn } from '@community-marketplace/ui';
@@ -42,6 +44,7 @@ interface BrowseFilterSidebarProps {
   filters: ListingSearchFilters;
   onChange: (filters: ListingSearchFilters) => void;
   className?: string;
+  hideSearch?: boolean;
 }
 
 function FilterLabel({ children }: { children: React.ReactNode }) {
@@ -80,11 +83,56 @@ function FilterField({
   );
 }
 
+export function BrowseQueryField({
+  value,
+  onChange,
+  className,
+}: {
+  value: string;
+  onChange: (query: string | undefined) => void;
+  className?: string;
+}) {
+  const [text, setText] = useState(value);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  useEffect(() => {
+    setText(value);
+  }, [value]);
+
+  useEffect(() => {
+    const next = text.trim() || undefined;
+    const current = value.trim() || undefined;
+    if (next === current) return;
+    const timer = window.setTimeout(() => {
+      onChangeRef.current(next);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [text, value]);
+
+  return (
+    <div className={cn('relative', className)}>
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden
+      />
+      <Input
+        placeholder="Search listings…"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        className="pl-9"
+        aria-label="Search listings"
+      />
+    </div>
+  );
+}
+
 export function BrowseFilterSidebar({
   categories,
   filters,
   onChange,
   className,
+  hideSearch = false,
 }: BrowseFilterSidebarProps) {
   const slug = getCategoryFilterSlug(categories, filters.categoryId);
   const isVehicle = isVehicleBrowseCategory(categories, filters.categoryId);
@@ -98,21 +146,14 @@ export function BrowseFilterSidebar({
 
   return (
     <aside className={cn('space-y-3', className)} aria-label="Listing filters">
-      <FilterSection title="Search">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            placeholder="Search listings…"
+      {!hideSearch ? (
+        <FilterSection title="Search">
+          <BrowseQueryField
             value={filters.q ?? ''}
-            onChange={(e) => update({ q: e.target.value || undefined })}
-            className="pl-9"
-            aria-label="Search listings"
+            onChange={(q) => update({ q })}
           />
-        </div>
-      </FilterSection>
+        </FilterSection>
+      ) : null}
 
       <FilterSection title="Category">
         <Select

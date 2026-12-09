@@ -48,7 +48,7 @@ export function ConversationList({
         const preview = previewText(item);
         const isActive = activeThreadId === item.thread.id;
         return (
-          <li key={item.thread.id} className={isActive ? 'bg-brand-50' : undefined}>
+          <li key={item.thread.id} className={isActive ? 'bg-brand-primary/10' : undefined}>
             <button
               type="button"
               onClick={() => onSelect(item.thread.id)}
@@ -81,7 +81,7 @@ export function ConversationList({
                   )}
                 </div>
                 {item.unreadCount > 0 && (
-                  <span className="shrink-0 rounded-full bg-brand-600 px-2 py-0.5 text-xs text-white">
+                  <span className="shrink-0 rounded-full bg-brand-primary px-2 py-0.5 text-xs text-white">
                     {item.unreadCount}
                   </span>
                 )}

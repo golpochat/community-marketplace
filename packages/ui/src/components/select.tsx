@@ -287,7 +287,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           onClick={() => (open ? close() : openList())}
           onKeyDown={handleButtonKeyDown}
           className={cn(
-            'relative flex h-10 w-full items-center rounded-lg border border-input bg-background py-2 pl-3 pr-10 text-left text-sm text-foreground shadow-sm transition-colors duration-150',
+            'relative flex h-11 w-full items-center rounded-lg border border-input bg-background py-2 pl-3 pr-10 text-left text-base text-foreground shadow-sm transition-colors duration-150',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0',
             'disabled:cursor-not-allowed disabled:opacity-50',
             open && 'rounded-b-none border-primary ring-2 ring-ring ring-offset-0',

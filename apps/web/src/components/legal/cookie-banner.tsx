@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { Button } from '@community-marketplace/ui';
@@ -18,6 +18,7 @@ const ANALYTICS_CONFIGURED = Boolean(
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!ANALYTICS_CONFIGURED) return;
@@ -30,11 +31,32 @@ export function CookieBanner() {
     return () => window.removeEventListener(COOKIE_CONSENT_EVENT, onChange);
   }, []);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!visible) {
+      root.style.removeProperty('--cookie-banner-offset');
+      return;
+    }
+    const banner = bannerRef.current;
+    if (!banner) return;
+    const apply = () => {
+      root.style.setProperty('--cookie-banner-offset', `${banner.offsetHeight}px`);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(banner);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--cookie-banner-offset');
+    };
+  }, [visible]);
+
   if (!visible) return null;
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card p-4 shadow-brand-sm"
+      ref={bannerRef}
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-brand-sm"
       role="dialog"
       aria-labelledby="cookie-banner-title"
     >

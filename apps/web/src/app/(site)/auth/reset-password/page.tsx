@@ -13,7 +13,7 @@ import { authService } from '@/services/auth.service';
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-md py-16 text-center text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<p className="text-center text-sm text-muted-foreground">Loading…</p>}>
       <ResetPasswordContent />
     </Suspense>
   );
@@ -77,7 +77,7 @@ function ResetPasswordContent() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
+      <div className="rounded-xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
         <p className="text-muted-foreground">Loading reset link…</p>
       </div>
     );
@@ -85,8 +85,8 @@ function ResetPasswordContent() {
 
   if (error && !preview) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <p className="text-destructive">{error}</p>
+      <div className="rounded-xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
+        <p className="text-destructive" role="alert">{error}</p>
         <Button className="mt-6" asChild>
           <Link href="/auth/forgot-password">Request a new link</Link>
         </Button>
@@ -96,7 +96,7 @@ function ResetPasswordContent() {
 
   if (preview?.expired) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
+      <div className="rounded-xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
         <p className="text-muted-foreground">
           This password reset link has expired. Request a new one to continue.
         </p>
@@ -108,8 +108,8 @@ function ResetPasswordContent() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-16">
-      <h1 className="text-2xl font-bold text-foreground">Choose a new password</h1>
+    <div className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
+      <h1 className="text-2xl font-semibold text-foreground">Choose a new password</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Set a new password for <span className="font-medium text-foreground">{preview?.email}</span>.
       </p>
@@ -158,7 +158,7 @@ function ResetPasswordContent() {
             </p>
           ) : null}
         </div>
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
         <Button
           type="submit"
           className="w-full"

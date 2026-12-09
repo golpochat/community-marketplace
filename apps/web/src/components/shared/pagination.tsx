@@ -44,7 +44,7 @@ export function Pagination({
       )}
 
       {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-1" aria-label="Pagination">
+        <nav className="flex flex-wrap items-center justify-center gap-1" aria-label="Pagination">
           <Button
             variant="outline"
             size="sm"

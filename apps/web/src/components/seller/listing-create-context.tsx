@@ -87,8 +87,8 @@ export function ListingCreateContext({
     [categories],
   );
   const formHint = isVehicle
-    ? 'Vehicle listings use the structured step-by-step form below.'
-    : 'Standard listings use the general item form below.';
+    ? 'Vehicle listings use the structured form below. Switching back to another category restores the general draft saved in this browser.'
+    : 'Standard listings use the general form below. Switching to Vehicles keeps this draft in the browser so you can come back to it.';
 
   if (storesLoading) {
     return (

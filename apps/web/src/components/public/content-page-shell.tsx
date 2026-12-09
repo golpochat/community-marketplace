@@ -23,11 +23,11 @@ export function ContentPageShell({
   children,
 }: ContentPageShellProps) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold text-foreground">{title}</h1>
-      {subtitle && <p className="mt-3 text-lg text-muted-foreground">{subtitle}</p>}
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <h1 className="text-h1 text-foreground">{title}</h1>
+      {subtitle && <p className="mt-3 text-base text-muted-foreground">{subtitle}</p>}
       <div
-        className={`mt-8 max-w-none space-y-4 leading-relaxed text-muted-foreground ${proseLinkStyles} [&_h2]:text-foreground [&_h3]:text-foreground [&_strong]:text-foreground`}
+        className={`mt-8 max-w-none space-y-4 text-base leading-relaxed text-muted-foreground ${proseLinkStyles} [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-foreground [&_h3]:text-foreground [&_strong]:text-foreground`}
       >
         {children}
       </div>

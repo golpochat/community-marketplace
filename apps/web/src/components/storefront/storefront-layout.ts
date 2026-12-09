@@ -7,6 +7,6 @@ export const STOREFRONT_BANNER_ASPECT_RATIO = 4;
 export const STOREFRONT_BANNER_OUTPUT_WIDTH = 1600;
 export const STOREFRONT_BANNER_OUTPUT_HEIGHT = 400;
 
-export const STOREFRONT_CONTAINER_CLASS = 'mx-auto max-w-6xl px-4 sm:px-6';
+export const STOREFRONT_CONTAINER_CLASS = 'mx-auto max-w-6xl px-4 sm:px-6 lg:px-8';
 
 export const STOREFRONT_LOGO_SIZE_CLASS = 'h-24 w-24 sm:h-28 sm:w-28';

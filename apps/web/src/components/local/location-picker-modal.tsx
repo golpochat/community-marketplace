@@ -29,7 +29,7 @@ export function LocationPickerModal({ open, onSelect, onRetryGps }: LocationPick
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-md rounded-xl bg-card p-6 text-card-foreground shadow-brand-lg">
         <h2 className="text-lg font-semibold text-foreground">Choose your area</h2>
         <p className="mt-1 text-sm text-muted-foreground">

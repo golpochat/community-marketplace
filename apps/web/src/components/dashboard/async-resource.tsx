@@ -102,7 +102,12 @@ export function DataTable({
         scrollable ? 'overflow-x-auto' : 'overflow-x-hidden',
       )}
     >
-      <table className="w-full table-fixed divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
+      <table
+        className={cn(
+          'divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm',
+          scrollable ? 'w-max min-w-full' : 'w-full table-fixed',
+        )}
+      >
         {columnWidths && columnWidths.length > 0 ? (
           <colgroup>
             {columnWidths.map((width, index) => (
@@ -116,7 +121,8 @@ export function DataTable({
               <th
                 key={col}
                 className={cn(
-                  'overflow-hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]',
+                  'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]',
+                  scrollable ? 'whitespace-nowrap' : 'overflow-hidden',
                   columnClassNames?.[index],
                 )}
               >
@@ -132,7 +138,8 @@ export function DataTable({
                 <td
                   key={cellIndex}
                   className={cn(
-                    'overflow-hidden px-4 py-3 text-[hsl(var(--dashboard-main-fg))]',
+                    'px-4 py-3 align-top text-[hsl(var(--dashboard-main-fg))]',
+                    scrollable ? 'whitespace-nowrap' : 'overflow-hidden',
                     columnClassNames?.[cellIndex],
                   )}
                 >
