@@ -43,6 +43,7 @@ import {
   DashboardClearFiltersButton,
   DashboardTableBody,
 } from "@/components/dashboard/dashboard-filtered-empty-state";
+import { DashboardRefreshButton } from "@/components/dashboard/dashboard-refresh-button";
 import { ListingMediaImage } from "@/components/listings/listing-media-image";
 import { IrishMobilePrefixTooltip } from "@/components/forms/irish-mobile-prefix-tooltip";
 import {
@@ -758,11 +759,6 @@ export function SellerListingsPage() {
                   setStatusFilter("");
                 }}
               />
-              {refreshing ? (
-                <span className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]" role="status">
-                  Updating…
-                </span>
-              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <select
@@ -817,7 +813,14 @@ export function SellerListingsPage() {
               ) : null}
             </div>
           </div>
-          <CreateListingButton label="Create listing" />
+          <div className="flex flex-wrap items-center gap-2">
+            <DashboardRefreshButton
+              onClick={() => void load()}
+              refreshing={refreshing}
+              disabled={loading}
+            />
+            <CreateListingButton label="Create listing" />
+          </div>
         </div>
         <DashboardTableBody
           isEmpty={visibleCount === 0}

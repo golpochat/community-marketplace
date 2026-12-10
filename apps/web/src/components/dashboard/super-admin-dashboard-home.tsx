@@ -1,12 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { PageHeader } from '@community-marketplace/ui-dashboard';
+import { PageHeader, usePageTitle } from '@community-marketplace/ui-dashboard';
 
-import { cn } from '@community-marketplace/ui';
-import { usePageTitle } from '@community-marketplace/ui-dashboard';
-
+import { DashboardRefreshButton } from '@/components/dashboard/dashboard-refresh-button';
 import { SuperAdminDashboardOverview } from '@/components/dashboard/super-admin-dashboard-overview';
 import { adminService, type SuperAdminPlatformOverview } from '@/services/admin.service';
 
@@ -78,15 +75,11 @@ export function SuperAdminDashboardHome({ title, description }: SuperAdminDashbo
     <>
       <PageHeader title={title} description={description} />
       <div className="mb-4 flex justify-end">
-        <button
-          type="button"
+        <DashboardRefreshButton
           onClick={() => void loadOverview(true)}
-          disabled={loading || refreshing}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-3 py-2 text-sm font-medium text-[hsl(var(--dashboard-main-fg))] shadow-sm transition-all hover:border-[hsl(var(--dashboard-accent)/0.35)] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.25)] hover:shadow disabled:opacity-60"
-        >
-          <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
-          {refreshing ? 'Refreshing…' : 'Refresh'}
-        </button>
+          refreshing={refreshing}
+          disabled={loading}
+        />
       </div>
       {loading && <OverviewSkeleton />}
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}

@@ -17,6 +17,15 @@ const STOREFRONT_NAV_ITEM: SidebarNavItem = {
   icon: 'eye',
 };
 
+/** Sellers in setup/active/suspended see Selling before Shopping on account surfaces. */
+export function prefersSellingHubFirst(phase: AccountSellingPhase): boolean {
+  return (
+    phase === 'setup_in_progress' ||
+    phase === 'active_seller' ||
+    phase === 'suspended'
+  );
+}
+
 function sellingNavItems(phase: AccountSellingPhase): SidebarNavItem[] {
   switch (phase) {
     case 'buyer_only':
@@ -81,20 +90,32 @@ function sellingNavItems(phase: AccountSellingPhase): SidebarNavItem[] {
   }
 }
 
-/** Buyer-first sidebar with a single selling section driven by onboarding phase. */
+/**
+ * Account sidebar ordered by selling phase:
+ * buyers keep Shopping first; setup/active/suspended sellers get Selling after Account home.
+ */
 export function buildAccountSidebarItems(
   phase: AccountSellingPhase,
   options?: { loading?: boolean },
 ): SidebarNavItem[] {
   const messagesIndex = ACCOUNT_SIDEBAR.findIndex((item) => item.id === 'messages');
   const splitAt = messagesIndex === -1 ? ACCOUNT_SIDEBAR.length : messagesIndex;
-  const base = ACCOUNT_SIDEBAR.slice(0, splitAt);
+  const shopping = ACCOUNT_SIDEBAR.slice(0, splitAt);
   const tail = ACCOUNT_SIDEBAR.slice(splitAt);
 
-  // Avoid flashing "Start selling" before onboarding status loads.
+  // Avoid flashing "Start selling" / selling-first before onboarding status loads.
   if (options?.loading) {
-    return [...base, ...tail];
+    return [...shopping, ...tail];
   }
 
-  return [...base, ...sellingNavItems(phase), ...tail];
+  const selling = sellingNavItems(phase);
+  if (!prefersSellingHubFirst(phase)) {
+    return [...shopping, ...selling, ...tail];
+  }
+
+  const home = shopping[0];
+  const shoppingRest = shopping.slice(1);
+  return home
+    ? [home, ...selling, ...shoppingRest, ...tail]
+    : [...selling, ...shoppingRest, ...tail];
 }

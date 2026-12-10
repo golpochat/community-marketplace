@@ -6,6 +6,7 @@ import type { BuyerTrustProfile, ChatInboxItem, ChatMessage } from '@community-m
 
 import { BlockConversationModal } from '@/components/chat/block-conversation-modal';
 import { ReportMessageModal } from '@/components/chat/report-message-modal';
+import { DashboardRefreshButton } from '@/components/dashboard/dashboard-refresh-button';
 import { ChatLayout } from '@/components/layout/chat-layout';
 import { BuyerTrustBadges } from '@/components/trust/buyer-trust-badges';
 import { useChatSocket } from '@/hooks/use-chat-socket';
@@ -52,6 +53,7 @@ export function ChatPageClient({
   const [reportLoading, setReportLoading] = useState(false);
   const [blockModalOpen, setBlockModalOpen] = useState(false);
   const [blockLoading, setBlockLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const activeThreadIdRef = useRef(activeThreadId);
   const autoThreadHandled = useRef(false);
   const typingClearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -80,6 +82,25 @@ export function ChatPageClient({
     setInbox(items);
     return items;
   }, []);
+
+  const refreshMessages = useCallback(async () => {
+    setRefreshing(true);
+    setThreadError(null);
+    try {
+      await loadInbox();
+      const threadId = activeThreadIdRef.current;
+      if (!threadId) return;
+      const res = await chatService.getMessages(threadId);
+      setMessages(Array.isArray(res.data) ? dedupeMessages(res.data) : []);
+      void chatService.markRead(threadId);
+    } catch (err) {
+      setThreadError(
+        err instanceof Error ? err.message : 'Failed to refresh messages',
+      );
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadInbox]);
 
   useEffect(() => {
     void loadInbox().then((items) => {
@@ -302,6 +323,13 @@ export function ChatPageClient({
 
   return (
     <>
+      <div className="mb-4 flex justify-end">
+        <DashboardRefreshButton
+          onClick={() => void refreshMessages()}
+          refreshing={refreshing}
+          label="Refresh messages"
+        />
+      </div>
       {threadError && (
         <p className="mb-4 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive">
           {threadError}
