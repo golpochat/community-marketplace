@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Listing } from '@community-marketplace/types';
 
 import {
+  listingNeedsAttentionRowClass,
   listingNeedsAttentionRowTone,
   partitionSellerListings,
 } from './seller-listings-buckets';
@@ -41,5 +42,12 @@ describe('seller-listings-buckets', () => {
     expect(listingNeedsAttentionRowTone('pending_review')).toBe('review');
     expect(listingNeedsAttentionRowTone('rejected')).toBe('alert');
     expect(listingNeedsAttentionRowTone('active')).toBeNull();
+  });
+
+  it('keeps attention row tints dark-mode safe', () => {
+    expect(listingNeedsAttentionRowClass('draft')).toContain('dark:bg-amber-950/30');
+    expect(listingNeedsAttentionRowClass('pending_review')).toContain('dark:bg-sky-950/30');
+    expect(listingNeedsAttentionRowClass('rejected')).toContain('dark:bg-red-950/30');
+    expect(listingNeedsAttentionRowClass('active')).toBe('');
   });
 });

@@ -60,3 +60,23 @@ export function listingNeedsAttentionRowTone(
   }
   return null;
 }
+
+/**
+ * Left-edge + light tint for attention rows. Dark variants stay subtle so
+ * title, price, and action icons keep the same contrast as Live rows.
+ */
+export function listingNeedsAttentionRowClass(
+  status: ListingStatus | string,
+): string {
+  const tone = listingNeedsAttentionRowTone(status);
+  if (tone === 'draft') {
+    return 'border-l-4 border-l-amber-500 bg-amber-50/50 dark:border-l-amber-400 dark:bg-amber-950/30';
+  }
+  if (tone === 'review') {
+    return 'border-l-4 border-l-sky-500 bg-sky-50/40 dark:border-l-sky-400 dark:bg-sky-950/30';
+  }
+  if (tone === 'alert') {
+    return 'border-l-4 border-l-red-400 bg-red-50/40 dark:border-l-red-400 dark:bg-red-950/30';
+  }
+  return '';
+}

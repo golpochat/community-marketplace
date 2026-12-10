@@ -21,7 +21,8 @@ const VARIANT_CLASSES = {
     'border border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.5)] hover:text-[hsl(var(--dashboard-main-fg))]',
   accent:
     'border-transparent text-[hsl(var(--dashboard-accent))] hover:bg-[hsl(var(--dashboard-accent)/0.1)]',
-  danger: 'border-transparent text-red-600 hover:bg-red-50',
+  danger:
+    'border-transparent text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40',
 } as const;
 
 export function IconActionButton({

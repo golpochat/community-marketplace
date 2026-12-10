@@ -64,7 +64,7 @@ import { FeaturedBadge } from "@/components/listings/featured-badge";
 import { LISTING_PACKAGE_OPTIONS } from "@/lib/listing-package-options";
 import { buildListingPath } from "@/lib/listing-slug";
 import {
-  listingNeedsAttentionRowTone,
+  listingNeedsAttentionRowClass,
   partitionSellerListings,
   type SellerListingsBucket,
 } from "@/lib/seller-listings-buckets";
@@ -315,20 +315,6 @@ function SellerListingThumb({ listing }: { listing: Listing }) {
       />
     </div>
   );
-}
-
-function sellerListingRowClass(status: Listing["status"]): string {
-  const tone = listingNeedsAttentionRowTone(status);
-  if (tone === "draft") {
-    return "border-l-4 border-l-amber-500 bg-amber-50/50";
-  }
-  if (tone === "review") {
-    return "border-l-4 border-l-sky-500 bg-sky-50/40";
-  }
-  if (tone === "alert") {
-    return "border-l-4 border-l-red-400 bg-red-50/40";
-  }
-  return "";
 }
 
 function listingAttentionNote(listing: Listing): string | null {
@@ -898,8 +884,8 @@ export function SellerListingsPage() {
                         <li
                           key={listing.id}
                           className={cn(
-                            "rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-3",
-                            sellerListingRowClass(listing.status),
+                            "rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] p-3",
+                            listingNeedsAttentionRowClass(listing.status),
                           )}
                         >
                           <div className="flex gap-3">
@@ -965,7 +951,7 @@ export function SellerListingsPage() {
                         {section.rows.map((listing) => (
                           <tr
                             key={listing.id}
-                            className={sellerListingRowClass(listing.status)}
+                            className={listingNeedsAttentionRowClass(listing.status)}
                           >
                             <td className="w-px whitespace-nowrap px-3 py-2">
                               <Link
@@ -995,7 +981,7 @@ export function SellerListingsPage() {
                                 <BoostedBadge boostedUntil={listing.boostedUntil} />
                               </div>
                               {listing.status === "draft" ? (
-                                <p className="mt-1 text-xs font-normal text-amber-800">
+                                <p className="mt-1 text-xs font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
                                   Not visible to buyers yet
                                 </p>
                               ) : null}
