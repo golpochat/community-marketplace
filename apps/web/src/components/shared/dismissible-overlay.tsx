@@ -1,7 +1,7 @@
 'use client';
 
 import { createPortal } from 'react-dom';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { cn } from '@community-marketplace/ui';
 
@@ -23,6 +23,33 @@ interface DismissibleOverlayProps {
   closeLabel?: string;
 }
 
+/** Fallbacks so portaled panels stay opaque when outside [data-dashboard-role]. */
+const DASHBOARD_VAR_FALLBACKS: CSSProperties = {
+  // HSL components without hsl() — matches packages/ui-dashboard themes
+  ['--dashboard-topbar-bg' as string]: '0 0% 100%',
+  ['--dashboard-topbar-fg' as string]: '0 0% 10%',
+  ['--dashboard-main-bg' as string]: '0 0% 98%',
+  ['--dashboard-main-fg' as string]: '0 0% 10%',
+  ['--dashboard-sidebar-border' as string]: '160 20% 88%',
+  ['--dashboard-sidebar-muted' as string]: '215 16% 40%',
+  ['--dashboard-sidebar-active' as string]: '160 45% 89%',
+  ['--dashboard-accent' as string]: '160 84% 36%',
+};
+
+function readDashboardPortalAttrs(): Record<string, string> {
+  if (typeof document === 'undefined') return {};
+  const host = document.querySelector<HTMLElement>(
+    '[data-dashboard-role], [data-dashboard-theme]',
+  );
+  if (!host) return {};
+  const attrs: Record<string, string> = {};
+  const role = host.getAttribute('data-dashboard-role');
+  const theme = host.getAttribute('data-dashboard-theme');
+  if (role) attrs['data-dashboard-role'] = role;
+  if (theme) attrs['data-dashboard-theme'] = theme;
+  return attrs;
+}
+
 /**
  * Centred modal shell: backdrop click, Escape, scroll lock, and focus blur
  * so mobile keyboards / native selects collapse when dismissing.
@@ -38,6 +65,12 @@ export function DismissibleOverlay({
   closeLabel = 'Close dialog',
 }: DismissibleOverlayProps) {
   useDismissibleOverlay({ open, onClose, enabled: dismissible });
+  const [dashboardAttrs, setDashboardAttrs] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!open) return;
+    setDashboardAttrs(readDashboardPortalAttrs());
+  }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
 
@@ -62,6 +95,8 @@ export function DismissibleOverlay({
         'fixed inset-0 flex items-center justify-center p-4',
         className ?? 'z-[60]',
       )}
+      style={DASHBOARD_VAR_FALLBACKS}
+      {...dashboardAttrs}
     >
       <button
         type="button"

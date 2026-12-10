@@ -96,6 +96,8 @@ import {
   vehicleAttributesFromForm,
 } from "@/lib/vehicle-listing-payload";
 import { ListingPhotoPicker } from "@/components/seller/listing-photo-picker";
+import { MAX_UPLOAD_FILE_LABEL } from "@community-marketplace/config/constants";
+import { prepareListingPhotoFiles } from "@/lib/listing-image-compress";
 import {
   MAX_LISTING_IMAGES,
   listingPhotoSlotsHelperText,
@@ -854,15 +856,31 @@ export function VehicleListingForm({
   }
 
   function addSelectedImages(selected: File[]) {
-    setData((prev) => {
-      const slotsLeft =
-        MAX_LISTING_IMAGES - existingImages.length - prev.images.length;
-      const { accepted, notice } = selectListingPhotos(selected, slotsLeft);
-      setPhotosNotice(notice);
-      if (accepted.length === 0) return prev;
-      return { ...prev, images: [...prev.images, ...accepted] };
-    });
-    setValidationError(null);
+    void (async () => {
+      const { files, compressedNames, failedNames } =
+        await prepareListingPhotoFiles(selected);
+      setData((prev) => {
+        const slotsLeft =
+          MAX_LISTING_IMAGES - existingImages.length - prev.images.length;
+        const { accepted, notice } = selectListingPhotos(files, slotsLeft);
+        const extras: string[] = [];
+        if (compressedNames.length > 0) {
+          extras.push(
+            `Resized ${compressedNames.length} photo${compressedNames.length === 1 ? "" : "s"} to fit the ${MAX_UPLOAD_FILE_LABEL} limit.`,
+          );
+        }
+        if (failedNames.length > 0) {
+          extras.push(
+            `Could not shrink ${failedNames.length} photo${failedNames.length === 1 ? "" : "s"}: ${failedNames.join(", ")}.`,
+          );
+        }
+        const combined = [notice, ...extras].filter(Boolean).join(" ");
+        setPhotosNotice(combined || null);
+        if (accepted.length === 0) return prev;
+        return { ...prev, images: [...prev.images, ...accepted] };
+      });
+      setValidationError(null);
+    })();
   }
 
   function removeSelectedImage(index: number) {
@@ -1696,7 +1714,7 @@ export function VehicleListingForm({
         </p>
       ) : null}
 
-      <div className="sticky bottom-0 z-20 -mx-4 mt-8 flex flex-col-reverse gap-3 border-t border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:flex-row sm:justify-between sm:px-6">
+      <div className="sticky bottom-0 z-20 -mx-4 mt-8 flex flex-col-reverse gap-3 border-t border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_hsl(var(--dashboard-main-bg))] sm:-mx-6 sm:flex-row sm:justify-between sm:px-6">
         <Button
           type="button"
           variant="outline"

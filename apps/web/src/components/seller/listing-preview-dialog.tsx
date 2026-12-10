@@ -83,7 +83,7 @@ export function ListingPreviewDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="listing-preview-title"
-        className="max-h-[90vh] w-full overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl"
+        className="max-h-[90vh] w-full overflow-y-auto rounded-xl border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] text-[hsl(var(--dashboard-main-fg))] shadow-xl"
       >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

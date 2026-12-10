@@ -18,7 +18,40 @@ interface ListingPhotoPickerProps {
 
 function clipboardImageFiles(data: DataTransfer | null): File[] {
   if (!data) return [];
-  return Array.from(data.files).filter((file) => file.type.startsWith('image/'));
+
+  const fromFiles = Array.from(data.files).filter((file) =>
+    file.type.startsWith('image/'),
+  );
+  if (fromFiles.length > 0) return fromFiles;
+
+  // Screenshots / “Copy image” often land in items, not files.
+  const fromItems: File[] = [];
+  for (const item of Array.from(data.items ?? [])) {
+    if (item.kind !== 'file' || !item.type.startsWith('image/')) continue;
+    const file = item.getAsFile();
+    if (!file) continue;
+    if (file.name && file.name !== 'image.png' && file.name !== 'blob') {
+      fromItems.push(file);
+      continue;
+    }
+    const ext = item.type.split('/')[1] || 'png';
+    fromItems.push(
+      new File([file], `pasted-image.${ext}`, {
+        type: item.type || file.type || 'image/png',
+        lastModified: Date.now(),
+      }),
+    );
+  }
+  return fromItems;
+}
+
+function isTextEntryTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const field = target.closest('input, textarea, select, [contenteditable="true"]');
+  if (!(field instanceof HTMLElement)) return false;
+  // Hidden file inputs keep focus after “Choose photos” — still allow image paste.
+  if (field instanceof HTMLInputElement && field.type === 'file') return false;
+  return true;
 }
 
 export function ListingPhotoPicker({
@@ -66,13 +99,7 @@ export function ListingPhotoPicker({
 
   useEffect(() => {
     function onPaste(event: ClipboardEvent) {
-      const target = event.target;
-      if (
-        target instanceof HTMLElement &&
-        target.closest('input, textarea, select, [contenteditable="true"]')
-      ) {
-        return;
-      }
+      if (isTextEntryTarget(event.target)) return;
       const files = clipboardImageFiles(event.clipboardData);
       if (files.length === 0 || blockedRef.current) return;
       event.preventDefault();
@@ -106,6 +133,14 @@ export function ListingPhotoPicker({
   return (
     <div className="space-y-2">
       <div
+        tabIndex={blocked ? -1 : 0}
+        onPaste={(event) => {
+          if (blocked) return;
+          const files = clipboardImageFiles(event.clipboardData);
+          if (files.length === 0) return;
+          event.preventDefault();
+          onFilesRef.current(files);
+        }}
         onDragEnter={(event) => {
           if (!event.dataTransfer?.types.includes('Files')) return;
           event.preventDefault();
@@ -126,7 +161,7 @@ export function ListingPhotoPicker({
           addFromList(event.dataTransfer.files);
         }}
         className={cn(
-          'rounded-lg border border-dashed border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-active)/0.25)] px-4 py-5',
+          'rounded-lg border border-dashed border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-active)/0.25)] px-4 py-5 outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--dashboard-accent))]',
           dragOver && 'border-[hsl(var(--dashboard-accent))] bg-[hsl(var(--dashboard-accent)/0.12)]',
           blocked && 'opacity-60',
         )}
@@ -137,7 +172,7 @@ export function ListingPhotoPicker({
         <p className="mt-1 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
           {atCapacity
             ? 'Remove a photo below to add another.'
-            : 'You can also paste a copied image on this step.'}
+            : 'Paste a copied image here (Ctrl+V / ⌘V), or use the buttons below.'}
         </p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Button

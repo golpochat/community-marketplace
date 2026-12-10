@@ -98,7 +98,7 @@ export function listingPhotoSlotsHelperText(params: {
   if (atCapacity) {
     return `You have ${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos. Remove one below to add another.`;
   }
-  const base = `${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos. JPEG, PNG, or WebP. Max ${MAX_UPLOAD_FILE_LABEL} each.`;
+  const base = `${totalPhotoCount} of ${MAX_LISTING_IMAGES} photos. JPEG, PNG, or WebP. Larger photos are resized to fit ${MAX_UPLOAD_FILE_LABEL}.`;
   if (totalPhotoCount < 1) {
     return `${base} At least one photo is required to submit for review. You can save a draft without photos.`;
   }
