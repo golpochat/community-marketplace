@@ -10,6 +10,7 @@ import type { ListingDeliverySelection, ListingImage } from '@community-marketpl
 import { ListingPriceDisplay } from '@/components/listings/listing-price-display';
 import { SaleBadgeOverlay } from '@/components/listings/sale-badge-overlay';
 import { ListingMediaImage } from '@/components/listings/listing-media-image';
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { formatDeliveryOptionSummary } from '@/lib/delivery-display';
 import type { ListingFormData } from '@/components/seller/listing-form';
 import { ExistingListingPhotos } from '@/components/seller/listing-image-previews';
@@ -72,13 +73,18 @@ export function ListingPreviewDialog({
   const draftCoverUrl = imageUrls[0] ?? null;
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="listing-preview-title"
+    <DismissibleOverlay
+      open={open}
+      onClose={onClose}
+      scrimClassName="bg-black/50"
+      panelClassName="max-w-3xl"
     >
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="listing-preview-title"
+        className="max-h-[90vh] w-full overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl"
+      >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -189,6 +195,6 @@ export function ListingPreviewDialog({
           </p>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

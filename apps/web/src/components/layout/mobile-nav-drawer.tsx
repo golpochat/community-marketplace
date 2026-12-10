@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 
 import { Logo } from '@/components/brand/logo';
+import { useDismissibleOverlay } from '@/hooks/use-dismissible-overlay';
 import { getCategoryIcon } from '@/lib/category-icons';
 import type { UserMenuItem, UserNavLinks } from '@/lib/user-nav-routes';
 import { WEB_APP_ROUTES } from '@/lib/rbac-routes';
@@ -75,13 +76,7 @@ export function MobileNavDrawer({
     void listingsService.getCategories().then(setCategories);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [open]);
+  useDismissibleOverlay({ open, onClose });
 
   if (!open || typeof document === 'undefined') return null;
 

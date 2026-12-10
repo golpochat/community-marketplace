@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type { GrowthPackCatalogResponse, GrowthPackIntentResponse } from '@community-marketplace/types';
@@ -79,7 +80,7 @@ export function SellerGrowthPackDialog({
   const option = catalog?.option;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/40">
       <div
         role="dialog"
         aria-modal
@@ -162,6 +163,6 @@ export function SellerGrowthPackDialog({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

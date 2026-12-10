@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useCallback, useEffect, useState } from 'react';
 
 import type {
@@ -178,7 +179,7 @@ export function AddStorefrontWizard({
   const stepLabel = showUnlock ? 'Step 1 of 2' : needsUnlock ? 'Step 2 of 2' : 'New storefront';
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/40">
       <div
         role="dialog"
         aria-modal
@@ -340,6 +341,6 @@ export function AddStorefrontWizard({
           </div>
         )}
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

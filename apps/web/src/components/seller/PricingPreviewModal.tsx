@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type { PricingPreview } from '@community-marketplace/types';
@@ -52,7 +53,7 @@ export function PricingPreviewModal({
     preview.coverImage ?? (draftCoverUrl ? { url: draftCoverUrl } : undefined);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/50">
       <div
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl"
         role="dialog"
@@ -186,6 +187,6 @@ export function PricingPreviewModal({
           </Button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

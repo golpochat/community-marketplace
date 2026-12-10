@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 const REASON_OPTIONS = [
@@ -79,12 +80,7 @@ export function UserModerationModal({
     : 'rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50';
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="user-moderation-title"
-    >
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
       <div className="w-full max-w-lg rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
         <h3 id="user-moderation-title" className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
           {title} — {label}
@@ -172,6 +168,6 @@ export function UserModerationModal({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

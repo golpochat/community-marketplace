@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type {
@@ -87,7 +88,7 @@ export function FeaturedStoreDialog({
   const option = catalog?.option;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/40">
       <div
         role="dialog"
         aria-modal
@@ -177,6 +178,6 @@ export function FeaturedStoreDialog({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

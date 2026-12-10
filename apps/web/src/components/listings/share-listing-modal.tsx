@@ -9,6 +9,7 @@ import { Button, cn } from '@community-marketplace/ui';
 
 import { ListingQrCode } from '@/components/listings/ListingQrCode';
 import { ShareLinkPreview } from '@/components/listings/share-link-preview';
+import { useDismissibleOverlay } from '@/hooks/use-dismissible-overlay';
 import type { ListingShareOgPreview } from '@/lib/listing-share-preview';
 import {
   extractShareSubtitle,
@@ -92,6 +93,8 @@ export function ShareListingModal({
 
   const supportsNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  useDismissibleOverlay({ open, onClose });
 
   useEffect(() => {
     if (!open) {

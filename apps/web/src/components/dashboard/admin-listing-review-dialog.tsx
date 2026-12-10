@@ -12,6 +12,7 @@ import { Button } from '@community-marketplace/ui';
 
 import { Gallery } from '@/components/listings/gallery';
 import { ListingReviewThread } from '@/components/dashboard/listing-review-thread';
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { adminService, type AdminServiceRole } from '@/services/admin.service';
 import { useAuth } from '@/hooks/use-auth';
 
@@ -120,13 +121,18 @@ export function AdminListingReviewDialog({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="admin-listing-review-title"
+    <DismissibleOverlay
+      open={open}
+      onClose={onClose}
+      scrimClassName="bg-black/50"
+      panelClassName="max-w-4xl"
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-listing-review-title"
+        className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl"
+      >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -270,6 +276,6 @@ export function AdminListingReviewDialog({
           </div>
         )}
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

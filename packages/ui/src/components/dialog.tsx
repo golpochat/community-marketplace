@@ -41,10 +41,31 @@ export function Dialog({
   footer,
   elevated = false,
 }: DialogProps) {
-  if (!open) return null;
-
   const titleId = React.useId();
   const layerClass = elevated ? 'z-[80]' : 'z-[60]';
+
+  React.useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+      onOpenChange(false);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open, onOpenChange]);
+
+  if (!open) return null;
 
   return (
     <div className={cn('fixed inset-0 flex items-center justify-center p-4', layerClass)}>
@@ -52,7 +73,11 @@ export function Dialog({
         type="button"
         className="absolute inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity duration-200"
         aria-label="Close dialog"
-        onClick={() => onOpenChange(false)}
+        onClick={() => {
+          const active = document.activeElement;
+          if (active instanceof HTMLElement) active.blur();
+          onOpenChange(false);
+        }}
       />
       <div
         role="dialog"
@@ -62,6 +87,15 @@ export function Dialog({
           'relative z-10 w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-lg',
           'animate-in fade-in zoom-in-95 duration-200',
         )}
+        onMouseDown={(event) => {
+          const target = event.target as HTMLElement | null;
+          if (!target) return;
+          if (target.closest('select, input, textarea, button, a, label, [role="button"]')) {
+            return;
+          }
+          const active = document.activeElement;
+          if (active instanceof HTMLElement) active.blur();
+        }}
       >
         <h2 id={titleId} className="text-lg font-semibold text-foreground">
           {title}

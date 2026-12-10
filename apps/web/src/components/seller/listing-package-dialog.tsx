@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useState } from 'react';
 
 import type { ListingPackageType } from '@community-marketplace/types';
@@ -31,7 +32,7 @@ export function ListingPackageDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/40">
       <div
         role="dialog"
         aria-modal
@@ -80,6 +81,6 @@ export function ListingPackageDialog({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

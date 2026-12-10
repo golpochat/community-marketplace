@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { ListingStatusChangeLog } from '@community-marketplace/types';
 import { ListingStatusBadge } from '@community-marketplace/ui-dashboard';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { adminService, type AdminServiceRole } from '@/services/admin.service';
 
 interface AdminListingStatusHistoryDialogProps {
@@ -54,14 +55,14 @@ export function AdminListingStatusHistoryDialog({
     };
   }, [open, listingId, role]);
 
-  if (!open || !listingId) return null;
+  if (!listingId) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/40" panelClassName="max-w-lg">
       <div
         role="dialog"
         aria-modal
-        className="flex max-h-[80vh] w-full max-w-lg flex-col rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-lg"
+        className="flex max-h-[80vh] w-full flex-col rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-lg"
       >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h2 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Status history</h2>
@@ -105,6 +106,6 @@ export function AdminListingStatusHistoryDialog({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

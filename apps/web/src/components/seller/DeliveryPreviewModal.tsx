@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import type { DeliveryPreview } from '@community-marketplace/types';
 import { Button } from '@community-marketplace/ui';
 
@@ -23,7 +24,7 @@ export function DeliveryPreviewModal({
   if (!open || !preview) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/50">
       <div
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl"
         role="dialog"
@@ -101,6 +102,6 @@ export function DeliveryPreviewModal({
           </Button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

@@ -8,6 +8,8 @@ import {
   type VerificationDeepLinkStep,
 } from '@community-marketplace/types';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+
 interface RejectVerificationModalProps {
   open: boolean;
   sellerName: string;
@@ -45,13 +47,21 @@ export function RejectVerificationModal({
     }
   }, [open]);
 
-  if (!open) return null;
-
   const heading = title ?? `Reject verification – ${sellerName}`;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-xl">
+    <DismissibleOverlay
+      open={open}
+      onClose={onClose}
+      className="z-[80]"
+      scrimClassName="bg-black/50"
+      panelClassName="max-w-lg"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="w-full rounded-xl border border-border bg-card p-6 shadow-xl"
+      >
         <h3 className="text-lg font-semibold text-foreground">{heading}</h3>
         <div className="mt-4 space-y-4">
           {isFastTrack ? (
@@ -132,6 +142,6 @@ export function RejectVerificationModal({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

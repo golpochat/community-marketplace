@@ -9,6 +9,7 @@ import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 
 import { BrowseFilterSidebar } from '@/components/listings/browse/browse-filter-sidebar';
 import { resetBrowseFilters } from '@/components/listings/browse/browse-filter-constants';
+import { useDismissibleOverlay } from '@/hooks/use-dismissible-overlay';
 
 interface BrowseMobileFilterDrawerProps {
   categories: Category[];
@@ -22,6 +23,7 @@ export function BrowseMobileFilterDrawer({
   onChange,
 }: BrowseMobileFilterDrawerProps) {
   const [open, setOpen] = useState(false);
+  useDismissibleOverlay({ open, onClose: () => setOpen(false) });
 
   return (
     <>

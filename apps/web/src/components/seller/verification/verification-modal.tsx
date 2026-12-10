@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { SELLER_VERIFICATION_MESSAGES } from '@community-marketplace/types';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { SELLER_ROUTES } from '@/lib/seller-routes';
 
 export interface VerificationModalProps {
@@ -22,17 +23,26 @@ export function VerificationModal({
   dismissible = true,
   onClose,
 }: VerificationModalProps) {
-  if (!open) return null;
+  const close = onClose ?? (() => undefined);
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="verification-modal-title"
+    <DismissibleOverlay
+      open={open}
+      onClose={close}
+      dismissible={dismissible && !!onClose}
+      scrimClassName="bg-black/40"
+      panelClassName="max-w-md"
     >
-      <div className="w-full max-w-md rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
-        <h2 id="verification-modal-title" className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="verification-modal-title"
+        className="w-full rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl"
+      >
+        <h2
+          id="verification-modal-title"
+          className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]"
+        >
           {title}
         </h2>
         <p className="mt-2 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">{message}</p>
@@ -54,6 +64,6 @@ export function VerificationModal({
           </Link>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

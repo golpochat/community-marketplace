@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useState } from 'react';
 
 interface ForceReverifyModalProps {
@@ -22,7 +23,7 @@ export function ForceReverifyModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]" scrimClassName="bg-black/50">
       <div className="w-full max-w-lg rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
         <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Force Re-Verification – {sellerName}</h3>
         <p className="mt-2 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
@@ -61,6 +62,6 @@ export function ForceReverifyModal({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

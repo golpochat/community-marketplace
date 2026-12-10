@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useState } from 'react';
 
 interface SuspendSellerModalProps {
@@ -36,7 +37,7 @@ export function SuspendSellerModal({
   const reason = [reasonType, reasonDetail.trim()].filter(Boolean).join(': ');
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]" scrimClassName="bg-black/50">
       <div className="w-full max-w-lg rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
         <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Suspend Seller – {sellerName}</h3>
         <div className="mt-4 space-y-4">
@@ -107,6 +108,6 @@ export function SuspendSellerModal({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import { Button, Input, Label } from '@community-marketplace/ui';
@@ -72,7 +73,7 @@ export function SendAdminInvitationModal({ open, onClose, onSent }: SendAdminInv
   const selectedRole = roles.find((role) => role.id === roleId);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
       <div className="w-full max-w-md rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
         <div className="flex items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Send invitation</h3>
@@ -139,6 +140,6 @@ export function SendAdminInvitationModal({ open, onClose, onSent }: SendAdminInv
           </div>
         </form>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

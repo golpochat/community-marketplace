@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type {
@@ -192,11 +193,7 @@ export function AdminMonetizationProductModal({
   const labelClass = 'mb-1 block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]';
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-    >
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
         <div className="flex items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
@@ -411,6 +408,6 @@ export function AdminMonetizationProductModal({
           </div>
         </form>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

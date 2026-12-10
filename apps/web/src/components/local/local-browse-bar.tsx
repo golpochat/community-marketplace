@@ -12,7 +12,11 @@ import {
   serializeLocalFilterToParams,
 } from '@/components/local/local-area-buttons';
 import { LocationPickerModal } from '@/components/local/location-picker-modal';
-import { useUserLocation, type LocalFilterMode } from '@/hooks/use-user-location';
+import {
+  PILOT_DEFAULT_LOCATION,
+  useUserLocation,
+  type LocalFilterMode,
+} from '@/hooks/use-user-location';
 import type { ListingSearchFilters } from '@community-marketplace/types';
 import { locationService } from '@/services/location.service';
 
@@ -130,6 +134,16 @@ export function LocalBrowseBar({ filters, onFiltersChange }: LocalBrowseBarProps
         onSelect={(place) => {
           setManualLocation(place.latitude, place.longitude, `${place.name}, ${place.county}`);
           setShowPicker(false);
+        }}
+        onClose={() => {
+          setShowPicker(false);
+          if (!location) {
+            setManualLocation(
+              PILOT_DEFAULT_LOCATION.latitude,
+              PILOT_DEFAULT_LOCATION.longitude,
+              PILOT_DEFAULT_LOCATION.label ?? 'Dublin City, Dublin',
+            );
+          }
         }}
         onRetryGps={() => {
           setShowPicker(false);

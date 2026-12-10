@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@community-marketplace/ui';
@@ -48,12 +49,7 @@ export function StaffAdminStatusChangeModal({
   const statusLabel = nextStatus === 'active' ? 'Activate' : 'Deactivate';
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="staff-status-change-title"
-    >
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
       <div className="w-full max-w-lg rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
         <h3
           id="staff-status-change-title"
@@ -122,6 +118,6 @@ export function StaffAdminStatusChangeModal({
           </Button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

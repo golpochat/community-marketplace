@@ -9,6 +9,7 @@ import { Button, cn } from '@community-marketplace/ui';
 
 import { ListingQrCode } from '@/components/listings/ListingQrCode';
 import { ShareLinkPreview } from '@/components/listings/share-link-preview';
+import { useDismissibleOverlay } from '@/hooks/use-dismissible-overlay';
 import {
   extractShareSubtitle,
   SHARE_MORE_PLATFORMS,
@@ -104,6 +105,8 @@ export function ShareStorefrontModal({
 
   const supportsNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  useDismissibleOverlay({ open, onClose });
 
   const storeUrl = useMemo(() => (open ? resolveStoreUrl(slug) : ''), [open, slug]);
   const shareText = useMemo(

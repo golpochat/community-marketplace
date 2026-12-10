@@ -15,6 +15,7 @@ import { LocalAreaButtons } from '@/components/local/local-area-buttons';
 import { LocationPickerModal } from '@/components/local/location-picker-modal';
 import {
   buildLocalBrowseParams,
+  PILOT_DEFAULT_LOCATION,
   useUserLocation,
   type LocalFilterMode,
 } from '@/hooks/use-user-location';
@@ -162,6 +163,16 @@ export function NearbyFeedSection({ initialListings = [] }: NearbyFeedSectionPro
         onSelect={(place) => {
           setManualLocation(place.latitude, place.longitude, `${place.name}, ${place.county}`);
           setShowPicker(false);
+        }}
+        onClose={() => {
+          setShowPicker(false);
+          if (!location) {
+            setManualLocation(
+              PILOT_DEFAULT_LOCATION.latitude,
+              PILOT_DEFAULT_LOCATION.longitude,
+              PILOT_DEFAULT_LOCATION.label ?? 'Dublin City, Dublin',
+            );
+          }
         }}
         onRetryGps={() => {
           setShowPicker(false);

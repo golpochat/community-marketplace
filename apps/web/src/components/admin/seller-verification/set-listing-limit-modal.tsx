@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useState } from 'react';
 
 interface SetListingLimitModalProps {
@@ -25,7 +26,7 @@ export function SetListingLimitModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]" scrimClassName="bg-black/50">
       <div className="w-full max-w-md rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
         <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Set Listing Limit – {sellerName}</h3>
         <p className="mt-1 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">Current limit: {currentLimit}</p>
@@ -76,6 +77,6 @@ export function SetListingLimitModal({
           </button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

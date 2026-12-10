@@ -1,18 +1,26 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 
 import { Button, Select } from '@community-marketplace/ui';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { IRELAND_COUNTIES, type IrelandPlace } from '@/lib/ireland-locations';
 
 interface LocationPickerModalProps {
   open: boolean;
   onSelect: (place: IrelandPlace & { county: string }) => void;
+  onClose: () => void;
   onRetryGps?: () => void;
 }
 
-export function LocationPickerModal({ open, onSelect, onRetryGps }: LocationPickerModalProps) {
+export function LocationPickerModal({
+  open,
+  onSelect,
+  onClose,
+  onRetryGps,
+}: LocationPickerModalProps) {
   const [countyName, setCountyName] = useState('');
   const [placeName, setPlaceName] = useState('');
 
@@ -26,15 +34,37 @@ export function LocationPickerModal({ open, onSelect, onRetryGps }: LocationPick
     [county, placeName],
   );
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-xl bg-card p-6 text-card-foreground shadow-brand-lg">
-        <h2 className="text-lg font-semibold text-foreground">Choose your area</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          We use your area to show nearby listings and local community buttons.
-        </p>
+    <DismissibleOverlay
+      open={open}
+      onClose={onClose}
+      panelClassName="max-w-md"
+      closeLabel="Close area picker"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="location-picker-title"
+        className="rounded-xl border border-border bg-card p-6 text-card-foreground shadow-brand-lg"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="location-picker-title" className="text-lg font-semibold text-foreground">
+              Choose your area
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              We use your area to show nearby listings and local community buttons.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
         <div className="mt-4 space-y-3">
           <div>
@@ -94,13 +124,16 @@ export function LocationPickerModal({ open, onSelect, onRetryGps }: LocationPick
           >
             Use this area
           </Button>
-          {onRetryGps && (
+          {onRetryGps ? (
             <Button type="button" variant="outline" onClick={onRetryGps}>
               Use GPS
             </Button>
-          )}
+          ) : null}
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }

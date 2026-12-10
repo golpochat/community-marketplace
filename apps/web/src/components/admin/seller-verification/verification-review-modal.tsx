@@ -1,5 +1,6 @@
 'use client';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type { AdminSellerVerificationDetail } from '@community-marketplace/types';
@@ -103,12 +104,7 @@ export function VerificationReviewModal({
     !isAlreadyVerified;
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="verification-review-title"
-    >
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]" scrimClassName="bg-black/50">
       <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h2 id="verification-review-title" className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
@@ -375,6 +371,6 @@ export function VerificationReviewModal({
           </div>
         </div>
       </div>
-    </div>
+    </DismissibleOverlay>
   );
 }
