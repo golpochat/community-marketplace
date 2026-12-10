@@ -1,6 +1,6 @@
 # Product Roadmap
 
-> **Status:** Living roadmap · **Last updated:** 2026-11-29  
+> **Status:** Living roadmap · **Last updated:** 2026-12-10  
 > **Shipped catalog:** [features/README.md](../features/README.md)  
 > **Canonical monetization detail:** [master-blueprint-v1.md](./master-blueprint-v1.md) (§4 · §12 bootstrap execution · Appendix D)  
 > **Launch readiness:** [launch-checklist.md](./launch-checklist.md)
@@ -55,6 +55,7 @@ Push notifications are still a stub. Email delivery, Stripe live mode, and solic
 | Compliance | GDPR tooling, data export automation |
 | Integrations | Public webhooks / partner SDK |
 | Advertising | Advertiser self-serve into display slots |
+| Vehicles | Irish reg lookup autofill (Cartell first, then MotorCheck) — editable prefill only; deferred until listing friction proves need ([pilot-deferred.md](../runbooks/pilot-deferred.md)) |
 
 ## Milestone overview
 

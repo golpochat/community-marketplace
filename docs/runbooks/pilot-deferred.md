@@ -4,7 +4,7 @@
 > Add a row when we deliberately defer something. Move it to **Done** (or delete) when shipped.  
 > Keep rows short. Link to the unlock condition, not a full design doc.
 
-**Last updated:** 2026-12-04 (GSC product-snippet review fields deferred; Merchant shipping/return schema shipped)
+**Last updated:** 2026-12-10 (Irish reg vehicle autofill deferred)
 
 ## How to use
 
@@ -35,6 +35,7 @@
 | **Sidebar “Storefronts” plural always** | Prefer dynamic singular/plural by count | Polish pass | Nav copy only |
 | **Storefront short links + share analytics** | Share uses canonical `/store/{slug}`; `ShortLink` / `ListingShare` are listing-only | Need store target on short-link schema + track | Share UI already ships |
 | **Private vs dealer live listing shelves** | Pilot keeps verified = unlimited for everyone | Real dealer volume + Shop Shelf / Keep Live pricing | Private unlimited free; dealer 8–10 free live then paid. See [storefront-model.md](../product/storefront-model.md) §4 |
+| **Irish reg → vehicle autofill (Cartell / MotorCheck)** | Manual vehicle form + private reg identity is enough for pilot; paid Irish lookup APIs add cost/ops before listing friction is proven | Dublin car sellers abandon or mistype make/model often enough to justify a quote; Cartell (first) or MotorCheck trial agreed | Prefill make/model/year/fuel/engine/colour/body (+ optional NCT due) as editable suggestions only. Reg stays private. Do not gate publish on history/finance/valuation. Contact Cartell first; MotorCheck parallel quote; One Auto only if direct Cartell REST is painful. Roadmap: [roadmap.md](../product/roadmap.md) Later |
 
 ---
 

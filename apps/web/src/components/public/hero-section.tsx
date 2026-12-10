@@ -2,29 +2,42 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 import { COMMERCE_PUBLIC_COPY } from '@community-marketplace/utils';
-import { Button, cn } from '@community-marketplace/ui';
-import { BadgeCheck, MapPin, MessageSquare, Shield } from 'lucide-react';
+import { Button } from '@community-marketplace/ui';
+import { Search } from 'lucide-react';
 
 import { useAuth } from '@/hooks/use-auth';
 import { getUserNavLinks } from '@/lib/user-nav-routes';
 import { WEB_APP_ROUTES } from '@/lib/rbac-routes';
 
-const TRUST_BADGES = [
-  { icon: Shield, label: COMMERCE_PUBLIC_COPY.heroBadgeCard },
-  { icon: BadgeCheck, label: 'Verified sellers' },
-  { icon: MessageSquare, label: 'Secure messaging' },
-  { icon: MapPin, label: 'Hyper-local discovery' },
+const TRUST_PILLS = [
+  'Free to list',
+  'No commission on cash',
+  'Chat & meet nearby',
 ] as const;
 
 export function HeroSection() {
+  const router = useRouter();
   const { user, isAuthenticated, dashboardPath } = useAuth();
+  const [query, setQuery] = useState('');
   const hasAuthState = isAuthenticated || !!user;
   const sellHref =
     user && dashboardPath
       ? getUserNavLinks(user.role, dashboardPath).sellItem
       : WEB_APP_ROUTES.accountSelling;
+
+  const onSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const q = query.trim();
+    if (q) {
+      router.push(`${WEB_APP_ROUTES.listings}?q=${encodeURIComponent(q)}`);
+      return;
+    }
+    router.push(WEB_APP_ROUTES.listings);
+  };
 
   return (
     <section className="relative overflow-hidden border-b border-border/50">
@@ -37,34 +50,61 @@ export function HeroSection() {
         aria-hidden
       />
 
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12 lg:px-8 lg:py-20">
+      <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-12 lg:px-8 lg:py-16">
         <div className="max-w-xl text-left">
           <p className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-            Ireland&apos;s community marketplace
+            Buy, sell &amp; share locally
           </p>
-          <h1 className="text-display mt-5 text-foreground">
-            Buy and sell with people{' '}
-            <span className="text-primary">nearby</span> you trust
+          <h1 className="text-display mt-4 text-foreground sm:mt-5">
+            Your community marketplace —{' '}
+            <span className="text-primary">free to start</span>
           </h1>
-          <p className="text-body-lg mt-5 max-w-lg">
-            {COMMERCE_PUBLIC_COPY.heroBody}
-          </p>
+          <p className="text-body-lg mt-4 max-w-lg sm:mt-5">{COMMERCE_PUBLIC_COPY.heroBody}</p>
 
-          <ul className="mt-8 flex flex-wrap gap-2.5">
-            {TRUST_BADGES.map((badge) => (
+          <form onSubmit={onSearch} className="mt-6 sm:mt-8" role="search">
+            <label htmlFor="home-search" className="sr-only">
+              Search listings
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+              <div className="relative min-w-0 flex-1">
+                <Search
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden
+                />
+                <input
+                  id="home-search"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="What are you looking for?"
+                  autoComplete="off"
+                  className="h-12 w-full rounded-xl border border-border bg-card pl-10 pr-3 text-base text-foreground shadow-brand-sm outline-none ring-primary/30 placeholder:text-muted-foreground focus:border-primary focus:ring-2"
+                />
+              </div>
+              <Button type="submit" size="lg" className="h-12 shrink-0 px-6 text-base shadow-brand-md">
+                Search
+              </Button>
+            </div>
+          </form>
+
+          <ul className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+            {TRUST_PILLS.map((label) => (
               <li
-                key={badge.label}
-                className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 py-2 text-sm font-medium text-foreground shadow-brand-sm"
+                key={label}
+                className="inline-flex items-center rounded-full border border-border/80 bg-card px-3 py-1.5 text-sm font-medium text-foreground shadow-brand-sm"
               >
-                <badge.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-                {badge.label}
+                {label}
               </li>
             ))}
           </ul>
 
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
             <Link href={WEB_APP_ROUTES.listings}>
-              <Button size="lg" className="h-12 w-full px-8 text-base shadow-brand-md sm:w-auto">
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-12 w-full px-8 text-base sm:w-auto"
+              >
                 Browse listings
               </Button>
             </Link>
@@ -84,37 +124,23 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="relative mx-auto flex w-full max-w-md items-center justify-center lg:max-w-none">
+        <div className="relative mx-auto hidden w-full max-w-sm items-center justify-center lg:flex lg:max-w-none">
           <div
             className="absolute inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 via-transparent to-[hsl(var(--brand-accent)/0.15)] blur-2xl"
             aria-hidden
           />
-          <div className="surface-section relative flex flex-col items-center gap-6 p-8 sm:p-10">
+          <div className="surface-section relative flex flex-col items-center gap-5 p-8">
             <Image
               src="/brand/sellnearby/svg/icon-mark.svg"
               alt=""
-              width={200}
-              height={200}
-              className="h-40 w-40 sm:h-48 sm:w-48"
+              width={160}
+              height={160}
+              className="h-36 w-36"
               priority
             />
             <p className="text-center text-sm font-medium text-muted-foreground">
-              The SellNearby beacon — discover listings radiating from your neighbourhood.
+              Discover listings from neighbours nearby — Ireland&apos;s community marketplace.
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              {(['monogram', 'bridge'] as const).map((concept) => (
-                <Image
-                  key={concept}
-                  src={`/brand/sellnearby/svg/icon-mark-concept-${concept}.svg`}
-                  alt={`${concept} logo concept`}
-                  width={56}
-                  height={56}
-                  className={cn(
-                    'h-14 w-14 rounded-xl border border-border bg-background p-1.5 opacity-80 transition-opacity hover:opacity-100',
-                  )}
-                />
-              ))}
-            </div>
           </div>
         </div>
       </div>

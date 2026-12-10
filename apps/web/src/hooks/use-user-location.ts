@@ -9,6 +9,14 @@ import { USER_LOCATION_STORAGE_KEY } from '@/lib/ireland-locations';
 
 export type LocalFilterMode = 'all' | 'free' | { area: string };
 
+/** Pilot default when GPS is denied or unavailable — Dublin City centre. */
+export const PILOT_DEFAULT_LOCATION: UserGeoLocation = {
+  latitude: 53.3498,
+  longitude: -6.2603,
+  label: 'Dublin City, Dublin',
+  source: 'manual',
+};
+
 interface UseUserLocationResult {
   location: UserGeoLocation | null;
   loading: boolean;
@@ -54,7 +62,7 @@ export function useUserLocation(radiusKm = DEFAULT_NEARBY_RADIUS_KM): UseUserLoc
 
   const requestLocation = useCallback(() => {
     if (!navigator.geolocation) {
-      setNeedsManualSelection(true);
+      applyLocation(PILOT_DEFAULT_LOCATION);
       setLoading(false);
       return;
     }
@@ -75,7 +83,8 @@ export function useUserLocation(radiusKm = DEFAULT_NEARBY_RADIUS_KM): UseUserLoc
           setLocation(stored);
           setNeedsManualSelection(false);
         } else {
-          setNeedsManualSelection(true);
+          // Closed-pilot default: show Dublin inventory instead of blocking on a picker.
+          applyLocation(PILOT_DEFAULT_LOCATION);
         }
         setLoading(false);
       },

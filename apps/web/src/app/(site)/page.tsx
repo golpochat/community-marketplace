@@ -3,9 +3,9 @@ import { CategoryShortcuts } from '@/components/public/category-shortcuts';
 import { FeaturedListings } from '@/components/public/featured-listings';
 import { FeaturedStores } from '@/components/public/featured-stores';
 import { HowItWorks } from '@/components/public/how-it-works';
-import { TrustSection } from '@/components/public/trust-section';
 import { SocialProofBar } from '@/components/public/social-proof-bar';
 import { FounderStorySection } from '@/components/public/founder-story-section';
+import { HomeClosingCta } from '@/components/public/home-closing-cta';
 import { LocalFeedSection } from '@/components/public/local-feed-section';
 import { DisplayAdsSection } from '@/components/ads/display-ads-section';
 import { HomepageJsonLd } from '@/components/seo/homepage-json-ld';
@@ -49,13 +49,13 @@ export default async function HomePage() {
       <HeroSection />
       <SocialProofBar />
       <DisplayAdsSection context="homepage" className="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8" />
-      <CategoryShortcuts categories={categories} />
       <LocalFeedSection />
-      <FeaturedStores stores={featuredStores} />
       <FeaturedListings listings={featured} isPromoted={featuredListings.length > 0} />
-      <FounderStorySection />
+      <FeaturedStores stores={featuredStores} />
+      <CategoryShortcuts categories={categories} />
       <HowItWorks />
-      <TrustSection />
+      <FounderStorySection />
+      <HomeClosingCta />
     </>
   );
 }

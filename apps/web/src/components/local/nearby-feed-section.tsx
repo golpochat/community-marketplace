@@ -158,7 +158,7 @@ export function NearbyFeedSection({ initialListings = [] }: NearbyFeedSectionPro
   return (
     <>
       <LocationPickerModal
-        open={(needsManualSelection && !location) || showPicker}
+        open={showPicker || (needsManualSelection && !location)}
         onSelect={(place) => {
           setManualLocation(place.latitude, place.longitude, `${place.name}, ${place.county}`);
           setShowPicker(false);

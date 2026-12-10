@@ -12,7 +12,8 @@ const STEPS = [
   {
     step: '3',
     title: 'Meet & complete',
-    description: 'Arrange pickup or delivery and pay safely when ready.',
+    description:
+      'Meet nearby for cash or collection, or use optional card checkout when the seller has it enabled.',
   },
 ];
 

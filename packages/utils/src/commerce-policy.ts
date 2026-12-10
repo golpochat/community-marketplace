@@ -93,7 +93,7 @@ export const COMMERCE_PUBLIC_COPY = {
   browseDescription:
     'Buy and sell locally across Ireland on SellNearby — free to list, optional card checkout.',
   heroBody:
-    'Buy and sell locally across Ireland — discover neighbourhood listings, message sellers safely, and keep trade nearby. Listing is free. Card checkout is optional — sellers pay a service fee only when a buyer pays by card.',
+    'Buy, sell, and share with people nearby in Ireland. Free account and free listings. No platform fee on cash deals. Card checkout is optional — sellers pay a service fee only when a buyer pays by card.',
   ogDescription:
     'Buy and sell locally in Ireland on SellNearby. Free to list and message. Optional card checkout with seller payouts — no listing fee.',
   llmsTagline:

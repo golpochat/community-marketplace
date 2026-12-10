@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { Button } from '@community-marketplace/ui';
 import { MapPin, ShieldCheck, Smartphone, Users } from 'lucide-react';
 
 const BULLETS = [
