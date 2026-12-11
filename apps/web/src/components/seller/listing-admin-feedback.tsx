@@ -138,7 +138,8 @@ export function ListingAdminFeedbackChip({
       <DismissibleOverlay
         open={open}
         onClose={close}
-        className="z-[70] items-end p-0 sm:items-center sm:p-4"
+        className="z-[70] max-sm:items-end max-sm:p-0 sm:items-center sm:p-4"
+        panelClassName="mx-auto w-full max-w-lg"
         closeLabel="Close message"
       >
         <div
@@ -146,7 +147,7 @@ export function ListingAdminFeedbackChip({
           aria-modal="true"
           aria-labelledby={titleId}
           className={cn(
-            'flex max-h-[85vh] w-full max-w-lg flex-col border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] shadow-lg',
+            'flex max-h-[85vh] w-full flex-col border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] shadow-lg',
             'rounded-t-2xl sm:rounded-xl',
           )}
         >
