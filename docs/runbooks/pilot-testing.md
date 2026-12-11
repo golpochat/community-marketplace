@@ -329,7 +329,7 @@ Only test if you are selling these SKUs to pilot sellers.
 | O7 | Backup awareness | Know restore runbook | Documented owner | Should |
 | O8 | Rollback awareness | Know Compose rollback | Documented | Should |
 
-**Capacity (pilot):** comfortable ~1–2k members, ~50–150 concurrent, ~5–15k active listings on current Compose limits. See capacity canvas / scaling runbook if approaching those.
+**Capacity (pilot):** comfortable ~1–2k members, ~50–150 concurrent, ~5–15k active listings on current Compose limits. See [capacity and scale research](../product/capacity-and-scale-research.md) and [scaling](./scaling.md) if approaching those.
 
 ---
 

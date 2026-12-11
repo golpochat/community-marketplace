@@ -105,7 +105,8 @@ The [feature catalog](./features/README.md) is the current list (commerce rules,
 | [Dispute and refund playbook](./runbooks/dispute-refund-playbook.md) | 48-hour card review |
 | [Rollback Runbook](./runbooks/rollback.md) | Revert deployments |
 | [Backup Restore](./runbooks/restore-backup.md) | Disaster recovery |
-| [Scaling](./runbooks/scaling.md) | HPA & capacity |
+| [Scaling](./runbooks/scaling.md) | Compose + K8s HPA & capacity |
+| [Capacity & scale research](./product/capacity-and-scale-research.md) | Pilot envelope, limits, bottlenecks, CAP tracker |
 
 ### Admin & security
 
@@ -126,6 +127,8 @@ The [feature catalog](./features/README.md) is the current list (commerce rules,
 | [Storefront model](./product/storefront-model.md) | Account vs storefront, listing limits, verification |
 | [Product index](./product/README.md) | Full product doc index |
 | [Product Requirements](./product/functional-requirements.md) | Functional scope |
+| [Capacity & scale research](./product/capacity-and-scale-research.md) | Traffic, CCU, listings tolerance (tracked) |
+| [Non-functional requirements](./product/non-functional-requirements.md) | Performance / scalability NFR IDs |
 | [Database Schema](./db/README.md) | Prisma schema & ERD |
 
 ---

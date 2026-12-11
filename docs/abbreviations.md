@@ -12,6 +12,7 @@
 | ASAP | As soon as possible |
 | BEP | Break-even point; ops cash BEP means monthly platform fees cover lean burn (~€50–€100) |
 | CAC | Customer acquisition cost |
+| CCU | Concurrent users; sessions generating API or WebSocket traffic |
 | CDN | Content delivery network |
 | CI | Continuous integration; lint, typecheck, and build on each change |
 | CD | Continuous delivery; deploying a built image to an environment |
@@ -109,6 +110,7 @@
 | SIDO | Sender ID Owner; ComReg registry role for a brand that sends SMS |
 | SKU | Stock-keeping unit; a priced product such as a boost, featured slot, or credit pack |
 | SLA | Service-level agreement; uptime or response-time promise |
+| SLO | Service-level objective; internal latency or reliability target (e.g. NFR-P1) |
 | SMS | Short message service |
 | SPF | Sender Policy Framework; DNS record of which servers may send our email |
 | SRE | Site reliability engineering |

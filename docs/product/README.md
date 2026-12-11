@@ -15,7 +15,8 @@
 | **[seo-audit.md](./seo-audit.md)** | **SEO audit & roadmap** — Phases 0–4 live; Nov 2026 re-audit (Part 12): near-enterprise tech, not full enterprise |
 | **[seo-operations.md](./seo-operations.md)** | **SEO operations** — keyword matrix, monthly checklist, open GSC/sitemap/image tracker |
 | [functional-requirements.md](./functional-requirements.md) | Feature requirements by domain |
-| [non-functional-requirements.md](./non-functional-requirements.md) | Performance, security, scalability targets |
+| [non-functional-requirements.md](./non-functional-requirements.md) | Performance, security, scalability targets (Pilot / Growth / Public) |
+| **[capacity-and-scale-research.md](./capacity-and-scale-research.md)** | **Capacity & tolerance** — pilot envelope, hard limits, bottlenecks, stress matrix, CAP tracker |
 | [user-stories.md](./user-stories.md) | Stories by persona (buyer, seller, admin) |
 | [roadmap.md](./roadmap.md) | Phased delivery plan (synced with shipped surface) |
 | **[storefront-model.md](./storefront-model.md)** | **Account vs storefront** — implemented v1: listing limits, verification, paid store slots |

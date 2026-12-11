@@ -1659,6 +1659,7 @@ export function SellerCreateListingPage() {
         throw new Error(USER_FACING_ERRORS.listingCreateIncomplete);
       }
       clearGenericListingDraft();
+      clearVehicleListingDraft();
       router.replace(`/account/listings/${listingId}/edit?step=photos`);
       return { leftPage: true };
     } catch (err) {
@@ -1712,6 +1713,7 @@ export function SellerCreateListingPage() {
         throw new Error(USER_FACING_ERRORS.listingCreateIncomplete);
       }
       clearVehicleListingDraft();
+      clearGenericListingDraft();
       router.replace(`/account/listings/${listingId}/edit?step=photos`);
       return { leftPage: true };
     } catch (err) {
@@ -1806,6 +1808,7 @@ export function SellerCreateListingPage() {
         setError({ message: USER_FACING_ERRORS.draftSavedPhotoFailed });
       }
       clearGenericListingDraft();
+      clearVehicleListingDraft();
       setShareSuccess({
         listingId,
         listingStatus,
@@ -1956,6 +1959,7 @@ export function SellerCreateListingPage() {
         setError({ message: USER_FACING_ERRORS.draftSavedPhotoFailed });
       }
       clearVehicleListingDraft();
+      clearGenericListingDraft();
       setShareSuccess({
         listingId,
         listingStatus,

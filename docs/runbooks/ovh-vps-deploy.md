@@ -1,7 +1,22 @@
 # OVH VPS deploy — SellNearby pilot
 
-> **VPS:** Gravelines · **Domain:** `sellnearby.ie` · **IP:** your VPS IPv4  
+> **VPS:** Gravelines (GRA) · **Domain:** `sellnearby.ie` · **IP:** your VPS IPv4 (OVH panel)  
 > **Prerequisites:** SSH login, DNS A records for `sellnearby.ie`, `www`, and `api` → VPS IP (no `admin.` subdomain)
+
+### Host SKU (live — confirmed 2026-12-11)
+
+| Field | Value |
+|-------|--------|
+| Model | **VPS-2 2027** |
+| Processor | **4 vCores** |
+| Memory | **8 GB** |
+| Primary disk | **75 GB** local (additional disk: disabled) |
+| Region | Gravelines (GRA) |
+| OS (panel) | Ubuntu (confirm with `lsb_release -a` on the host) |
+| Snapshot | Disabled (panel) |
+| Automated backup | Standard (OVH panel) |
+
+Capacity / Compose container caps: [capacity-and-scale-research.md](../product/capacity-and-scale-research.md).
 
 ---
 

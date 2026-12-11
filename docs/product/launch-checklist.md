@@ -4,7 +4,7 @@
 > **Live host:** `https://sellnearby.ie` and `https://api.sellnearby.ie` (Docker Compose on OVH). Update with `./infra/scripts/vps-update.sh`. Kubernetes is optional, not this host.  
 > **Host check (2026-11-29):** web `200`, `GET /api/health/ready` and `/api/health/live` OK (Postgres, Redis, Meilisearch up).  
 > **Feature catalog:** [features/README.md](../features/README.md) · **Path A pipes:** [path-a-bep-checklist.md](../runbooks/path-a-bep-checklist.md)  
-> **Related:** [functional-requirements.md](./functional-requirements.md) · [non-functional-requirements.md](./non-functional-requirements.md) · [master-blueprint-v1.md](./master-blueprint-v1.md) · [ovh-vps-deploy.md](../runbooks/ovh-vps-deploy.md)
+> **Related:** [functional-requirements.md](./functional-requirements.md) · [non-functional-requirements.md](./non-functional-requirements.md) · [capacity-and-scale-research.md](./capacity-and-scale-research.md) · [master-blueprint-v1.md](./master-blueprint-v1.md) · [ovh-vps-deploy.md](../runbooks/ovh-vps-deploy.md)
 
 Single canonical checklist for **closed pilot** vs **public Ireland launch**. Tick items as you complete them.
 
@@ -288,12 +288,14 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 
 ### Scalability
 
+Staged envelopes and hard limits: [capacity-and-scale-research.md](./capacity-and-scale-research.md). Canonical NFR table: [non-functional-requirements.md](./non-functional-requirements.md).
+
 | ID | Requirement | Target | Pilot | Public | Status |
 |----|-------------|--------|-------|--------|--------|
-| NFR-S1 | Concurrent users | 10,000 | — | Must | ⚠️ HPA manifests exist; not proven |
-| NFR-S2 | Horizontal scaling | 2–10 pods | Nice | Must | ✅ K8s HPA defined |
-| NFR-S3 | Listing catalog | 1M+ | — | Must | ⚠️ Architecture supports; untested |
-| NFR-S4 | Search index | 1M+ docs | — | Must | ⚠️ Meilisearch; untested at scale |
+| NFR-S1 | Concurrent users (CCU) | 10,000 (Public) | ≤150 (Must stay under) | Must | ⚠️ Pilot envelope estimate; Public unproven |
+| NFR-S2 | Horizontal scaling | HPA 2–10 pods (Public) | Nice (Compose = 1 API) | Must | ✅ K8s HPA defined; not live pilot path |
+| NFR-S3 | Listing catalog (active) | 1M+ (Public) | ≤15k comfortable | Must | ⚠️ Pilot estimate; Public untested |
+| NFR-S4 | Search index | 1M+ docs (Public) | Sized to pilot catalog | Must | ⚠️ Meilisearch; untested at Public scale |
 
 ### Availability & reliability
 
@@ -316,7 +318,7 @@ Single canonical checklist for **closed pilot** vs **public Ireland launch**. Ti
 | NFR-SEC1 | TLS everywhere | HTTPS only | Must | Must | ✅ Certs on `sellnearby.ie` and `api.sellnearby.ie` |
 | NFR-SEC2 | JWT expiry | 15 min | Must | Must | ✅ |
 | NFR-SEC3 | Password min length | 8 chars | Must | Must | ✅ |
-| NFR-SEC4 | OTP rate limit | 5 / 10 min | Must | Must | ✅ |
+| NFR-SEC4 | OTP rate limit | 5 sends / 10 min; 5 verify attempts / code | Must | Must | ✅ |
 | NFR-SEC5 | Admin IP allowlist | Traefik middleware | Nice | Must | ⚠️ Config exists; enable in prod |
 | NFR-SEC6 | Secrets management | Compose `.env.prod` on OVH (+ optional K8s External Secrets) | Must | Must | ⚠️ Live path is Compose env files; rotate from defaults and audit |
 | NFR-SEC7 | OWASP Top 10 | Required | Should | Must | ⚠️ No formal pen test |
@@ -631,12 +633,15 @@ Qualitative, from the codebase and the live host. Not a load-test result.
 | 2026-06-27 | Pilot before public | Closed beta with manual ops acceptable; public blocked on legal + safety automation |
 | 2026-11-25 | Status refresh | Safety automation, priority message, commerce copy, categories, and the live OVH host were behind the July rows. Ops boxes for Stripe live, email, and R2 stay open until someone confirms them on the VPS. |
 | 2026-11-29 | Ops accuracy pass | Marked host health verified; CI tests/Playwright already in `build.yml`; added shop shelf / Keep Live / reserve; clarified Compose vs K8s deploy; RBAC seed stays an open VPS confirm. Path A pipes still open. |
+| 2026-12-11 | Capacity tracking | Added [capacity-and-scale-research.md](./capacity-and-scale-research.md); staged Pilot/Growth/Public NFR-S*; Pilot CCU ≤150 / active listings ≤15k; Public 10k/1M remain aspirational until load-tested. |
 
 ---
 
 ## Related docs
 
 - [Feature catalog](../features/README.md)
+- [Capacity and scale research](./capacity-and-scale-research.md)
+- [Non-functional requirements](./non-functional-requirements.md)
 - [Path A → BEP checklist](../runbooks/path-a-bep-checklist.md)
 - [Concierge GTM](../runbooks/pilot-concierge-gtm.md)
 - [Dispute & refund playbook](../runbooks/dispute-refund-playbook.md)

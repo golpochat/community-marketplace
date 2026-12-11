@@ -25,7 +25,8 @@ Step-by-step procedures for deployments and incidents.
 | [Rollback](./rollback.md) | Revert a bad deployment (Compose: `api` / `web` / `worker`) |
 | **[Unified account rollback](./unified-account-rollback.md)** | Git tag `pre-unified-account-v1`, VPS redeploy, DB notes |
 | [Restore backup](./restore-backup.md) | Disaster recovery |
-| [Scaling](./scaling.md) | Horizontal scaling & capacity |
+| [Scaling](./scaling.md) | Compose + K8s horizontal scaling & capacity |
+| [Capacity & scale research](../product/capacity-and-scale-research.md) | Pilot envelope, hard limits, scale triggers |
 
 ## On-call quick reference
 

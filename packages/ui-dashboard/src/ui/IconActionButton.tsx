@@ -7,7 +7,10 @@ import { Tooltip } from './Tooltip';
 
 export interface IconActionButtonProps {
   icon: DashboardIconName;
+  /** Accessible name + tooltip (full phrase). */
   label: string;
+  /** Optional short caption shown under the icon (mobile / touch). */
+  caption?: string;
   onClick?: () => void;
   disabled?: boolean;
   variant?: 'default' | 'accent' | 'danger';
@@ -28,6 +31,7 @@ const VARIANT_CLASSES = {
 export function IconActionButton({
   icon,
   label,
+  caption,
   onClick,
   disabled = false,
   variant = 'default',
@@ -35,16 +39,31 @@ export function IconActionButton({
   type = 'button',
   className,
 }: IconActionButtonProps) {
+  const withCaption = Boolean(caption);
   const buttonClassName = cn(
-    'inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors',
+    'inline-flex items-center justify-center rounded-md transition-colors',
+    withCaption
+      ? 'h-auto min-h-11 w-full min-w-[4.5rem] flex-col gap-0.5 px-1 py-1.5'
+      : 'h-11 w-11',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANT_CLASSES[variant],
     className,
   );
 
-  const content = href ? (
-    <Link href={href} className={buttonClassName} aria-label={label}>
+  const inner = (
+    <>
       <Icon name={icon} size={16} />
+      {caption ? (
+        <span className="max-w-full truncate text-center text-[10px] font-medium leading-tight text-current">
+          {caption}
+        </span>
+      ) : null}
+    </>
+  );
+
+  const content = href ? (
+    <Link href={href} className={buttonClassName} aria-label={label} title={label}>
+      {inner}
     </Link>
   ) : (
     <button
@@ -53,11 +72,14 @@ export function IconActionButton({
       disabled={disabled}
       className={buttonClassName}
       aria-label={label}
+      title={label}
     >
-      <Icon name={icon} size={16} />
+      {inner}
     </button>
   );
 
+  // Captioned controls already show meaning; skip hover-only tooltip on touch-friendly UI.
+  if (withCaption) return content;
   return <Tooltip label={label}>{content}</Tooltip>;
 }
 

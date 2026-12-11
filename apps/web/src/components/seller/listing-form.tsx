@@ -756,7 +756,11 @@ export function ListingForm({
           setData((prev) => ({ ...prev, images: [] }));
         }
         setHighestCompletedStep((prev) => Math.max(prev, step));
-        if (result?.leftPage) return;
+        if (result?.leftPage) {
+          // Suppress unmount autosave so create draft does not rewrite after parent clear.
+          clearPersistedDraft();
+          return;
+        }
       } catch (err) {
         setValidationError(
           err instanceof Error

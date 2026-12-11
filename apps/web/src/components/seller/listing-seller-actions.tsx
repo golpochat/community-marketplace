@@ -82,6 +82,31 @@ function iconColumnClass(columns: number): string {
   return 'grid-cols-4';
 }
 
+/** Short visible caption for touch — full phrase stays on aria-label / title. */
+function shortActionCaption(label: string): string {
+  const known: Record<string, string> = {
+    'Edit listing': 'Edit',
+    'View listing': 'View',
+    Edit: 'Edit',
+    View: 'View',
+    'Submit for review': 'Submit',
+    'Cancel review': 'Cancel',
+    'Boost listing': 'Boost',
+    'Feature listing': 'Feature',
+    'Pause listing': 'Pause',
+    'Resume listing': 'Resume',
+    'Mark as sold': 'Sold',
+    'End listing': 'End',
+    'Renew listing': 'Renew',
+    'Duplicate listing': 'Copy',
+    'Mark as available again': 'Available',
+    'Delete listing': 'Delete',
+    'Resubmit for review': 'Resubmit',
+    'Withdraw listing': 'Withdraw',
+  };
+  return known[label] ?? label;
+}
+
 const rowButtonClass =
   'inline-flex h-11 items-center justify-center rounded-md border px-3 text-sm font-medium';
 
@@ -300,6 +325,7 @@ export function ListingSellerActions({
               key={item.key}
               icon={spec.icon}
               label={item.label}
+              caption={shortActionCaption(item.label)}
               href={item.href}
               disabled={item.disabled}
               variant={spec.variant ?? 'default'}

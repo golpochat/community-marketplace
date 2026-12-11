@@ -105,6 +105,7 @@ See sections in this doc's extended reference — full detail preserved from Fea
 | Rollback | [runbooks/rollback.md](../runbooks/rollback.md) |
 | Restore backup | [runbooks/restore-backup.md](../runbooks/restore-backup.md) |
 | Scale services | [runbooks/scaling.md](../runbooks/scaling.md) |
+| Capacity & tolerance research | [product/capacity-and-scale-research.md](../product/capacity-and-scale-research.md) |
 
 ## Quick reference
 
