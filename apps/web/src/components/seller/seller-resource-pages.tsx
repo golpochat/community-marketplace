@@ -47,6 +47,11 @@ import { DashboardRefreshButton } from "@/components/dashboard/dashboard-refresh
 import { ListingMediaImage } from "@/components/listings/listing-media-image";
 import { IrishMobilePrefixTooltip } from "@/components/forms/irish-mobile-prefix-tooltip";
 import {
+  getListingAdminFeedback,
+  isListingAdminFeedbackSeen,
+  ListingAdminFeedbackChip,
+} from "@/components/seller/listing-admin-feedback";
+import {
   DEFAULT_RENEW_PACKAGE,
   ListingSellerActions,
   type SellerListingAction,
@@ -318,6 +323,7 @@ function SellerListingThumb({ listing }: { listing: Listing }) {
   );
 }
 
+/** Short meta line for cards — admin feedback uses ListingAdminFeedbackChip instead. */
 function listingAttentionNote(listing: Listing): string | null {
   if (
     (listing.status === "active" || listing.status === "paused") &&
@@ -327,20 +333,6 @@ function listingAttentionNote(listing: Listing): string | null {
   }
   if (listing.status === "expired" && listing.expiresAt) {
     return formatExpiredAgo(listing.expiresAt);
-  }
-  if (listing.status === "removed" && listing.removalReason) {
-    return listing.removalReason;
-  }
-  if (listing.status === "rejected" && listing.rejectionReason) {
-    return listing.rejectionReason;
-  }
-  if (
-    (listing.status === "flagged" ||
-      listing.status === "under_investigation" ||
-      listing.status === "pending_review") &&
-    listing.moderationNotes
-  ) {
-    return listing.moderationNotes;
   }
   if (listing.status === "suspended_seller") {
     return "Unavailable while your seller account is suspended.";
@@ -488,6 +480,23 @@ export function SellerListingsPage() {
     }
     return { attention, live, other };
   }, [bucketFilter, partitioned, statusFilter]);
+
+  /** Auto-open at most one unread admin note per page load (Needs attention first). */
+  const autoOpenFeedbackListingId = useMemo(() => {
+    const ordered = [
+      ...visibleSections.attention,
+      ...visibleSections.live,
+      ...visibleSections.other,
+    ];
+    for (const listing of ordered) {
+      const feedback = getListingAdminFeedback(listing);
+      if (!feedback) continue;
+      if (!isListingAdminFeedbackSeen(listing.id, feedback.message)) {
+        return listing.id;
+      }
+    }
+    return null;
+  }, [visibleSections]);
 
   const visibleCount =
     visibleSections.attention.length +
@@ -908,6 +917,12 @@ export function SellerListingsPage() {
                               </Link>
                               <SellerListingPriceLine listing={listing} />
                               <ListingStatusBadge status={listing.status} />
+                              <ListingAdminFeedbackChip
+                                listing={listing}
+                                autoOpen={
+                                  listing.id === autoOpenFeedbackListingId
+                                }
+                              />
                               {note ? (
                                 <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
                                   {note}
@@ -1032,24 +1047,12 @@ export function SellerListingsPage() {
                                   </span>
                                 ) : null}
                               </div>
-                              {listing.status === "removed" && listing.removalReason ? (
-                                <p className="mt-1 max-w-xs whitespace-normal text-xs text-destructive">
-                                  {listing.removalReason}
-                                </p>
-                              ) : null}
-                              {listing.status === "rejected" && listing.rejectionReason ? (
-                                <p className="mt-1 max-w-xs whitespace-normal text-xs text-destructive">
-                                  {listing.rejectionReason}
-                                </p>
-                              ) : null}
-                              {(listing.status === "flagged" ||
-                                listing.status === "under_investigation" ||
-                                listing.status === "pending_review") &&
-                              listing.moderationNotes ? (
-                                <p className="mt-1 max-w-xs whitespace-normal text-xs text-amber-700">
-                                  {listing.moderationNotes}
-                                </p>
-                              ) : null}
+                              <ListingAdminFeedbackChip
+                                listing={listing}
+                                autoOpen={
+                                  listing.id === autoOpenFeedbackListingId
+                                }
+                              />
                             </td>
                             <td className="w-px whitespace-nowrap px-3 py-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
                               {formatListedAgo(
