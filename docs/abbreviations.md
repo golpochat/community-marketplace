@@ -11,6 +11,8 @@
 | ARPU | Average revenue per user; seller spend on packs, slots, and featured placement |
 | ASAP | As soon as possible |
 | BEP | Break-even point; ops cash BEP means monthly platform fees cover lean burn (~€50–€100) |
+| BTW2 | DSP application form for Back to Work Enterprise Allowance (self-employed) |
+| BTWEA | Back to Work Enterprise Allowance; retain a tapering social welfare payment while starting a new business |
 | CAC | Customer acquisition cost |
 | CCU | Concurrent users; sessions generating API or WebSocket traffic |
 | CDN | Content delivery network |
@@ -36,10 +38,12 @@
 | DO | DigitalOcean |
 | DPO | Data protection officer |
 | DPIA | Data protection impact assessment (GDPR) |
+| DSP | Department of Social Protection; administers BTWEA via Intreo |
 | E2E | End-to-end test of a full user flow |
 | EEA | European Economic Area |
 | EKS | Amazon Elastic Kubernetes Service |
 | ERD | Entity-relationship diagram of the database |
+| ESG | Enterprise Support Grant; DSP start-up grant (up to €2,500) available after BTWEA approval |
 | EU | European Union |
 | EUR | Euro; catalog and checkout currency |
 | FAQ | Frequently asked questions |
@@ -61,12 +65,15 @@
 | HTTPS | HTTP over TLS |
 | ID | Identifier |
 | ICO | Windows icon file; the favicon container at `/favicon.ico` |
+| Intreo | DSP public employment service; Employment Personal Advisers handle BTWEA suitability and claims |
 | IP | Internet Protocol address |
 | JPEG | Joint Photographic Experts Group image format; preferred verification and listing photo type |
 | JPG | Common file extension alias for JPEG; browsers may send MIME `image/jpg` |
 | JSON | JavaScript Object Notation |
 | JWT | JSON Web Token; short-lived access token |
 | K8s | Kubernetes |
+| LDC | Local Development Company / Partnership; provides BTWEA business-plan support and Enterprise Officer recommendation |
+| LEO | Local Enterprise Office; optional mentoring and micro-enterprise grants (not the BTWEA approval path) |
 | KPI | Key performance indicator |
 | KYC | Know your customer; identity checks, including Stripe Connect |
 | LLM | Large language model; the AI Marketing Hub text backend |
@@ -117,8 +124,11 @@
 | SSH | Secure Shell; remote login to the VPS |
 | SSL | Older name for transport encryption; we use TLS |
 | SSR | Server-side rendering |
+| STEA | Short-Term Enterprise Allowance; Jobseeker's Benefit replacement while starting a business (max ~9 months) |
+| SYOB | Start Your Own Business course; usually required by the LDC for BTWEA applicants |
 | TBD | To be decided |
 | TLS | Transport Layer Security |
+| TR1 | Revenue registration form for sole traders commencing self-employment |
 | TTL | Time to live; how long a cache entry or token stays valid |
 | UI | User interface |
 | UGC | User-generated content; listings and other member-written pages |

@@ -49,8 +49,12 @@ export function PricingPreviewModal({
   if (!open || !preview) return null;
 
   const currency = 'EUR';
-  const coverImage =
-    preview.coverImage ?? (draftCoverUrl ? { url: draftCoverUrl } : undefined);
+  // Prefer the local draft File preview after photo replace; API cover can be stale/empty
+  // until new uploads are saved, and blob URLs must not go through variant URL rewriting.
+  const coverImage = draftCoverUrl
+    ? undefined
+    : preview.coverImage;
+  const showDraftCover = Boolean(draftCoverUrl);
 
   return (
     <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/50">
@@ -156,7 +160,14 @@ export function PricingPreviewModal({
                   Featured image badge preview
                 </p>
                 <div className="relative mt-2 aspect-[4/3] overflow-hidden rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-active)/0.6)]">
-                  {coverImage ? (
+                  {showDraftCover ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- local File blob preview
+                    <img
+                      src={draftCoverUrl!}
+                      alt={preview.listingTitle}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : coverImage ? (
                     <ListingMediaImage
                       image={coverImage}
                       variant="card"

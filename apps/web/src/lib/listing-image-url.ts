@@ -66,8 +66,17 @@ function isProcessedWebp(url: string): boolean {
   );
 }
 
+function isLocalObjectUrl(url: string): boolean {
+  return url.startsWith('blob:') || url.startsWith('data:');
+}
+
 /** Ensures listing image URLs load in the browser (same-origin proxy in dev). */
 export function resolveListingImageSrc(url: string, width = 800): string {
+  // Blob/data URLs from unsaved File previews must stay untouched — query params break them.
+  if (isLocalObjectUrl(url)) {
+    return url;
+  }
+
   const proxied = devUploadSrcFromUrl(url);
   if (proxied) {
     return proxied;

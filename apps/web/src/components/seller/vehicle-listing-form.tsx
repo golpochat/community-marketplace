@@ -791,7 +791,9 @@ export function VehicleListingForm({
         const preview = await pricingService.previewUpdate(listingId!, input);
         setPricingPreview({
           ...preview,
-          coverImage: preview.coverImage ?? existingImages[0],
+          // Prefer currently saved cover; ignore API cover when photos were cleared
+          // so the modal can show the pending File via draftCoverFile.
+          coverImage: existingImages[0] ?? preview.coverImage,
         });
         setShowPricingPreview(true);
         return;
@@ -1804,9 +1806,7 @@ export function VehicleListingForm({
         open={showPricingPreview}
         preview={pricingPreview}
         draftCoverFile={
-          existingImages[0] || pricingPreview?.coverImage
-            ? null
-            : (data.images[0] ?? null)
+          existingImages[0] ? null : (data.images[0] ?? null)
         }
         loading={pricingSubmitting}
         onClose={() => setShowPricingPreview(false)}
