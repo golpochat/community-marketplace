@@ -9,6 +9,8 @@ export interface SidebarNavChildItem {
   label: string;
   href: string;
   permission?: PermissionCode;
+  /** Pending queue count; omit or 0 hides the badge. */
+  badge?: number;
 }
 
 export interface SidebarNavItem {
@@ -24,6 +26,8 @@ export interface SidebarNavItem {
   children?: SidebarNavChildItem[];
   disabled?: boolean;
   disabledReason?: string;
+  /** Pending queue count (or child rollup); omit or 0 hides the badge. */
+  badge?: number;
 }
 
 export type SidebarLinkItem = SidebarNavItem & {

@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import type {
   AdminDashboardStats,
+  AdminQueueCounts,
   ListingReviewContext,
   PlatformGovernanceStatus,
   PlatformUsageSnapshot,
@@ -221,6 +222,76 @@ export class AdminService {
 
     await this.cache.set(cacheKey, stats, 120);
     return stats;
+  }
+
+  async getQueueCounts(): Promise<AdminQueueCounts> {
+    const cacheKey = "admin:queue-counts:v1";
+    const cached = await this.cache.get<AdminQueueCounts>(cacheKey);
+    if (cached) return cached;
+
+    const [
+      pendingVerifications,
+      pendingListingModeration,
+      pendingTitleReviews,
+      pendingPriceReviews,
+      pendingDeliveryReviews,
+      pendingReports,
+      pendingMessageReports,
+      openDisputes,
+      pendingRefunds,
+    ] = await Promise.all([
+      this.prisma.sellerVerificationRequest.count({
+        where: {
+          status: "pending",
+          user: {
+            AND: [
+              excludeErasedUsers(),
+              {
+                primaryRole: { code: { in: ["SELLER", "MEMBER"] } },
+                verificationRequestedAt: { not: null },
+                sellerStatus: { notIn: ["verified"] },
+              },
+            ],
+          },
+        },
+      }),
+      this.prisma.listing.count({ where: { status: "pending_review" } }),
+      this.prisma.titleChangeLog.count({
+        where: { status: "PENDING", requiresReview: true },
+      }),
+      this.prisma.priceChangeLog.count({
+        where: { status: "PENDING", requiresReview: true },
+      }),
+      this.prisma.deliveryChangeLog.count({
+        where: { status: "PENDING", requiresReview: true },
+      }),
+      this.prisma.moderationReport.count({ where: { status: "pending" } }),
+      this.prisma.chatMessageFlag.count({
+        where: { status: { in: ["open", "reviewing"] } },
+      }),
+      this.prisma.marketplaceDispute.count({
+        where: {
+          disputeStatus: { in: ["open", "awaiting_evidence", "under_review"] },
+        },
+      }),
+      this.prisma.paymentRefund.count({ where: { status: "pending" } }),
+    ]);
+
+    const counts: AdminQueueCounts = {
+      "sv-pending": pendingVerifications,
+      "listings-moderation": pendingListingModeration,
+      "listings-title-reviews": pendingTitleReviews,
+      "listings-price-reviews": pendingPriceReviews,
+      "listings-delivery-reviews": pendingDeliveryReviews,
+      "trust-reports": pendingReports,
+      "trust-message-reports": pendingMessageReports,
+      "trust-disputes": openDisputes,
+      "finance-payments": pendingRefunds,
+      generatedAt: new Date().toISOString(),
+    };
+
+    await this.cache.set(cacheKey, counts, 45);
+    return counts;
   }
 
   private async collectUsageSnapshot(): Promise<PlatformUsageSnapshot> {

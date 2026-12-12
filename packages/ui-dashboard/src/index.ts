@@ -7,6 +7,8 @@ export type { SidebarProps, DashboardSidebarProps } from './sidebar/Sidebar';
 export { SidebarItem } from './sidebar/SidebarItem';
 export type { SidebarItemProps } from './sidebar/SidebarItem';
 
+export { SidebarBadge } from './sidebar/SidebarBadge';
+
 export { Topbar, DashboardTopbar } from './topbar/Topbar';
 export type { TopbarProps, DashboardTopbarProps } from './topbar/Topbar';
 

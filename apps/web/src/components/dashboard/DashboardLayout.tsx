@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 import { APP_SHORT_NAME } from '@community-marketplace/config';
-import type { RbacRole } from '@community-marketplace/types';
+import type { AdminQueueCounts, RbacRole } from '@community-marketplace/types';
 import type { SidebarNavItem } from '@community-marketplace/ui-dashboard';
 import {
   DashboardLayout as UIDashboardLayout,
@@ -14,6 +16,7 @@ import { NotificationBell } from '@/components/shared/notification-bell';
 import { useAuth } from '@/hooks/use-auth';
 import { useUserProfile } from '@/hooks/use-user-profile';
 import { filterSidebarItems } from '@/lib/admin-sidebar';
+import { adminService } from '@/services/admin.service';
 import { authService } from '@/services/auth.service';
 
 const PROFILE_HREF: Record<RbacRole, string> = {
@@ -59,11 +62,37 @@ export default function DashboardLayout({
 }: WebDashboardLayoutProps) {
   const { user, session, clearUser } = useAuth();
   const { profile, permissions } = useUserProfile();
+  const [queueCounts, setQueueCounts] = useState<AdminQueueCounts | null>(null);
+
+  useEffect(() => {
+    if (sidebarItemsProp) return;
+    if (role !== 'ADMIN' && role !== 'SUPER_ADMIN') return;
+
+    let cancelled = false;
+
+    async function loadCounts() {
+      const counts = await adminService.getQueueCounts(
+        role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'ADMIN',
+      );
+      if (!cancelled) setQueueCounts(counts);
+    }
+
+    void loadCounts();
+    const intervalId = window.setInterval(() => void loadCounts(), 60_000);
+    const onFocus = () => void loadCounts();
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [role, sidebarItemsProp]);
 
   const sidebarItems =
     sidebarItemsProp ??
     (role === 'ADMIN' || role === 'SUPER_ADMIN'
-      ? filterSidebarItems(role, permissions?.effective ?? [])
+      ? filterSidebarItems(role, permissions?.effective ?? [], queueCounts)
       : undefined);
 
   async function handleLogout() {

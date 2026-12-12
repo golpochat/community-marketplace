@@ -146,6 +146,13 @@ export class ListingTitleService {
       actionUrl: listingEditActionUrl(listingId, 'details'),
     });
 
+    await this.notifications.notifyActiveAdmins({
+      type: 'title_review_pending',
+      title: 'Title review queued',
+      body: `A seller submitted a title amendment for review (${Math.round(similarity * 100)}% similar).`,
+      actionUrl: '/admin/title-reviews',
+    });
+
     this.eventBus.publish({
       type: 'listing.title_change_pending',
       payload: { listingId, sellerId: listing.sellerId, changeLogId: changeLog.id },

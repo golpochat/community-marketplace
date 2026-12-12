@@ -215,6 +215,13 @@ export class ListingPricingService {
       actionUrl: listingEditActionUrl(listingId, 'pricing'),
     });
 
+    await this.notifications.notifyActiveAdmins({
+      type: 'price_review_pending',
+      title: 'Price review queued',
+      body: 'A seller submitted a price change that needs admin review.',
+      actionUrl: '/admin/price-reviews',
+    });
+
     return {
       status: 'pending-review',
       preview,

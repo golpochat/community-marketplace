@@ -211,6 +211,13 @@ export class ListingDeliveryService {
       actionUrl: listingEditActionUrl(listingId, 'delivery'),
     });
 
+    await this.notifications.notifyActiveAdmins({
+      type: 'delivery_review_pending',
+      title: 'Delivery review queued',
+      body: 'A seller submitted delivery changes that need admin review.',
+      actionUrl: '/admin/delivery-reviews',
+    });
+
     this.eventBus.publish({
       type: 'delivery.change_pending',
       payload: { listingId, sellerId, changeLogId: changeLog.id },

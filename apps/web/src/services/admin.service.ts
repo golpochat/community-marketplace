@@ -1,6 +1,7 @@
 import type {
   AdminDashboardStats,
   AdminNotificationLogEntry,
+  AdminQueueCounts,
   Category,
   Listing,
   ListingReviewContext,
@@ -91,6 +92,19 @@ const EMPTY_GOVERNANCE_OVERVIEW: SuperAdminPlatformOverview = {
 
 export type { SuperAdminPlatformOverview };
 
+const EMPTY_QUEUE_COUNTS: AdminQueueCounts = {
+  'sv-pending': 0,
+  'listings-moderation': 0,
+  'listings-title-reviews': 0,
+  'listings-price-reviews': 0,
+  'listings-delivery-reviews': 0,
+  'trust-reports': 0,
+  'trust-message-reports': 0,
+  'trust-disputes': 0,
+  'finance-payments': 0,
+  generatedAt: new Date(0).toISOString(),
+};
+
 export const adminService = {
   async getStats(role: AdminApiRole): Promise<AdminDashboardStats> {
     try {
@@ -98,6 +112,15 @@ export const adminService = {
       return response.data ?? EMPTY_STATS;
     } catch {
       return EMPTY_STATS;
+    }
+  },
+
+  async getQueueCounts(role: AdminApiRole): Promise<AdminQueueCounts> {
+    try {
+      const response = await apiClient<AdminQueueCounts>(adminApiPath(role, '/queue-counts'));
+      return response.data ?? EMPTY_QUEUE_COUNTS;
+    } catch {
+      return EMPTY_QUEUE_COUNTS;
     }
   },
 

@@ -50,7 +50,8 @@ function superAdminUsesAdminNamespace(path: string): boolean {
     path.startsWith('/outreach') ||
     path.startsWith('/disputes') ||
     path.startsWith('/fraud') ||
-    path.startsWith('/users')
+    path.startsWith('/users') ||
+    path.startsWith('/queue-counts')
   );
 }
 

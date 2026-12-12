@@ -1,6 +1,12 @@
 'use client';
 
-import { isPrivilegedSystemRole, PERMISSIONS, type PermissionCode, type RbacRole, type RoleCodeValue } from '@community-marketplace/types';
+import {
+  PERMISSIONS,
+  type AdminQueueCounts,
+  type PermissionCode,
+  type RbacRole,
+  type RoleCodeValue,
+} from '@community-marketplace/types';
 import {
   ADMIN_SIDEBAR,
   SUPER_ADMIN_SIDEBAR,
@@ -9,9 +15,41 @@ import {
 
 import { hasPermission } from '@/lib/permissions';
 
+const PARENT_QUEUE_CHILD_IDS: Record<string, Array<keyof AdminQueueCounts>> = {
+  'seller-verification': ['sv-pending'],
+  listings: [
+    'listings-moderation',
+    'listings-title-reviews',
+    'listings-price-reviews',
+    'listings-delivery-reviews',
+  ],
+  'trust-safety': ['trust-reports', 'trust-message-reports', 'trust-disputes'],
+  finance: ['finance-payments'],
+  /** Super-admin flat nav aliases */
+  disputes: ['trust-disputes'],
+};
+
+function badgeForId(
+  id: string,
+  counts: Partial<AdminQueueCounts> | null | undefined,
+): number | undefined {
+  if (!counts) return undefined;
+  const direct = counts[id as keyof AdminQueueCounts];
+  if (typeof direct === 'number' && direct > 0) return direct;
+
+  const childKeys = PARENT_QUEUE_CHILD_IDS[id];
+  if (!childKeys?.length) return undefined;
+  const total = childKeys.reduce((sum, key) => {
+    const value = counts[key];
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+  return total > 0 ? total : undefined;
+}
+
 export function filterSidebarItems(
   role: RoleCodeValue,
   permissions: PermissionCode[],
+  queueCounts?: Partial<AdminQueueCounts> | null,
 ): SidebarNavItem[] {
   const items = role === 'SUPER_ADMIN' ? SUPER_ADMIN_SIDEBAR : ADMIN_SIDEBAR;
 
@@ -22,18 +60,32 @@ export function filterSidebarItems(
       return hasPermission(permissions, role, item.permission);
     })
     .map((item) => {
-      if (!item.children?.length) return item;
-      const children = item.children.filter((child) => {
-        const required = child.permission ?? item.permission;
-        if (!required) return true;
-        return hasPermission(permissions, role, required);
-      });
+      if (!item.children?.length) {
+        return {
+          ...item,
+          badge: badgeForId(item.id, queueCounts),
+        };
+      }
+      const children = item.children
+        .filter((child) => {
+          const required = child.permission ?? item.permission;
+          if (!required) return true;
+          return hasPermission(permissions, role, required);
+        })
+        .map((child) => ({
+          ...child,
+          badge: badgeForId(child.id, queueCounts),
+        }));
       const firstChild = children[0];
+      const parentBadge =
+        badgeForId(item.id, queueCounts) ??
+        (children.reduce((sum, child) => sum + (child.badge ?? 0), 0) || undefined);
       return {
         ...item,
         // Keep parent click useful after RBAC trims children.
         href: firstChild?.href ?? item.href,
         children,
+        badge: parentBadge && parentBadge > 0 ? parentBadge : undefined,
       };
     })
     .filter((item) => {

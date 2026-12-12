@@ -49,6 +49,21 @@ export interface AdminDashboardStats {
   generatedAt: string;
 }
 
+/** Pending queue totals keyed by admin sidebar nav item ids. */
+export interface AdminQueueCounts {
+  'sv-pending': number;
+  'listings-moderation': number;
+  'listings-title-reviews': number;
+  'listings-price-reviews': number;
+  'listings-delivery-reviews': number;
+  'trust-reports': number;
+  'trust-message-reports': number;
+  'trust-disputes': number;
+  /** Pending refunds; shown on Finance → Payments. */
+  'finance-payments': number;
+  generatedAt: string;
+}
+
 export interface SuperAdminGovernanceMetrics {
   activeAdminCount: number;
   pendingInvitations: number;

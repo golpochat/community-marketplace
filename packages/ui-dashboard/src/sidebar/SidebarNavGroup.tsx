@@ -10,6 +10,7 @@ import { cn } from '@community-marketplace/ui';
 import type { SidebarLinkItem } from './sidebar-config';
 import { Icon } from '../ui/Icon';
 import { Tooltip } from '../ui/Tooltip';
+import { SidebarBadge } from './SidebarBadge';
 import { SidebarItem } from './SidebarItem';
 
 export interface SidebarNavGroupProps {
@@ -27,6 +28,8 @@ export function SidebarNavGroup({ item, collapsed = false, onNavigate }: Sidebar
   const children = item.children ?? [];
   const parentActive = children.some((child) => isChildActive(pathname, child.href));
   const [open, setOpen] = useState(parentActive);
+  const childBadgeTotal = children.reduce((sum, child) => sum + (child.badge ?? 0), 0);
+  const parentBadge = item.badge && item.badge > 0 ? item.badge : childBadgeTotal;
 
   useEffect(() => {
     if (parentActive) {
@@ -37,7 +40,7 @@ export function SidebarNavGroup({ item, collapsed = false, onNavigate }: Sidebar
   if (collapsed) {
     return (
       <SidebarItem
-        item={item}
+        item={{ ...item, badge: parentBadge > 0 ? parentBadge : undefined }}
         isActive={parentActive}
         collapsed={collapsed}
         onNavigate={onNavigate}
@@ -70,6 +73,7 @@ export function SidebarNavGroup({ item, collapsed = false, onNavigate }: Sidebar
           )}
         />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
+        <SidebarBadge count={parentBadge} />
         <ChevronDown
           className={cn(
             'h-4 w-4 shrink-0 opacity-60 transition-transform',
@@ -91,14 +95,15 @@ export function SidebarNavGroup({ item, collapsed = false, onNavigate }: Sidebar
                 href={child.href}
                 onClick={onNavigate}
                 className={cn(
-                  'block rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   childActive
                     ? 'bg-[hsl(var(--dashboard-sidebar-active))] text-[hsl(var(--dashboard-sidebar-fg))]'
                     : 'text-[hsl(var(--dashboard-sidebar-muted))] hover:bg-[hsl(var(--dashboard-sidebar-active)/0.7)] hover:text-[hsl(var(--dashboard-sidebar-fg))]',
                 )}
                 aria-current={childActive ? 'page' : undefined}
               >
-                {child.label}
+                <span className="min-w-0 flex-1 truncate">{child.label}</span>
+                <SidebarBadge count={child.badge} />
               </Link>
             );
           })}

@@ -19,6 +19,12 @@ export class AdminController {
     return this.adminService.getStats();
   }
 
+  /** Lightweight pending-queue badges for the admin sidebar. */
+  @Get('queue-counts')
+  getQueueCounts() {
+    return this.adminService.getQueueCounts();
+  }
+
   @Get('me')
   getMe(@CurrentUser() user: AuthenticatedUser) {
     return {

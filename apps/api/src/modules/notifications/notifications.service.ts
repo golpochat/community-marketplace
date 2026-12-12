@@ -15,6 +15,7 @@ import type {
   TemplatePreviewInput,
 } from '@community-marketplace/validation';
 
+import { PrismaService } from '../../database/prisma.service';
 import { NotificationDeliveryService } from './services/notification-delivery.service';
 import { NotificationDispatcherService } from './services/notification-dispatcher.service';
 import { NotificationPreferencesService } from './services/notification-preferences.service';
@@ -25,6 +26,7 @@ import { NotificationsCrudService } from './services/notifications-crud.service'
 @Injectable()
 export class NotificationsService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly crud: NotificationsCrudService,
     private readonly dispatcher: NotificationDispatcherService,
     private readonly preferences: NotificationPreferencesService,
@@ -63,6 +65,35 @@ export class NotificationsService {
 
   broadcast(input: BroadcastNotificationInput) {
     return this.dispatcher.broadcast(input);
+  }
+
+  /** In-app (+ channel prefs) ping for active ADMIN / SUPER_ADMIN operators. */
+  async notifyActiveAdmins(input: {
+    type: NotificationType;
+    title: string;
+    body: string;
+    actionUrl: string;
+  }): Promise<void> {
+    const admins = await this.prisma.user.findMany({
+      where: {
+        status: 'active',
+        primaryRole: { code: { in: ['ADMIN', 'SUPER_ADMIN'] } },
+      },
+      select: { id: true },
+      take: 50,
+    });
+
+    await Promise.all(
+      admins.map((admin) =>
+        this.send({
+          userId: admin.id,
+          type: input.type,
+          title: input.title,
+          body: input.body,
+          actionUrl: input.actionUrl,
+        }),
+      ),
+    );
   }
 
   findByUser(userId: string, page?: number, limit?: number, unreadOnly?: boolean) {

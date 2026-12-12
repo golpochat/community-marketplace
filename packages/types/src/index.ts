@@ -536,6 +536,7 @@ export type {
   SaleCloseChannelKpi,
   PlatformUsageSnapshot,
   AdminDashboardStats,
+  AdminQueueCounts,
   PlatformSettings,
   AdminMeResponse,
   SuperAdminGovernanceMetrics,

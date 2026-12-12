@@ -120,7 +120,8 @@ export const sendAdminNotificationSchema = z.object({
   type: z.string().min(1),
   title: z.string().min(1).max(200),
   body: z.string().min(1).max(2000),
-  actionUrl: z.string().url().optional(),
+  /** Absolute URL or in-app path (e.g. `/admin/title-reviews`). */
+  actionUrl: z.string().min(1).max(500).optional(),
 });
 
 export type NotificationInput = z.infer<typeof notificationSchema>;
