@@ -74,27 +74,11 @@ export function ListingPhotoPicker({
   blockedRef.current = disabled || atCapacity;
 
   useEffect(() => {
+    // capture= only opens the real camera on phones/tablets. On desktop it usually
+    // falls back to the file picker (Explorer), which duplicates "Choose photos".
     const coarse =
       window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-    if (coarse) {
-      setShowCamera(true);
-      return;
-    }
-    if (!navigator.mediaDevices?.enumerateDevices) return;
-    let cancelled = false;
-    void navigator.mediaDevices
-      .enumerateDevices()
-      .then((devices) => {
-        if (!cancelled) {
-          setShowCamera(devices.some((device) => device.kind === 'videoinput'));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setShowCamera(false);
-      });
-    return () => {
-      cancelled = true;
-    };
+    setShowCamera(coarse);
   }, []);
 
   useEffect(() => {
@@ -197,7 +181,11 @@ export function ListingPhotoPicker({
         </div>
         {showCamera && !atCapacity ? (
           <p className="mt-3 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Take a photo opens the camera. Each tap adds one picture, so tap again to add more.
+            Take a photo opens the camera on this device. Each tap adds one picture.
+          </p>
+        ) : !atCapacity ? (
+          <p className="mt-3 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+            On a computer, use Choose photos, drag and drop, or paste (Ctrl+V / ⌘V).
           </p>
         ) : null}
       </div>

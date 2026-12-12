@@ -15,9 +15,8 @@ import { SELLER_VERIFICATION_MESSAGES } from "@community-marketplace/types";
 import {
   COMMERCE_PUBLIC_COPY,
   formatCurrency,
-  formatListedAgo,
   formatLocationLabel,
-  formatUpdatedAgo,
+  formatRelativeTime,
   listingHasSale,
   resolveListingListedAt,
   type ListingSaleCloseChannel,
@@ -291,7 +290,7 @@ function SellerListingPriceLine({ listing }: { listing: Listing }) {
   const savings = Math.round((listing.originalPrice - listing.salePrice) * 100) / 100;
 
   return (
-    <span className="inline-flex items-baseline gap-x-2 whitespace-nowrap">
+    <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
       <span className="font-medium text-[hsl(var(--dashboard-main-fg))]">
         {formatCurrency(listing.salePrice, currency)}
       </span>
@@ -304,6 +303,59 @@ function SellerListingPriceLine({ listing }: { listing: Listing }) {
         </span>
       ) : null}
     </span>
+  );
+}
+
+/** Shared second-line meta for mobile cards and desktop table. */
+function SellerListingMetaLine({ listing }: { listing: Listing }) {
+  const listedAt = resolveListingListedAt(listing.createdAt, listing.activatedAt);
+  const age = formatRelativeTime(listedAt);
+  const views = listing.viewCount ?? 0;
+  const storeName = listing.store?.name?.trim();
+  const parts = [
+    storeName || null,
+    age,
+    `${views} ${views === 1 ? "view" : "views"}`,
+  ].filter(Boolean);
+
+  return (
+    <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+      {parts.join(" · ")}
+      {listing.store?.isPrimary ? (
+        <span className="ml-1 font-medium text-[hsl(var(--dashboard-sidebar-muted))]">
+          · primary
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+function SellerListingStatusBlock({
+  listing,
+  autoOpenFeedback,
+}: {
+  listing: Listing;
+  autoOpenFeedback?: boolean;
+}) {
+  const expiryNote =
+    (listing.status === "active" || listing.status === "paused") && listing.expiresAt
+      ? formatExpiresIn(listing.expiresAt)
+      : listing.status === "expired" && listing.expiresAt
+        ? formatExpiredAgo(listing.expiresAt)
+        : listing.status === "suspended_seller"
+          ? "Unavailable while your seller account is suspended."
+          : listing.status === "draft"
+            ? "Not visible to buyers yet"
+            : null;
+
+  return (
+    <div className="min-w-0 space-y-1">
+      <ListingStatusBadge status={listing.status} />
+      {expiryNote ? (
+        <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">{expiryNote}</p>
+      ) : null}
+      <ListingAdminFeedbackChip listing={listing} autoOpen={autoOpenFeedback} />
+    </div>
   );
 }
 
@@ -321,26 +373,6 @@ function SellerListingThumb({ listing }: { listing: Listing }) {
       />
     </div>
   );
-}
-
-/** Short meta line for cards — admin feedback uses ListingAdminFeedbackChip instead. */
-function listingAttentionNote(listing: Listing): string | null {
-  if (
-    (listing.status === "active" || listing.status === "paused") &&
-    listing.expiresAt
-  ) {
-    return formatExpiresIn(listing.expiresAt);
-  }
-  if (listing.status === "expired" && listing.expiresAt) {
-    return formatExpiredAgo(listing.expiresAt);
-  }
-  if (listing.status === "suspended_seller") {
-    return "Unavailable while your seller account is suspended.";
-  }
-  if (listing.status === "draft") {
-    return "Not visible to buyers yet";
-  }
-  return null;
 }
 
 function SellerListingsBucketChip({
@@ -890,79 +922,75 @@ export function SellerListingsPage() {
                     </p>
                   </div>
                   <ul className="space-y-3 lg:hidden">
-                    {section.rows.map((listing) => {
-                      const note = listingAttentionNote(listing);
-                      return (
-                        <li
-                          key={listing.id}
-                          className={cn(
-                            "rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] p-3",
-                            listingNeedsAttentionRowClass(listing.status),
-                          )}
-                        >
-                          <div className="flex gap-3">
-                            <Link
-                              href={buildListingPath(listing)}
-                              className="shrink-0"
-                              aria-label={`View listing: ${listing.title}`}
-                            >
-                              <SellerListingThumb listing={listing} />
-                            </Link>
-                            <div className="min-w-0 flex-1 space-y-1">
+                    {section.rows.map((listing) => (
+                      <li
+                        key={listing.id}
+                        className={cn(
+                          "rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] p-3",
+                          listingNeedsAttentionRowClass(listing.status),
+                        )}
+                      >
+                        <div className="flex gap-3">
+                          <Link
+                            href={buildListingPath(listing)}
+                            className="shrink-0"
+                            aria-label={`View listing: ${listing.title}`}
+                          >
+                            <SellerListingThumb listing={listing} />
+                          </Link>
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
                               <Link
                                 href={buildListingPath(listing)}
-                                className="block font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
+                                className="min-w-0 font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
                               >
                                 {listing.title}
                               </Link>
-                              <SellerListingPriceLine listing={listing} />
-                              <ListingStatusBadge status={listing.status} />
-                              <ListingAdminFeedbackChip
-                                listing={listing}
-                                autoOpen={
-                                  listing.id === autoOpenFeedbackListingId
-                                }
+                              <FeaturedBadge
+                                featuredUntil={listing.featuredUntil}
+                                isFeatured={listing.isFeatured}
                               />
-                              {note ? (
-                                <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                                  {note}
-                                </p>
-                              ) : null}
+                              <BoostedBadge boostedUntil={listing.boostedUntil} />
                             </div>
-                          </div>
-                          <div className="mt-3">
-                            <ListingSellerActions
-                              layout="icons"
+                            <SellerListingMetaLine listing={listing} />
+                            <SellerListingPriceLine listing={listing} />
+                            <SellerListingStatusBlock
                               listing={listing}
-                              actionId={actionId}
-                              onAction={(id, action) => void runAction(id, action)}
-                              listingActionsBlocked={sellerSuspended}
-                              listingActionsBlockedReason={sellerBlockMessage}
-                              duplicateBlocked={duplicateBlocked}
-                              duplicateBlockedReason={listingGateMessage}
-                              sellerVerified={isSellerVerified(
-                                sellerVerificationStatus?.sellerStatus,
-                              )}
-                              boostsEnabled={boostsEnabled}
-                              featuredEnabled={featuredEnabled}
+                              autoOpenFeedback={
+                                listing.id === autoOpenFeedbackListingId
+                              }
                             />
                           </div>
-                        </li>
-                      );
-                    })}
+                        </div>
+                        <div className="mt-3">
+                          <ListingSellerActions
+                            layout="icons"
+                            listing={listing}
+                            actionId={actionId}
+                            onAction={(id, action) => void runAction(id, action)}
+                            listingActionsBlocked={sellerSuspended}
+                            listingActionsBlockedReason={sellerBlockMessage}
+                            duplicateBlocked={duplicateBlocked}
+                            duplicateBlockedReason={listingGateMessage}
+                            sellerVerified={isSellerVerified(
+                              sellerVerificationStatus?.sellerStatus,
+                            )}
+                            boostsEnabled={boostsEnabled}
+                            featuredEnabled={featuredEnabled}
+                          />
+                        </div>
+                      </li>
+                    ))}
                   </ul>
-                  <div className="hidden w-full overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] lg:block">
-                    <table className="w-full min-w-[48rem] divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
+                  <div className="hidden w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] lg:block">
+                    <table className="w-full table-fixed divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
                       <thead>
                         <tr className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-left text-[hsl(var(--dashboard-main-fg))]">
-                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Photo</th>
-                          <th className="px-3 py-2 font-medium">Title</th>
-                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Storefront</th>
-                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Price</th>
-                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Status</th>
-                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Listed</th>
-                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Views</th>
-                          <th className="w-px whitespace-nowrap px-3 py-2 font-medium">Actions</th>
+                          <th className="w-16 px-3 py-2 font-medium">Photo</th>
+                          <th className="px-3 py-2 font-medium">Listing</th>
+                          <th className="w-28 px-3 py-2 font-medium">Price</th>
+                          <th className="w-36 px-3 py-2 font-medium">Status</th>
+                          <th className="w-40 px-3 py-2 font-medium">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))]">
@@ -971,7 +999,7 @@ export function SellerListingsPage() {
                             key={listing.id}
                             className={listingNeedsAttentionRowClass(listing.status)}
                           >
-                            <td className="w-px whitespace-nowrap px-3 py-2">
+                            <td className="px-3 py-2 align-top">
                               <Link
                                 href={buildListingPath(listing)}
                                 className="inline-flex"
@@ -980,16 +1008,16 @@ export function SellerListingsPage() {
                                 <SellerListingThumb listing={listing} />
                               </Link>
                             </td>
-                            <td className="px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
-                              <div className="flex flex-wrap items-center gap-2">
+                            <td className="px-3 py-2 align-top">
+                              <div className="flex min-w-0 flex-wrap items-center gap-2">
                                 <Link
                                   href={buildListingPath(listing)}
-                                  className="min-w-0 text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
+                                  className="min-w-0 font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
                                 >
                                   <TruncatedText
                                     text={listing.title}
-                                    maxLength={160}
-                                    className="max-w-none"
+                                    maxLength={80}
+                                    className="max-w-full"
                                   />
                                 </Link>
                                 <FeaturedBadge
@@ -998,75 +1026,22 @@ export function SellerListingsPage() {
                                 />
                                 <BoostedBadge boostedUntil={listing.boostedUntil} />
                               </div>
-                              {listing.status === "draft" ? (
-                                <p className="mt-1 text-xs font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
-                                  Not visible to buyers yet
-                                </p>
-                              ) : null}
+                              <div className="mt-1">
+                                <SellerListingMetaLine listing={listing} />
+                              </div>
                             </td>
-                            <td className="w-px whitespace-nowrap px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                              {listing.store?.id ? (
-                                <Link
-                                  href={`${WEB_APP_ROUTES.accountStorefront}?storeId=${listing.store.id}`}
-                                  className="font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
-                                >
-                                  {listing.store.name}
-                                  {listing.store.isPrimary ? (
-                                    <span className="ml-1 text-xs font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
-                                      primary
-                                    </span>
-                                  ) : null}
-                                </Link>
-                              ) : (
-                                <span className="text-[hsl(var(--dashboard-sidebar-muted))]">
-                                  —
-                                </span>
-                              )}
-                            </td>
-                            <td className="w-px whitespace-nowrap px-3 py-2">
+                            <td className="px-3 py-2 align-top">
                               <SellerListingPriceLine listing={listing} />
                             </td>
-                            <td className="w-px px-3 py-2">
-                              <div className="flex items-center gap-2 whitespace-nowrap">
-                                <ListingStatusBadge status={listing.status} />
-                                {(listing.status === "active" ||
-                                  listing.status === "paused") &&
-                                listing.expiresAt ? (
-                                  <span className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                                    {formatExpiresIn(listing.expiresAt)}
-                                  </span>
-                                ) : null}
-                                {listing.status === "expired" && listing.expiresAt ? (
-                                  <span className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                                    {formatExpiredAgo(listing.expiresAt)}
-                                  </span>
-                                ) : null}
-                                {listing.status === "suspended_seller" ? (
-                                  <span className="text-xs text-destructive">
-                                    Seller suspended
-                                  </span>
-                                ) : null}
-                              </div>
-                              <ListingAdminFeedbackChip
+                            <td className="px-3 py-2 align-top">
+                              <SellerListingStatusBlock
                                 listing={listing}
-                                autoOpen={
+                                autoOpenFeedback={
                                   listing.id === autoOpenFeedbackListingId
                                 }
                               />
                             </td>
-                            <td className="w-px whitespace-nowrap px-3 py-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                              {formatListedAgo(
-                                resolveListingListedAt(
-                                  listing.createdAt,
-                                  listing.activatedAt,
-                                ),
-                              )}
-                              <span> · {formatUpdatedAgo(listing.updatedAt)}</span>
-                            </td>
-                            <td className="w-px whitespace-nowrap px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                              {listing.viewCount}
-                            </td>
-                            <td className="w-px whitespace-nowrap px-3 py-2">
+                            <td className="px-3 py-2 align-top">
                               <ListingSellerActions
                                 listing={listing}
                                 actionId={actionId}
