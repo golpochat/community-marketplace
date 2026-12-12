@@ -16,13 +16,14 @@ import {
   couponCodePayload,
 } from '@/components/monetization/coupon-code-field';
 import { IrelandCountySelect } from '@/components/seller/ireland-location-fields';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { matchIrelandCounty } from '@/lib/ireland-locations';
 import { userFacingErrorMessage } from '@/lib/user-facing-error';
 import { sellerService } from '@/services/marketplace.service';
 import { monetizationService } from '@/services/monetization.service';
 
 const TEXTAREA_CLASSES =
-  'flex min-h-[5rem] w-full resize-y rounded-md border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))] placeholder:text-[hsl(var(--dashboard-sidebar-muted))] focus:border-[hsl(var(--dashboard-accent))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--dashboard-accent))]';
+  'flex min-h-[5rem] w-full resize-y rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))] placeholder:text-[hsl(var(--dashboard-sidebar-muted))] focus:border-[hsl(var(--dashboard-accent))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--dashboard-accent))]';
 
 type WizardStep = 'unlock' | 'create';
 
@@ -179,12 +180,14 @@ export function AddStorefrontWizard({
   const stepLabel = showUnlock ? 'Step 1 of 2' : needsUnlock ? 'Step 2 of 2' : 'New storefront';
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/40">
+    <DismissibleOverlay open={open} onClose={onClose}>
       <div
         role="dialog"
         aria-modal
         aria-labelledby="add-storefront-wizard-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg"
+        className={dashboardModalPanelClass(
+          'max-h-[90vh] overflow-y-auto pb-[max(1.5rem,env(safe-area-inset-bottom))]',
+        )}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -253,11 +256,11 @@ export function AddStorefrontWizard({
               catalog &&
               eligibleOptions.length > 0 && (
                 <>
-                  <ul className="space-y-3">
+                  <ul className="space-y-2">
                     {eligibleOptions.map((option) => (
                       <li
                         key={option.sku}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-4 py-3"
+                        className="flex flex-wrap items-center justify-between gap-3 border-b border-[hsl(var(--dashboard-sidebar-border))] py-3 last:border-b-0"
                       >
                         <div>
                           <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
@@ -269,16 +272,15 @@ export function AddStorefrontWizard({
                             {catalog.storeSlotLimit + option.slotsGranted === 1 ? '' : 's'}
                           </p>
                         </div>
-                        <button
+                        <Button
                           type="button"
                           disabled={checkoutLoading && selectedSku === option.sku}
                           onClick={() => void startCheckout(option.sku)}
-                          className="rounded-lg bg-[hsl(var(--dashboard-accent))] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
                         >
                           {checkoutLoading && selectedSku === option.sku
                             ? 'Starting…'
                             : `€${option.price.toFixed(2)}`}
-                        </button>
+                        </Button>
                       </li>
                     ))}
                   </ul>

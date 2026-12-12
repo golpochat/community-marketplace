@@ -17,7 +17,7 @@ import {
   Tooltip,
 } from '@community-marketplace/ui-dashboard';
 
-import { useAppFeedback } from '@community-marketplace/ui';
+import { Select, useAppFeedback } from '@community-marketplace/ui';
 import { DashboardFilteredEmptyState } from '@/components/dashboard/dashboard-filtered-empty-state';
 import { ConfirmDialog } from '@/components/admin/seller-verification/confirm-dialog';
 import { ForceReverifyModal } from '@/components/admin/seller-verification/force-reverify-modal';
@@ -451,17 +451,19 @@ export function AdminSellerVerificationPage({
           <div className="mb-4 flex items-center justify-between gap-3 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
             <label className="flex items-center gap-2">
               Rows per page
-              <select
+              <Select
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="rounded-md border border-[hsl(var(--dashboard-sidebar-border))] px-2 py-1"
+                density="compact"
+                className="w-auto min-w-[5rem]"
+                aria-label="Rows per page"
               >
                 <option value={10}>10</option>
                 <option value={20}>20</option>
-              </select>
+              </Select>
             </label>
             <button
               type="button"

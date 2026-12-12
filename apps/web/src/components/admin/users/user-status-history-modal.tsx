@@ -1,6 +1,5 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type { UserAuditLog } from '@community-marketplace/types';
@@ -10,6 +9,8 @@ import {
   formatDateTime,
 } from '@community-marketplace/utils';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { adminService, type AdminServiceRole } from '@/services/admin.service';
 
 const STATUS_EVENT_TYPES = new Set([
@@ -70,8 +71,12 @@ export function UserStatusHistoryModal({
   if (!open) return null;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+      <div
+        className={dashboardModalPanelClass(
+          'flex max-h-[90vh] flex-col overflow-hidden p-0',
+        )}
+      >
         <div className="flex items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <div>
             <h3

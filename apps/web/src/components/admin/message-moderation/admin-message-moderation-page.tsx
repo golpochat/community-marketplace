@@ -257,7 +257,7 @@ export function AdminMessageModerationPage({
           role="dialog"
           aria-modal="true"
         >
-          <div className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+          <div className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-xl border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] shadow-lg">
             <div className="flex items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] px-4 py-3">
               <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Conversation history</h3>
               <button

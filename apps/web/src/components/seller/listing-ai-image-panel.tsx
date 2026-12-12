@@ -14,7 +14,7 @@ import {
   type AiMarketingQuotaSummary,
   type ListingImage,
 } from "@community-marketplace/types";
-import { Button } from "@community-marketplace/ui";
+import { Button, Select } from "@community-marketplace/ui";
 
 import { ApiClientError } from "@/lib/api-client";
 import { resolveListingImageSrc } from "@/lib/listing-image-url";
@@ -193,15 +193,17 @@ export function ListingAiImagePanel({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <label className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+        <label className="flex items-center gap-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
           Banner size
-          <select
-            className="ml-2 rounded-md border border-[hsl(var(--dashboard-sidebar-border))] bg-transparent px-2 py-1 text-xs"
+          <Select
+            density="compact"
+            className="w-auto min-w-[9rem]"
             value={bannerFormat}
             onChange={(e) =>
               setBannerFormat(e.target.value as AiBannerFormat)
             }
             disabled={disabled}
+            aria-label="Banner size"
           >
             {(Object.keys(AI_BANNER_FORMAT_LABELS) as AiBannerFormat[]).map(
               (format) => (
@@ -210,17 +212,19 @@ export function ListingAiImagePanel({
                 </option>
               ),
             )}
-          </select>
+          </Select>
         </label>
-        <label className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+        <label className="flex items-center gap-2 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
           Template
-          <select
-            className="ml-2 rounded-md border border-[hsl(var(--dashboard-sidebar-border))] bg-transparent px-2 py-1 text-xs"
+          <Select
+            density="compact"
+            className="w-auto min-w-[9rem]"
             value={bannerTemplate}
             onChange={(e) =>
               setBannerTemplate(e.target.value as AiBannerTemplate)
             }
             disabled={disabled}
+            aria-label="Banner template"
           >
             {(
               Object.keys(AI_BANNER_TEMPLATE_LABELS) as AiBannerTemplate[]
@@ -229,7 +233,7 @@ export function ListingAiImagePanel({
                 {AI_BANNER_TEMPLATE_LABELS[template]}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-1.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
           <input

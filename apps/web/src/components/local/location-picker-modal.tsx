@@ -45,7 +45,7 @@ export function LocationPickerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="location-picker-title"
-        className="rounded-xl border border-border bg-card p-6 text-card-foreground shadow-brand-lg"
+        className="rounded-xl border border-border bg-card p-6 text-card-foreground shadow-lg"
       >
         <div className="flex items-start justify-between gap-3">
           <div>

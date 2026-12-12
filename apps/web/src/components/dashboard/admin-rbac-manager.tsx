@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { RBAC_PERMISSION_SCOPES, RBAC_ROLE_TEMPLATES } from '@community-marketplace/types';
-import { Button, Input, Label, useAppFeedback } from '@community-marketplace/ui';
+import { Button, Input, Label, Select, useAppFeedback } from '@community-marketplace/ui';
 import { Card, IconActionButton, IconActionGroup } from '@community-marketplace/ui-dashboard';
 
 import { DataTable } from '@/components/dashboard/async-resource';
@@ -179,9 +179,9 @@ function RbacRolesPanel({
             </div>
             <div className="md:col-span-2">
               <Label htmlFor="rbac-new-template">Template</Label>
-              <select
+              <Select
                 id="rbac-new-template"
-                className="mt-1 w-full rounded-md border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-3 py-2 text-sm"
+                className="mt-1 w-full"
                 value={newTemplate}
                 onChange={(e) =>
                   onNewTemplateChange(e.target.value as CreateAdminRoleInput['template'])
@@ -192,7 +192,7 @@ function RbacRolesPanel({
                     {template.label}
                   </option>
                 ))}
-              </select>
+              </Select>
               <p className="mt-1 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
                 {RBAC_ROLE_TEMPLATES.find((t) => t.id === newTemplate)?.description}
               </p>
@@ -520,9 +520,10 @@ export function AdminRbacManager({ role }: AdminRbacManagerProps) {
                   <label className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]" htmlFor="rbac-role-select">
                     Role
                   </label>
-                  <select
+                  <Select
                     id="rbac-role-select"
-                    className="rounded-md border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-3 py-2 text-sm"
+                    density="compact"
+                    className="w-auto min-w-[12rem]"
                     value={selectedRoleId ?? ''}
                     onChange={(e) => setSelectedRoleId(e.target.value || null)}
                   >
@@ -532,7 +533,7 @@ export function AdminRbacManager({ role }: AdminRbacManagerProps) {
                         {item.name} ({item.code})
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 {selectedRole ? (
                   <div className="flex flex-wrap gap-2">

@@ -1,7 +1,11 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
+
+import { Select } from '@community-marketplace/ui';
+
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 
 const REASON_OPTIONS = [
   'Policy violation',
@@ -80,8 +84,8 @@ export function UserModerationModal({
     : 'rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50';
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
-      <div className="w-full max-w-lg rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+      <div className={dashboardModalPanelClass()}>
         <h3 id="user-moderation-title" className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
           {title} — {label}
         </h3>
@@ -97,18 +101,18 @@ export function UserModerationModal({
             <label htmlFor="user-mod-reason-type" className="mb-1 block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
               Reason
             </label>
-            <select
+            <Select
               id="user-mod-reason-type"
               value={reasonType}
               onChange={(e) => setReasonType(e.target.value)}
-              className="w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))] focus:border-[hsl(var(--dashboard-accent))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--dashboard-accent))]"
+              className="w-full"
             >
               {REASON_OPTIONS.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
@@ -130,16 +134,16 @@ export function UserModerationModal({
               <label htmlFor="user-mod-ban-duration" className="mb-1 block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
                 Ban duration
               </label>
-              <select
+              <Select
                 id="user-mod-ban-duration"
                 value={banDuration}
                 onChange={(e) => setBanDuration(e.target.value as BanDuration)}
-                className="w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))] focus:border-[hsl(var(--dashboard-accent))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--dashboard-accent))]"
+                className="w-full"
               >
                 <option value="permanent">Permanent</option>
                 <option value="7_days">Temporary — 7 days</option>
                 <option value="30_days">Temporary — 30 days</option>
-              </select>
+              </Select>
             </div>
           )}
         </div>

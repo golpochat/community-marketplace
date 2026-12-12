@@ -8,6 +8,8 @@ import {
   type VerificationDeepLinkStep,
 } from '@community-marketplace/types';
 
+import { Select } from '@community-marketplace/ui';
+
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 
 interface RejectVerificationModalProps {
@@ -54,13 +56,12 @@ export function RejectVerificationModal({
       open={open}
       onClose={onClose}
       className="z-[80]"
-      scrimClassName="bg-black/50"
       panelClassName="max-w-lg"
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full rounded-xl border border-border bg-card p-6 shadow-xl"
+        className="w-full rounded-xl border border-border bg-card p-6 shadow-lg"
       >
         <h3 className="text-lg font-semibold text-foreground">{heading}</h3>
         <div className="mt-4 space-y-4">
@@ -90,18 +91,18 @@ export function RejectVerificationModal({
             <label htmlFor="reject-target-step" className="mb-1 block text-sm font-medium text-foreground">
               Send seller to step
             </label>
-            <select
+            <Select
               id="reject-target-step"
               value={targetStep}
               onChange={(e) => setTargetStep(e.target.value as VerificationDeepLinkStep | '')}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              className="w-full"
             >
               {VERIFICATION_DEEP_LINK_STEPS.map((step) => (
                 <option key={step} value={step}>
                   {VERIFICATION_DEEP_LINK_STEP_LABELS[step]}
                 </option>
               ))}
-            </select>
+            </Select>
             <p className="mt-1 text-xs text-muted-foreground">
               Their notification will open this verification step directly.
             </p>

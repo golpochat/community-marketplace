@@ -14,7 +14,7 @@ import type {
 } from '@community-marketplace/types';
 import { formatCurrency } from '@community-marketplace/utils';
 import { DashboardCard, PageHeader } from '@community-marketplace/ui-dashboard';
-import { Dialog, useAppFeedback } from '@community-marketplace/ui';
+import { Dialog, Select, useAppFeedback } from '@community-marketplace/ui';
 
 import { StripeCheckoutPanel } from '@/components/payments/stripe-checkout-form';
 import { BoostCheckoutPanel } from '@/components/payments/boost-checkout-panel';
@@ -506,20 +506,20 @@ function BuyerPurchasesContent() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="text-sm text-[hsl(var(--dashboard-main-fg))]">
             Month
-            <select
+            <Select
               value={statementPeriod.month}
               onChange={(e) => {
                 setStatementIntent(null);
                 setStatementPeriod((current) => ({ ...current, month: Number(e.target.value) }));
               }}
-              className="mt-1 block w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-card px-3 py-2 text-sm"
+              className="mt-1 w-full"
             >
               {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
                 <option key={month} value={month}>
                   {new Date(2000, month - 1, 1).toLocaleString('en-IE', { month: 'long' })}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="text-sm text-[hsl(var(--dashboard-main-fg))]">
             Year

@@ -3,7 +3,7 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { cn } from '@community-marketplace/ui';
+import { cn, MODAL_SCRIM_CLASS } from '@community-marketplace/ui';
 
 import {
   dismissOverlayFocus,
@@ -17,6 +17,7 @@ interface DismissibleOverlayProps {
   /** When false, backdrop / Escape do not close (hard gate). */
   dismissible?: boolean;
   className?: string;
+  /** Defaults to shared modal scrim (`bg-black/50`). */
   scrimClassName?: string;
   panelClassName?: string;
   /** Accessible name for the backdrop close control. */
@@ -60,7 +61,7 @@ export function DismissibleOverlay({
   children,
   dismissible = true,
   className,
-  scrimClassName = 'bg-black/40',
+  scrimClassName = MODAL_SCRIM_CLASS,
   panelClassName,
   closeLabel = 'Close dialog',
 }: DismissibleOverlayProps) {

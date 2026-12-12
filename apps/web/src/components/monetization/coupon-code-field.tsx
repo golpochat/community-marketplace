@@ -1,5 +1,7 @@
 'use client';
 
+import { Input } from '@community-marketplace/ui';
+
 interface CouponCodeFieldProps {
   value: string;
   onChange: (value: string) => void;
@@ -18,7 +20,7 @@ export function CouponCodeField({
     <label className="block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]" htmlFor={id}>
       Have a coupon?{' '}
       <span className="font-normal text-[hsl(var(--dashboard-sidebar-muted))]">(optional)</span>
-      <input
+      <Input
         id={id}
         type="text"
         autoComplete="off"
@@ -27,7 +29,7 @@ export function CouponCodeField({
         value={value}
         onChange={(e) => onChange(e.target.value.toUpperCase())}
         placeholder="e.g. PILOT20"
-        className="mt-1.5 w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-main-bg))] px-3 py-2 text-sm uppercase tracking-wide text-[hsl(var(--dashboard-main-fg))] disabled:opacity-60"
+        className="mt-1.5 uppercase tracking-wide"
       />
       <span className="mt-1 block text-xs font-normal text-[hsl(var(--dashboard-sidebar-muted))]">
         Optional — applied when you pay. Does not change the seller service fee on card sales.

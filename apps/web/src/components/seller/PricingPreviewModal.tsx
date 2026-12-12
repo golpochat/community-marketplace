@@ -1,6 +1,5 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type { PricingPreview } from '@community-marketplace/types';
@@ -10,6 +9,8 @@ import { formatCurrency } from '@community-marketplace/utils';
 import { ListingPriceDisplay } from '@/components/listings/listing-price-display';
 import { SaleBadgeOverlay } from '@/components/listings/sale-badge-overlay';
 import { ListingMediaImage } from '@/components/listings/listing-media-image';
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 
 interface PricingPreviewModalProps {
   open: boolean;
@@ -57,9 +58,9 @@ export function PricingPreviewModal({
   const showDraftCover = Boolean(draftCoverUrl);
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/50">
+    <DismissibleOverlay open={open} onClose={onClose}>
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl"
+        className={dashboardModalPanelClass('max-h-[90vh] overflow-y-auto')}
         role="dialog"
         aria-modal="true"
         aria-labelledby="pricing-preview-title"

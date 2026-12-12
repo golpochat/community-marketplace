@@ -1,7 +1,11 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useState } from 'react';
+
+import { Select } from '@community-marketplace/ui';
+
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 
 interface SuspendSellerModalProps {
   open: boolean;
@@ -37,26 +41,26 @@ export function SuspendSellerModal({
   const reason = [reasonType, reasonDetail.trim()].filter(Boolean).join(': ');
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]" scrimClassName="bg-black/50">
-      <div className="w-full max-w-lg rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]">
+      <div className={dashboardModalPanelClass()}>
         <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Suspend Seller – {sellerName}</h3>
         <div className="mt-4 space-y-4">
           <div>
             <label htmlFor="suspend-reason-type" className="mb-1 block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
               Reason for suspension
             </label>
-            <select
+            <Select
               id="suspend-reason-type"
               value={reasonType}
               onChange={(e) => setReasonType(e.target.value)}
-              className="w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm"
+              className="w-full"
             >
               {REASON_OPTIONS.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label htmlFor="suspend-reason-detail" className="mb-1 block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
@@ -74,19 +78,19 @@ export function SuspendSellerModal({
             <label htmlFor="suspend-duration" className="mb-1 block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
               Duration (optional)
             </label>
-            <select
+            <Select
               id="suspend-duration"
               value={duration}
               onChange={(e) =>
                 setDuration(e.target.value as '7_days' | '30_days' | 'permanent' | '')
               }
-              className="w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm"
+              className="w-full"
             >
               <option value="">No fixed duration</option>
               <option value="7_days">7 days</option>
               <option value="30_days">30 days</option>
               <option value="permanent">Permanent</option>
-            </select>
+            </Select>
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-3">

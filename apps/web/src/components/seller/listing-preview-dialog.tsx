@@ -11,6 +11,7 @@ import { ListingPriceDisplay } from '@/components/listings/listing-price-display
 import { SaleBadgeOverlay } from '@/components/listings/sale-badge-overlay';
 import { ListingMediaImage } from '@/components/listings/listing-media-image';
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { formatDeliveryOptionSummary } from '@/lib/delivery-display';
 import type { ListingFormData } from '@/components/seller/listing-form';
 import { ExistingListingPhotos } from '@/components/seller/listing-image-previews';
@@ -76,14 +77,15 @@ export function ListingPreviewDialog({
     <DismissibleOverlay
       open={open}
       onClose={onClose}
-      scrimClassName="bg-black/50"
       panelClassName="max-w-3xl"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="listing-preview-title"
-        className="max-h-[90vh] w-full overflow-y-auto rounded-xl border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] text-[hsl(var(--dashboard-main-fg))] shadow-xl"
+        className={dashboardModalPanelClass(
+          'max-h-[90vh] max-w-3xl overflow-y-auto p-0 text-[hsl(var(--dashboard-main-fg))]',
+        )}
       >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

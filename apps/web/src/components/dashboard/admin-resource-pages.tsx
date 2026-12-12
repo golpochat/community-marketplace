@@ -13,7 +13,7 @@ import {
   TruncatedText,
 } from '@community-marketplace/ui-dashboard';
 
-import { Dialog, useAppFeedback } from '@community-marketplace/ui';
+import { Dialog, Select, useAppFeedback } from '@community-marketplace/ui';
 
 import { ReasonPromptDialog } from '@/components/shared/reason-prompt-dialog';
 import {
@@ -288,37 +288,39 @@ export function AdminUsersPage({ role }: { role: AdminServiceRole }) {
               className="min-w-[220px] flex-1 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
               aria-label="Search users"
             />
-            <select
+            <Select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value as UserStatusFilter);
                 setPage(1);
               }}
-              className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+              density="compact"
+              className="w-auto min-w-[9rem]"
               aria-label="Filter users by status"
             >
               <option value="">All statuses</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
               <option value="suspended">Suspended</option>
-            </select>
+            </Select>
           </div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
             <label className="flex items-center gap-2">
               Rows per page
-              <select
+              <Select
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="rounded-md border border-[hsl(var(--dashboard-sidebar-border))] px-2 py-1 text-[hsl(var(--dashboard-main-fg))]"
+                density="compact"
+                className="w-auto min-w-[5rem]"
                 aria-label="Rows per page"
               >
                 <option value={10}>10</option>
                 <option value={20}>20</option>
                 <option value={50}>50</option>
-              </select>
+              </Select>
             </label>
             {(searchQuery || statusFilter) && (
               <DashboardClearFiltersButton onClick={clearUserFilters} />
@@ -665,13 +667,14 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
             className="min-w-[220px] flex-1 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
             aria-label="Search listings"
           />
-          <select
+          <Select
             value={categoryFilter}
             onChange={(e) => {
               setCategoryFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+            density="compact"
+            className="w-auto min-w-[10rem]"
             aria-label="Filter listings by category"
           >
             <option value="">All categories</option>
@@ -680,7 +683,7 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
                 {category.name}
               </option>
             ))}
-          </select>
+          </Select>
           <input
             type="text"
             value={sellerFilter}
@@ -692,13 +695,14 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
             className="min-w-[180px] rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
             aria-label="Filter listings by seller ID"
           />
-          <select
+          <Select
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value as ListingStatus | '');
               setPage(1);
             }}
-            className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+            density="compact"
+            className="w-auto min-w-[9rem]"
             aria-label="Filter listings by status"
           >
             <option value="">All statuses</option>
@@ -711,7 +715,7 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
             <option value="ended">Ended</option>
             <option value="removed">Removed</option>
             <option value="rejected">Rejected</option>
-          </select>
+          </Select>
           {hasActiveFilters ? (
             <DashboardClearFiltersButton onClick={clearListingFilters} />
           ) : null}

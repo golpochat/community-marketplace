@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import type { EmailPlatformSettings, EmailProviderId, EmailSystemStatus } from '@community-marketplace/types';
-import { cn, useAppFeedback } from '@community-marketplace/ui';
+import { cn, Select, useAppFeedback } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
 import { emailAdminService } from '@/services/email-admin.service';
@@ -229,17 +229,17 @@ export function AdminEmailSettingsCard() {
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium">Primary provider</label>
-            <select
+            <Select
               value={draft.emailProvider}
               onChange={(e) => updateDraft('emailProvider', e.target.value as EmailProviderId)}
-              className="w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm"
+              className="w-full"
             >
               {providerOptions.map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
             {!status.activeProviderConfigured && draft.emailProvider !== 'stub' && (
               <p className="mt-1 text-xs text-amber-700">
                 Selected provider is not configured in API .env — emails will stub or use fallback.

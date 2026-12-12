@@ -1,6 +1,5 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type {
@@ -9,7 +8,11 @@ import type {
   MonetizationProductStatus,
   MonetizationProductType,
 } from '@community-marketplace/types';
+import { Select } from '@community-marketplace/ui';
 import type { MonetizationProductUpsertInput } from '@community-marketplace/validation';
+
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 
 interface ProductFormState {
   code: string;
@@ -193,8 +196,8 @@ export function AdminMonetizationProductModal({
   const labelClass = 'mb-1 block text-sm font-medium text-[hsl(var(--dashboard-main-fg))]';
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+      <div className={dashboardModalPanelClass('max-h-[90vh] overflow-y-auto p-0')}>
         <div className="flex items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
             {isEdit ? 'Edit product' : 'Add product'}
@@ -219,17 +222,17 @@ export function AdminMonetizationProductModal({
 
           <label className="block text-sm">
             <span className={labelClass}>Product type</span>
-            <select
+            <Select
               value={form.type}
               onChange={(e) =>
                 updateForm({ type: e.target.value as MonetizationProductType })
               }
               disabled={isEdit}
-              className={inputClass}
+              className="w-full"
             >
               <option value="listing_boost">Listing boost</option>
               <option value="featured_slot">Featured slot</option>
-            </select>
+            </Select>
           </label>
 
           <label className="block text-sm">
@@ -296,16 +299,16 @@ export function AdminMonetizationProductModal({
             <>
               <label className="block text-sm">
                 <span className={labelClass}>Package type</span>
-                <select
+                <Select
                   value={form.packageType}
                   onChange={(e) =>
                     updateForm({ packageType: e.target.value as BoostPackageType })
                   }
-                  className={inputClass}
+                  className="w-full"
                 >
                   <option value="PAID_7D">PAID_7D (7 days)</option>
                   <option value="PAID_30D">PAID_30D (30 days)</option>
-                </select>
+                </Select>
               </label>
               <label className="block text-sm">
                 <span className={labelClass}>Duration (days)</span>
@@ -325,14 +328,14 @@ export function AdminMonetizationProductModal({
             <>
               <label className="block text-sm">
                 <span className={labelClass}>Placement</span>
-                <select
+                <Select
                   value={form.placement}
                   onChange={(e) => updateForm({ placement: e.target.value })}
-                  className={inputClass}
+                  className="w-full"
                 >
                   <option value="homepage">Homepage</option>
                   <option value="category">Category</option>
-                </select>
+                </Select>
               </label>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm">
@@ -364,17 +367,17 @@ export function AdminMonetizationProductModal({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">
               <span className={labelClass}>Status</span>
-              <select
+              <Select
                 value={form.status}
                 onChange={(e) =>
                   updateForm({ status: e.target.value as MonetizationProductStatus })
                 }
-                className={inputClass}
+                className="w-full"
               >
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
                 <option value="archived">Archived</option>
-              </select>
+              </Select>
             </label>
             <label className="block text-sm">
               <span className={labelClass}>Sort order</span>

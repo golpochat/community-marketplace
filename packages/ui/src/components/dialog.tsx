@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 
+import { MODAL_PANEL_CLASS, MODAL_SCRIM_CLASS } from '../lib/modal-chrome';
 import { cn } from '../lib/utils';
 import { Button } from './button';
 
@@ -71,7 +72,7 @@ export function Dialog({
     <div className={cn('fixed inset-0 flex items-center justify-center p-4', layerClass)}>
       <button
         type="button"
-        className="absolute inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity duration-200"
+        className={cn('absolute inset-0 transition-opacity duration-200', MODAL_SCRIM_CLASS)}
         aria-label="Close dialog"
         onClick={() => {
           const active = document.activeElement;
@@ -83,10 +84,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={cn(
-          'relative z-10 w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-lg',
-          'animate-in fade-in zoom-in-95 duration-200',
-        )}
+        className={cn(MODAL_PANEL_CLASS, 'animate-in fade-in zoom-in-95 duration-200')}
         onMouseDown={(event) => {
           const target = event.target as HTMLElement | null;
           if (!target) return;

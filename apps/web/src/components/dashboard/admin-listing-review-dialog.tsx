@@ -8,11 +8,12 @@ import {
   LISTING_DEEP_LINK_STEPS,
 } from '@community-marketplace/types';
 import { formatCurrency } from '@community-marketplace/utils';
-import { Button } from '@community-marketplace/ui';
+import { Button, Select } from '@community-marketplace/ui';
 
 import { Gallery } from '@/components/listings/gallery';
 import { ListingReviewThread } from '@/components/dashboard/listing-review-thread';
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { adminService, type AdminServiceRole } from '@/services/admin.service';
 import { useAuth } from '@/hooks/use-auth';
 
@@ -124,14 +125,15 @@ export function AdminListingReviewDialog({
     <DismissibleOverlay
       open={open}
       onClose={onClose}
-      scrimClassName="bg-black/50"
       panelClassName="max-w-4xl"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-listing-review-title"
-        className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl"
+        className={dashboardModalPanelClass(
+          'flex max-h-[92vh] max-w-4xl flex-col overflow-hidden p-0',
+        )}
       >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <div className="flex items-start justify-between gap-4">
@@ -238,17 +240,17 @@ export function AdminListingReviewDialog({
                   />
                   <label className="mt-3 block text-sm font-medium text-amber-900">
                     Send seller to step
-                    <select
+                    <Select
                       value={targetStep}
                       onChange={(e) => setTargetStep(e.target.value as ListingDeepLinkStep | '')}
-                      className="mt-1 w-full rounded-lg border border-amber-200 bg-[hsl(var(--dashboard-topbar-bg))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+                      className="mt-1 w-full"
                     >
                       {LISTING_DEEP_LINK_STEPS.map((step) => (
                         <option key={step} value={step}>
                           {LISTING_DEEP_LINK_STEP_LABELS[step]}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                   <Button
                     type="button"

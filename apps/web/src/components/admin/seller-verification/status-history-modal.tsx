@@ -1,12 +1,13 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type { SellerStatusHistoryEntry } from '@community-marketplace/types';
 import { compactUuid, formatDateTime } from '@community-marketplace/utils';
 
 import { SellerStatusBadge } from '@/components/admin/seller-verification/seller-status-badge';
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import {
   adminSellerVerificationService,
   type AdminServiceRole,
@@ -60,8 +61,12 @@ export function StatusHistoryModal({
   if (!open) return null;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]" scrimClassName="bg-black/50">
-      <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]">
+      <div
+        className={dashboardModalPanelClass(
+          'flex max-h-[85vh] max-w-3xl flex-col overflow-hidden p-0',
+        )}
+      >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
             Seller Status History – {sellerName ?? 'Seller'}

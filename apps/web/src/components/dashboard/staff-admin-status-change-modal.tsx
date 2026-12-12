@@ -3,7 +3,7 @@
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@community-marketplace/ui';
+import { Button, Select } from '@community-marketplace/ui';
 import {
   STAFF_STATUS_CHANGE_REASONS,
   STAFF_STATUS_CHANGE_REASON_LABELS,
@@ -11,6 +11,7 @@ import {
 } from '@community-marketplace/types';
 
 import { staffAdminFieldClassName } from '@/components/dashboard/staff-admin-status-toggle';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 
 interface StaffAdminStatusChangeModalProps {
   open: boolean;
@@ -49,8 +50,8 @@ export function StaffAdminStatusChangeModal({
   const statusLabel = nextStatus === 'active' ? 'Activate' : 'Deactivate';
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
-      <div className="w-full max-w-lg rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+      <div className={dashboardModalPanelClass()}>
         <h3
           id="staff-status-change-title"
           className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]"
@@ -67,18 +68,18 @@ export function StaffAdminStatusChangeModal({
             >
               Reason
             </label>
-            <select
+            <Select
               id="staff-status-reason"
               value={reason}
               onChange={(event) => setReason(event.target.value as StaffStatusChangeReason)}
-              className={staffAdminFieldClassName}
+              className="w-full"
             >
               {STAFF_STATUS_CHANGE_REASONS.map((code) => (
                 <option key={code} value={code}>
                   {STAFF_STATUS_CHANGE_REASON_LABELS[code]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>

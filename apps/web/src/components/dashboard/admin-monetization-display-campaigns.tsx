@@ -7,6 +7,7 @@ import type {
   DisplayAdPlacement,
 } from '@community-marketplace/types';
 import { DISPLAY_AD_PLACEMENTS } from '@community-marketplace/types';
+import { Select } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
 import { putBrowserUpload } from '@/lib/browser-upload';
@@ -281,17 +282,17 @@ export function AdminMonetizationDisplayCampaigns({
             </label>
             <label className="text-sm">
               <span className="mb-1 block font-medium">Placement</span>
-              <select
+              <Select
                 value={placement}
                 onChange={(e) => setPlacement(e.target.value as DisplayAdPlacement)}
-                className="w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm"
+                className="w-full"
               >
                 {DISPLAY_AD_PLACEMENTS.map((code) => (
                   <option key={code} value={code}>
                     {PLACEMENT_LABELS[code]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="text-sm">
               <span className="mb-1 block font-medium">Priority</span>

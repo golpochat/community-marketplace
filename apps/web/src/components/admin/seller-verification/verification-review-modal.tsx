@@ -1,6 +1,5 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import type { AdminSellerVerificationDetail } from '@community-marketplace/types';
@@ -9,6 +8,8 @@ import { formatDateTime } from '@community-marketplace/utils';
 
 import { DocumentPreview } from '@/components/admin/seller-verification/document-preview';
 import { SellerStatusBadge } from '@/components/admin/seller-verification/seller-status-badge';
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import {
   adminSellerVerificationService,
   type AdminServiceRole,
@@ -104,8 +105,12 @@ export function VerificationReviewModal({
     !isAlreadyVerified;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]" scrimClassName="bg-black/50">
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]">
+      <div
+        className={dashboardModalPanelClass(
+          'flex max-h-[92vh] max-w-4xl flex-col overflow-hidden p-0',
+        )}
+      >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h2 id="verification-review-title" className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
             {isAlreadyVerified

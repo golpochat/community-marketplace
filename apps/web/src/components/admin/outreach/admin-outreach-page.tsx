@@ -459,7 +459,7 @@ function OutreachPreviewModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="outreach-preview-title"
-        className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+        className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-lg"
       >
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="min-w-0">
@@ -1128,7 +1128,7 @@ function LeadFormModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-auto rounded-xl border border-border bg-card p-5 shadow-xl"
+        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-auto rounded-xl border border-border bg-card p-5 shadow-lg"
       >
         <h2 className="text-lg font-semibold">{title}</h2>
         <div className="mt-4 space-y-3">
@@ -1248,7 +1248,7 @@ function LeadImportModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-auto rounded-xl border border-border bg-card p-5 shadow-xl"
+        className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-auto rounded-xl border border-border bg-card p-5 shadow-lg"
       >
         <h2 className="text-lg font-semibold">Import leads CSV</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -1333,7 +1333,7 @@ function LeadDrawer({
         aria-label="Close lead"
         onClick={onClose}
       />
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col overflow-auto border-l border-border bg-card shadow-xl">
+      <aside className="relative z-10 flex h-full w-full max-w-md flex-col overflow-auto border-l border-border bg-card shadow-lg">
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="min-w-0">
             <h2 className="truncate text-lg font-semibold">{lead.businessName}</h2>

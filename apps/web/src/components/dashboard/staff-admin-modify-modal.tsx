@@ -3,7 +3,7 @@
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@community-marketplace/ui';
+import { Button, Select } from '@community-marketplace/ui';
 import {
   STAFF_ROLE_CHANGE_REASONS,
   STAFF_ROLE_CHANGE_REASON_LABELS,
@@ -12,6 +12,7 @@ import {
 } from '@community-marketplace/types';
 
 import { staffAdminFieldClassName } from '@/components/dashboard/staff-admin-status-toggle';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { adminService, type AdminInviteableRoleRow } from '@/services/admin.service';
 
 interface StaffAdminModifyModalProps {
@@ -65,8 +66,12 @@ export function StaffAdminModifyModal({
   const label = admin.displayName?.trim() || admin.email;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+      <div
+        className={dashboardModalPanelClass(
+          'flex max-h-[90vh] flex-col overflow-hidden p-0',
+        )}
+      >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h3
             id="staff-modify-title"
@@ -87,34 +92,34 @@ export function StaffAdminModifyModal({
             >
               Role
             </label>
-            <select
+            <Select
               id="staff-modify-role"
               value={roleCode}
               disabled={loadingRoles}
               onChange={(event) => setRoleCode(event.target.value)}
-              className={staffAdminFieldClassName}
+              className="w-full"
             >
               {roles.map((role) => (
                 <option key={role.id} value={role.code}>
                   {role.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className="space-y-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-sidebar-active)/0.15)] p-4">
             <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">Reason for change</p>
-            <select
+            <Select
               value={roleReason}
               onChange={(event) => setRoleReason(event.target.value as StaffRoleChangeReason)}
-              className={staffAdminFieldClassName}
+              className="w-full"
             >
               {STAFF_ROLE_CHANGE_REASONS.map((code) => (
                 <option key={code} value={code}>
                   {STAFF_ROLE_CHANGE_REASON_LABELS[code]}
                 </option>
               ))}
-            </select>
+            </Select>
             <textarea
               rows={2}
               value={roleReasonDetail}

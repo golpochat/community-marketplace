@@ -1,6 +1,7 @@
 'use client';
 
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { useEffect, useState } from 'react';
 
 import type {
@@ -103,12 +104,12 @@ export function ListingFeaturedDialog({
   }
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/40">
+    <DismissibleOverlay open={open} onClose={onClose}>
       <div
         role="dialog"
         aria-modal
         aria-labelledby="featured-dialog-title"
-        className="w-full max-w-md rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-lg"
+        className={dashboardModalPanelClass('max-w-md')}
       >
         <h2 id="featured-dialog-title" className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">
           Feature listing

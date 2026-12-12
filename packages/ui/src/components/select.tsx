@@ -8,8 +8,13 @@ export interface SelectProps extends Omit<
   React.SelectHTMLAttributes<HTMLSelectElement>,
   'size'
 > {
-  /** Kept for native-select API compatibility; unused by the custom listbox. */
-  size?: number;
+  /**
+   * Control density. Prefer `default` / `compact` for UI.
+   * Numeric values are accepted for native `<select size>` API compat and ignored.
+   */
+  size?: 'default' | 'compact' | number;
+  /** Alias for size="compact" — shorter trigger for filter/toolbars. */
+  density?: 'default' | 'compact';
 }
 
 type SelectOption = {
@@ -89,12 +94,16 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       name,
       required,
       autoFocus,
+      size,
+      density,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
       ...rest
     },
     ref,
   ) => {
+    const compact =
+      density === 'compact' || size === 'compact';
     const options = React.useMemo(() => parseOptions(children), [children]);
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = React.useState(() =>
@@ -287,10 +296,13 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           onClick={() => (open ? close() : openList())}
           onKeyDown={handleButtonKeyDown}
           className={cn(
-            'relative flex h-11 w-full items-center rounded-lg border border-input bg-background py-2 pl-3 pr-10 text-left text-base text-foreground shadow-sm transition-colors duration-150',
+            'relative flex w-full items-center rounded-lg border border-input bg-background pl-3 pr-10 text-left text-foreground shadow-sm transition-colors duration-150',
+            compact
+              ? 'h-9 py-1.5 text-sm'
+              : 'h-11 py-2 text-base',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0',
             'disabled:cursor-not-allowed disabled:opacity-50',
-            open && 'rounded-b-none border-primary ring-2 ring-ring ring-offset-0',
+            open && 'border-primary ring-2 ring-ring ring-offset-0',
           )}
         >
           <span className="min-w-0 flex-1 truncate">
@@ -308,7 +320,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             role="listbox"
             aria-labelledby={id}
             className={cn(
-              'absolute left-0 right-0 top-full z-50 max-h-60 overflow-auto rounded-b-lg border border-t-0 border-primary bg-background py-1 shadow-sm',
+              'absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-auto rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg',
             )}
           >
             {options.map((option, index) => {
@@ -323,14 +335,14 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                   data-select-index={index}
                   tabIndex={-1}
                   className={cn(
-                    'cursor-pointer px-3 py-2 text-sm text-foreground transition-colors',
+                    'cursor-pointer rounded-md px-2.5 py-2 text-sm font-medium text-foreground transition-colors duration-150',
                     option.disabled && 'cursor-not-allowed opacity-50',
                     !option.disabled && active && 'bg-primary text-primary-foreground',
                     !option.disabled &&
                       !active &&
                       selected &&
                       'bg-muted font-medium',
-                    !option.disabled && !active && !selected && 'hover:bg-muted',
+                    !option.disabled && !active && !selected && 'hover:bg-muted hover:text-primary',
                   )}
                   onMouseEnter={() => {
                     if (!option.disabled) setActiveIndex(index);

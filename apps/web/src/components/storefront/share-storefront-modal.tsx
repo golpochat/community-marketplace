@@ -181,7 +181,7 @@ export function ShareStorefrontModal({
         onClick={onClose}
       />
       <div
-        className="relative z-[101] flex max-h-[90vh] w-full flex-col rounded-t-2xl bg-card shadow-xl sm:max-w-sm sm:rounded-xl"
+        className="relative z-[101] flex max-h-[90vh] w-full flex-col rounded-t-2xl bg-card shadow-lg sm:max-w-sm sm:rounded-xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-storefront-title"

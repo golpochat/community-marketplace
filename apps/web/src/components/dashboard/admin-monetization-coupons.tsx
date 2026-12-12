@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { CouponDiscountType, PlatformCoupon, PlatformPurchaseType } from '@community-marketplace/types';
 import { PLATFORM_PURCHASE_TYPES } from '@community-marketplace/types';
-import { useAppFeedback } from '@community-marketplace/ui';
+import { Select, useAppFeedback } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
 import { monetizationService } from '@/services/monetization.service';
@@ -133,14 +133,14 @@ export function AdminMonetizationCoupons({ role }: AdminMonetizationCouponsProps
             </label>
             <label className="block text-sm font-medium">
               Discount type
-              <select
+              <Select
                 value={discountType}
                 onChange={(e) => setDiscountType(e.target.value as CouponDiscountType)}
-                className="mt-1 w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] bg-transparent px-3 py-2 text-sm"
+                className="mt-1 w-full"
               >
                 <option value="percent">Percent</option>
                 <option value="fixed">Fixed EUR</option>
-              </select>
+              </Select>
             </label>
             <label className="block text-sm font-medium">
               Value {discountType === 'percent' ? '(%)' : '(€)'}

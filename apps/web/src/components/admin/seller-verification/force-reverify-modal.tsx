@@ -1,7 +1,9 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useState } from 'react';
+
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 
 interface ForceReverifyModalProps {
   open: boolean;
@@ -23,8 +25,8 @@ export function ForceReverifyModal({
   if (!open) return null;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]" scrimClassName="bg-black/50">
-      <div className="w-full max-w-lg rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]">
+      <div className={dashboardModalPanelClass()}>
         <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Force Re-Verification – {sellerName}</h3>
         <p className="mt-2 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
           Marks the seller as verification required, clears verified status, and creates a new

@@ -23,7 +23,7 @@ export function ListingSubmitOverlay({ open, status }: ListingSubmitOverlayProps
       aria-live="polite"
       aria-labelledby="listing-submit-overlay-title"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-card p-8 text-center shadow-xl">
+      <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-card p-8 text-center shadow-lg">
         <div className="mx-auto flex justify-center">
           <Logo size="icon" variant="icon" linked={false} />
         </div>

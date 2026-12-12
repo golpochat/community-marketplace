@@ -1,6 +1,7 @@
 'use client';
 
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import type { DeliveryPreview } from '@community-marketplace/types';
 import { Button } from '@community-marketplace/ui';
 
@@ -24,9 +25,9 @@ export function DeliveryPreviewModal({
   if (!open || !preview) return null;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/50">
+    <DismissibleOverlay open={open} onClose={onClose}>
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl"
+        className={dashboardModalPanelClass('max-h-[90vh] overflow-y-auto')}
         role="dialog"
         aria-modal="true"
         aria-labelledby="delivery-preview-title"

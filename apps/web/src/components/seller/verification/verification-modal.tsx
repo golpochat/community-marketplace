@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { SELLER_VERIFICATION_MESSAGES } from '@community-marketplace/types';
 
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { SELLER_ROUTES } from '@/lib/seller-routes';
 
 export interface VerificationModalProps {
@@ -30,14 +31,13 @@ export function VerificationModal({
       open={open}
       onClose={close}
       dismissible={dismissible && !!onClose}
-      scrimClassName="bg-black/40"
       panelClassName="max-w-md"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="verification-modal-title"
-        className="w-full rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] p-6 shadow-xl"
+        className={dashboardModalPanelClass('max-w-md')}
       >
         <h2
           id="verification-modal-title"

@@ -6,6 +6,7 @@ import type { ListingStatusChangeLog } from '@community-marketplace/types';
 import { ListingStatusBadge } from '@community-marketplace/ui-dashboard';
 
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { adminService, type AdminServiceRole } from '@/services/admin.service';
 
 interface AdminListingStatusHistoryDialogProps {
@@ -58,11 +59,11 @@ export function AdminListingStatusHistoryDialog({
   if (!listingId) return null;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} scrimClassName="bg-black/40" panelClassName="max-w-lg">
+    <DismissibleOverlay open={open} onClose={onClose} panelClassName="max-w-lg">
       <div
         role="dialog"
         aria-modal
-        className="flex max-h-[80vh] w-full flex-col rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-lg"
+        className={dashboardModalPanelClass('flex max-h-[80vh] flex-col p-0')}
       >
         <div className="border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h2 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Status history</h2>

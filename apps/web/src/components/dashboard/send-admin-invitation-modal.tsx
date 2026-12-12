@@ -3,8 +3,9 @@
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
-import { Button, Input, Label } from '@community-marketplace/ui';
+import { Button, Input, Label, Select } from '@community-marketplace/ui';
 
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import {
   adminService,
   type AdminInviteableRoleRow,
@@ -73,8 +74,8 @@ export function SendAdminInvitationModal({ open, onClose, onSent }: SendAdminInv
   const selectedRole = roles.find((role) => role.id === roleId);
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
-      <div className="w-full max-w-md rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+      <div className={dashboardModalPanelClass('max-w-md p-0')}>
         <div className="flex items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Send invitation</h3>
           <button
@@ -111,20 +112,20 @@ export function SendAdminInvitationModal({ open, onClose, onSent }: SendAdminInv
           </div>
           <div className="space-y-2">
             <Label htmlFor="invite-role">Role</Label>
-            <select
+            <Select
               id="invite-role"
               required
               disabled={loadingRoles || roles.length === 0}
               value={roleId}
               onChange={(e) => setRoleId(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full"
             >
               {roles.map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.name}
                 </option>
               ))}
-            </select>
+            </Select>
             {selectedRole?.description ? (
               <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">{selectedRole.description}</p>
             ) : null}

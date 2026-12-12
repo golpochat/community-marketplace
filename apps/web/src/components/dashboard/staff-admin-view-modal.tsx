@@ -1,6 +1,5 @@
 'use client';
 
-import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@community-marketplace/ui';
@@ -9,6 +8,8 @@ import {
   formatAuditEventLabel,
 } from '@community-marketplace/utils';
 
+import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { dashboardModalPanelClass } from '@/lib/modal-chrome';
 import { adminService } from '@/services/admin.service';
 
 interface StaffAdminViewModalProps {
@@ -54,8 +55,12 @@ export function StaffAdminViewModal({ open, userId, onClose }: StaffAdminViewMod
   const profile = detail?.profile;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]" scrimClassName="bg-black/50">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-[hsl(var(--dashboard-topbar-bg))] shadow-xl">
+    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+      <div
+        className={dashboardModalPanelClass(
+          'flex max-h-[90vh] max-w-2xl flex-col overflow-hidden p-0',
+        )}
+      >
         <div className="flex items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <div>
             <h3

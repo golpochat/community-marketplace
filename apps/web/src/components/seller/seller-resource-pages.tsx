@@ -32,7 +32,7 @@ import {
   ListingStatusBadge,
   TruncatedText,
 } from "@community-marketplace/ui-dashboard";
-import { Button, cn, useAppFeedback } from "@community-marketplace/ui";
+import { Button, cn, Select, useAppFeedback } from "@community-marketplace/ui";
 
 import {
   DashboardPageShell,
@@ -802,7 +802,7 @@ export function SellerListingsPage() {
               />
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <select
+              <Select
                 value={statusFilter}
                 onChange={(e) => {
                   const next = e.target.value;
@@ -824,7 +824,8 @@ export function SellerListingsPage() {
                     setBucketFilter("all");
                   }
                 }}
-                className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+                density="compact"
+                className="w-auto min-w-[9rem]"
                 aria-label="Filter by status"
               >
                 {STATUS_FILTER_OPTIONS.map((option) => (
@@ -832,12 +833,13 @@ export function SellerListingsPage() {
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
               {showStoreFilter ? (
-                <select
+                <Select
                   value={storeFilter}
                   onChange={(e) => setStoreFilter(e.target.value)}
-                  className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
+                  density="compact"
+                  className="w-auto min-w-[10rem]"
                   aria-label="Filter by storefront"
                 >
                   <option value="">All storefronts</option>
@@ -847,7 +849,7 @@ export function SellerListingsPage() {
                       {store.isPrimary ? " (primary)" : ""}
                     </option>
                   ))}
-                </select>
+                </Select>
               ) : null}
               {hasClientFilters ? (
                 <DashboardClearFiltersButton onClick={clearListingFilters} />

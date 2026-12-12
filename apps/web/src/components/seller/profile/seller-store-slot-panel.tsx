@@ -6,6 +6,7 @@ import type {
   StoreSlotCatalogResponse,
   StoreSlotIntentResponse,
 } from '@community-marketplace/types';
+import { Button } from '@community-marketplace/ui';
 import { Card } from '@community-marketplace/ui-dashboard';
 
 import { BoostCheckoutPanel } from '@/components/payments/boost-checkout-panel';
@@ -135,11 +136,11 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
           </div>
         ) : (
           <>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-4 space-y-2">
               {eligibleOptions.map((option) => (
                 <li
                   key={option.sku}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-[hsl(var(--dashboard-sidebar-border))] py-3 last:border-b-0"
                 >
                   <div>
                     <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
@@ -151,16 +152,15 @@ export function SellerStoreSlotPanel({ onUpdated }: SellerStoreSlotPanelProps) {
                       {catalog.storeSlotLimit + option.slotsGranted === 1 ? '' : 's'}
                     </p>
                   </div>
-                  <button
+                  <Button
                     type="button"
                     disabled={checkoutLoading && selectedSku === option.sku}
                     onClick={() => void startCheckout(option.sku)}
-                    className="rounded-lg bg-[hsl(var(--dashboard-accent))] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
                   >
                     {checkoutLoading && selectedSku === option.sku
                       ? 'Starting…'
                       : `€${option.price.toFixed(2)}`}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

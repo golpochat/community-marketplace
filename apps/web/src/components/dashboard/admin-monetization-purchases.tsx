@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { PlatformPurchase, PlatformPurchaseStatus } from '@community-marketplace/types';
 import { PLATFORM_PURCHASE_TYPES } from '@community-marketplace/types';
-import { Button, useAppFeedback } from '@community-marketplace/ui';
+import { Button, Select, useAppFeedback } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
 import { ReasonPromptDialog } from '@/components/shared/reason-prompt-dialog';
@@ -115,32 +115,36 @@ export function AdminMonetizationPurchases({ role }: AdminMonetizationPurchasesP
         </p>
 
         <div className="mb-4 flex flex-wrap gap-3">
-          <label className="text-sm">
-            Status{' '}
-            <select
-              className="ml-1 rounded-md border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-2 py-1"
+          <label className="flex items-center gap-2 text-sm">
+            Status
+            <Select
+              density="compact"
+              className="w-auto min-w-[9rem]"
               value={status}
               onChange={(e) => {
                 setPage(1);
                 setStatus(e.target.value as PlatformPurchaseStatus | 'all');
               }}
+              aria-label="Filter by status"
             >
               {STATUS_FILTERS.map((value) => (
                 <option key={value} value={value}>
                   {value}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
-          <label className="text-sm">
-            Type{' '}
-            <select
-              className="ml-1 rounded-md border border-[hsl(var(--dashboard-sidebar-border))] bg-[hsl(var(--dashboard-topbar-bg))] px-2 py-1"
+          <label className="flex items-center gap-2 text-sm">
+            Type
+            <Select
+              density="compact"
+              className="w-auto min-w-[9rem]"
               value={type}
               onChange={(e) => {
                 setPage(1);
                 setType(e.target.value);
               }}
+              aria-label="Filter by type"
             >
               <option value="all">all</option>
               {PLATFORM_PURCHASE_TYPES.map((value) => (
@@ -148,7 +152,7 @@ export function AdminMonetizationPurchases({ role }: AdminMonetizationPurchasesP
                   {SKU_LABELS[value] ?? value}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
 
