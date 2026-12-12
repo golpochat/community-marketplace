@@ -29,8 +29,8 @@ const MARKETPLACE_NOTIFICATION_TOGGLES: Array<{
   { key: 'push', label: 'Push notifications' },
   { key: 'inApp', label: 'In-app notifications' },
   { key: 'sms', label: 'SMS notifications' },
-  { key: 'marketing', label: 'Marketing updates' },
-  { key: 'listingUpdates', label: 'Listing updates' },
+  { key: 'marketing', label: 'Marketing updates (includes emailed new-listing matches)' },
+  { key: 'listingUpdates', label: 'Listing updates (includes matched new listings)' },
   { key: 'messageAlerts', label: 'Message alerts' },
 ];
 

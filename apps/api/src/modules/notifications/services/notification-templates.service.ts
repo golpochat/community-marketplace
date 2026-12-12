@@ -67,10 +67,25 @@ const DEFAULT_TEMPLATES: NotificationTemplateInput[] = [
   },
   {
     key: 'listing_created',
-    titleTemplate: 'New listing nearby',
-    bodyTemplate: 'A new listing "{{listing_title}}" was posted.',
+    titleTemplate: 'New listing you may like',
+    bodyTemplate: '"{{listing_title}}" is now live near {{location_label}}.',
     channel: 'in_app',
-    variables: ['listing_title'],
+    variables: ['listing_title', 'location_label'],
+  },
+  {
+    key: 'listing_created',
+    titleTemplate: 'New listing you may like',
+    bodyTemplate: '"{{listing_title}}" is now live near {{location_label}}.',
+    channel: 'push',
+    variables: ['listing_title', 'location_label'],
+  },
+  {
+    key: 'listing_created',
+    titleTemplate: 'New listing you may like',
+    bodyTemplate:
+      '"{{listing_title}}" just went live near {{location_label}}. Open SellNearby to view it.',
+    channel: 'email',
+    variables: ['listing_title', 'location_label'],
   },
   {
     key: 'listing_approved',

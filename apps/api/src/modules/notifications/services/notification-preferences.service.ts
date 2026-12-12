@@ -96,6 +96,12 @@ export class NotificationPreferencesService {
       return false;
     }
 
+    // Matched new-listing discovery emails are marketing-adjacent: require
+    // explicit marketing opt-in. In-app / push still follow listingUpdates above.
+    if (type === 'listing_created' && channel === 'email' && prefs.marketing !== true) {
+      return false;
+    }
+
     // Note: `system` covers operational/transactional alerts (admin review
     // queue, moderation reports, refunds, disputes, appeals). These must not be
     // gated by the `marketing` opt-out — opting out of promotions should never

@@ -12,6 +12,7 @@ import {
 import { EventBusService } from '../../../events/event-bus.service';
 import { PrismaService } from '../../../database/prisma.service';
 import { NotificationDispatcherService } from '../services/notification-dispatcher.service';
+import { ListingInterestNotificationsService } from '../services/listing-interest-notifications.service';
 
 @Injectable()
 export class NotificationEventsListener implements OnModuleInit {
@@ -19,6 +20,7 @@ export class NotificationEventsListener implements OnModuleInit {
     private readonly eventBus: EventBusService,
     private readonly prisma: PrismaService,
     private readonly dispatcher: NotificationDispatcherService,
+    private readonly listingInterest: ListingInterestNotificationsService,
   ) {}
 
   onModuleInit() {
@@ -45,6 +47,7 @@ export class NotificationEventsListener implements OnModuleInit {
       void this.onListingSubmittedForReview(e.payload),
     );
     this.eventBus.subscribe('listing.approved', (e) => void this.onListingApproved(e.payload));
+    this.eventBus.subscribe('listing.resumed', (e) => void this.onListingResumed(e.payload));
     this.eventBus.subscribe('listing.changes_requested', (e) =>
       void this.onListingChangesRequested(e.payload),
     );
@@ -400,29 +403,13 @@ export class NotificationEventsListener implements OnModuleInit {
 
   private async onListingCreated(payload: Record<string, unknown>) {
     const listingId = payload.listingId as string;
-    const listing = await this.prisma.listing.findUnique({
-      where: { id: listingId },
-      select: { title: true, sellerId: true, status: true },
-    });
-    if (!listing || listing.status !== 'active') return;
+    // Draft creates are ignored inside the interest service; only active rows fan out.
+    await this.listingInterest.notifyMatchedBuyers(listingId);
+  }
 
-    const followers = await this.prisma.listingFavorite.findMany({
-      where: { listingId },
-      select: { userId: true },
-      take: 50,
-    });
-
-    for (const fav of followers) {
-      if (fav.userId === listing.sellerId) continue;
-      await this.dispatcher.dispatch({
-        userId: fav.userId,
-        type: 'listing_created',
-        templateKey: 'listing_created',
-        variables: { listing_title: listing.title },
-        actionUrl: `/listings/${listingId}`,
-        channels: ['in_app'],
-      });
-    }
+  private async onListingResumed(payload: Record<string, unknown>) {
+    const listingId = payload.listingId as string;
+    await this.listingInterest.notifyMatchedBuyers(listingId);
   }
 
   private async notifyActiveStaffAdmins(input: {
@@ -537,6 +524,8 @@ export class NotificationEventsListener implements OnModuleInit {
       actionUrl: `/listings/${listingId}`,
       channels: ['in_app', 'push'],
     });
+
+    await this.listingInterest.notifyMatchedBuyers(listingId);
   }
 
   private async onListingChangesRequested(payload: Record<string, unknown>) {

@@ -21,6 +21,7 @@ import { NotificationProvidersService } from './services/notification-providers.
 import { NotificationRateLimitService } from './services/notification-rate-limit.service';
 import { NotificationTemplateEngineService } from './services/notification-template-engine.service';
 import { NotificationTemplatesService } from './services/notification-templates.service';
+import { ListingInterestNotificationsService } from './services/listing-interest-notifications.service';
 import { NotificationsCrudService } from './services/notifications-crud.service';
 
 @Module({
@@ -36,6 +37,7 @@ import { NotificationsCrudService } from './services/notifications-crud.service'
     NotificationRateLimitService,
     NotificationDeliveryService,
     NotificationDispatcherService,
+    ListingInterestNotificationsService,
     EmailChannelService,
     PushChannelService,
     InAppChannelService,
