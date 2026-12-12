@@ -52,3 +52,7 @@ infra/observability/metrics.token
 
 # Scratch / leftover deploy copies
 tmp-deploy-test/
+
+__pycache__/
+*.py[cod]
+
