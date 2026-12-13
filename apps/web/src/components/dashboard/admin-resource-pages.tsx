@@ -15,6 +15,7 @@ import {
 
 import { Dialog, Select, useAppFeedback } from '@community-marketplace/ui';
 
+import { TableIdentityCell } from '@/components/dashboard/table-identity-cell';
 import { ReasonPromptDialog } from '@/components/shared/reason-prompt-dialog';
 import {
   LISTING_REJECT_REASON_PRESETS,
@@ -204,11 +205,16 @@ export function AdminUsersPage({ role }: { role: AdminServiceRole }) {
     const isVerified = Boolean(user.verificationBadge) || user.sellerStatus === 'verified';
 
     return [
-      <div key={`${user.id}-name`} className="flex flex-wrap items-center gap-1.5">
-        <span>{user.displayName ?? user.email}</span>
-        {isVerified ? <VerifiedSellerIcon size="md" /> : null}
-      </div>,
-      user.email,
+      <TableIdentityCell
+        key={`${user.id}-name`}
+        title={
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <span>{user.displayName ?? user.email}</span>
+            {isVerified ? <VerifiedSellerIcon size="md" /> : null}
+          </span>
+        }
+        meta={user.email}
+      />,
       user.status,
       <div key={user.id} className="flex flex-wrap gap-2">
         <IconActionGroup>
@@ -332,7 +338,7 @@ export function AdminUsersPage({ role }: { role: AdminServiceRole }) {
             hasActiveFilters={hasActiveFilters}
             onClearFilters={clearUserFilters}
           >
-            <DataTable columns={['Name', 'Email', 'Status', 'Actions']} rows={rows} />
+            <DataTable columns={['User', 'Status', 'Actions']} rows={rows} />
             <AdminTableFooter
               page={page}
               totalPages={totalPages}
@@ -497,8 +503,11 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
     const isActing = actingListingId === listing.id;
 
     return [
-      <TruncatedText key={`title-${listing.id}`} text={listing.title} />,
-      formatCurrency(listing.price, listing.currency),
+      <TableIdentityCell
+        key={`title-${listing.id}`}
+        title={<TruncatedText text={listing.title} />}
+        meta={formatCurrency(listing.price, listing.currency)}
+      />,
       <ListingStatusBadge key={`status-${listing.id}`} status={listing.status} />,
       <div key={`dates-${listing.id}`} className="space-y-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
         <div>Created: {formatDateTime(listing.createdAt)}</div>
@@ -726,7 +735,7 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
           hasActiveFilters={hasActiveFilters}
           onClearFilters={clearListingFilters}
         >
-          <DataTable columns={['Title', 'Price', 'Status', 'Timestamps', 'Actions']} rows={rows} />
+          <DataTable columns={['Listing', 'Status', 'Timestamps', 'Actions']} rows={rows} />
           <AdminTableFooter
             page={page}
             totalPages={totalPages}
@@ -784,14 +793,21 @@ export function AdminPaymentsPage({ role }: { role: AdminServiceRole }) {
   const paymentRows =
     activeTab === 'payments'
       ? (data as Payment[]).map((payment) => [
-          formatAdminRecordRef(payment.id, payment.receiptNumber),
-          formatCurrency(payment.amount, payment.currency),
-          capitalize(payment.status.replace(/_/g, ' ')),
-          <TruncatedText
-            key={`${payment.id}-listing`}
-            text={payment.listingTitle ?? compactUuid(payment.listingId)}
-            className="max-w-[14rem]"
+          <TableIdentityCell
+            key={`${payment.id}-ref`}
+            title={formatAdminRecordRef(payment.id, payment.receiptNumber)}
+            meta={
+              <>
+                {formatCurrency(payment.amount, payment.currency)}
+                {' · '}
+                <TruncatedText
+                  text={payment.listingTitle ?? compactUuid(payment.listingId)}
+                  className="inline max-w-[12rem]"
+                />
+              </>
+            }
           />,
+          capitalize(payment.status.replace(/_/g, ' ')),
         ])
       : [];
 
@@ -801,11 +817,20 @@ export function AdminPaymentsPage({ role }: { role: AdminServiceRole }) {
           const isActing = actingRefundId === refund.id;
 
           return [
-            formatAdminRecordRef(refund.id),
-            <TruncatedText key={`${refund.id}-listing`} text={refund.listingTitle ?? '—'} className="max-w-[10rem]" />,
-            <TruncatedText key={`${refund.id}-buyer`} text={refund.buyerEmail ?? '—'} className="max-w-[10rem]" />,
-            formatCurrency(refund.amount, refund.currency),
-            <TruncatedText key={`${refund.id}-reason`} text={refund.reason ?? '—'} className="max-w-[10rem]" />,
+            <TableIdentityCell
+              key={`${refund.id}-ref`}
+              title={formatAdminRecordRef(refund.id)}
+              meta={
+                <>
+                  {formatCurrency(refund.amount, refund.currency)}
+                  {' · '}
+                  <TruncatedText text={refund.listingTitle ?? '—'} className="inline max-w-[10rem]" />
+                  {' · '}
+                  <TruncatedText text={refund.buyerEmail ?? '—'} className="inline max-w-[10rem]" />
+                </>
+              }
+            />,
+            <TruncatedText key={`${refund.id}-reason`} text={refund.reason ?? '—'} />,
             capitalize(refund.status.replace(/_/g, ' ')),
             <div key={refund.id} className="flex flex-wrap gap-2">
               <IconActionGroup>
@@ -837,8 +862,8 @@ export function AdminPaymentsPage({ role }: { role: AdminServiceRole }) {
   const rows = activeTab === 'payments' ? paymentRows : refundRows;
   const columns =
     activeTab === 'payments'
-      ? ['Reference', 'Amount', 'Status', 'Listing']
-      : ['Refund', 'Listing', 'Buyer', 'Amount', 'Reason', 'Status', 'Actions'];
+      ? ['Payment', 'Status']
+      : ['Refund', 'Reason', 'Status', 'Actions'];
 
   return (
     <DashboardPageShell
@@ -1058,10 +1083,12 @@ export function AdminModerationPage({ role }: { role: AdminServiceRole }) {
     const canAct = report.status === 'pending';
 
     return [
-      compactUuid(report.id),
-      report.reason,
+      <TableIdentityCell
+        key={`${report.id}-id`}
+        title={report.reason}
+        meta={`${compactUuid(report.id)} · ${moderationReportTarget(report)}`}
+      />,
       capitalize(report.status.replace(/_/g, ' ')),
-      moderationReportTarget(report),
       <div key={report.id} className="flex flex-wrap gap-2">
         <IconActionGroup>
           <IconActionButton
@@ -1108,7 +1135,7 @@ export function AdminModerationPage({ role }: { role: AdminServiceRole }) {
           emptyTitle="No reports found"
           emptyDescription="Open moderation reports will appear here when users submit them."
         >
-          <DataTable columns={['ID', 'Reason', 'Status', 'Target', 'Actions']} rows={rows} />
+          <DataTable columns={['Report', 'Status', 'Actions']} rows={rows} />
           <AdminTableFooter
             page={page}
             totalPages={totalPages}
@@ -1169,8 +1196,7 @@ export function AdminReportsPage({ role }: { role: AdminServiceRole }) {
         if (cancelled) return;
         setRows(
           result.data.map((report) => [
-            compactUuid(report.id),
-            report.reason,
+            `${report.reason} · ${compactUuid(report.id)}`,
             capitalize(report.status.replace(/_/g, ' ')),
             moderationReportTarget(report),
           ]),
@@ -1197,7 +1223,7 @@ export function AdminReportsPage({ role }: { role: AdminServiceRole }) {
       emptyTitle="No reports found"
     >
       <Card>
-        <DataTable columns={['ID', 'Reason', 'Status', 'Target']} rows={rows} />
+        <DataTable columns={['Report', 'Status', 'Target']} rows={rows} />
       </Card>
     </DashboardPageShell>
   );
@@ -1272,16 +1298,18 @@ export function AdminNotificationDeliveryLogsPage({ role }: { role: AdminService
   });
 
   const rows = logs.map((log) => [
-    <div key={`${log.id}-title`} className="min-w-0">
-      <p className="font-medium text-[hsl(var(--dashboard-main-fg))]">
-        {log.notificationTitle ?? 'System notification'}
-      </p>
-      {log.notificationType && (
-        <p className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">{formatNotificationTypeLabel(log.notificationType)}</p>
-      )}
-    </div>,
-    log.recipientLabel ?? '—',
-    formatNotificationChannelLabel(log.channel),
+    <TableIdentityCell
+      key={`${log.id}-title`}
+      title={log.notificationTitle ?? 'System notification'}
+      meta={
+        <>
+          {log.recipientLabel ?? '—'}
+          {' · '}
+          {formatNotificationChannelLabel(log.channel)}
+          {log.notificationType ? ` · ${formatNotificationTypeLabel(log.notificationType)}` : ''}
+        </>
+      }
+    />,
     <NotificationDeliveryStatusBadge key={`${log.id}-status`} status={log.status} />,
     log.attempts > 1 ? `${log.attempts} attempts` : '1 attempt',
     formatDateTime(log.createdAt),
@@ -1299,7 +1327,7 @@ export function AdminNotificationDeliveryLogsPage({ role }: { role: AdminService
     >
       <Card>
         <DataTable
-          columns={['Notification', 'Recipient', 'Channel', 'Status', 'Attempts', 'Sent']}
+          columns={['Notification', 'Status', 'Attempts', 'Sent']}
           rows={rows}
         />
         <AdminTableFooter
@@ -1333,7 +1361,12 @@ export function SuperAdminAdminsPage() {
       .then((result) => {
         if (cancelled) return;
         setRows(
-          result.data.map((admin) => [admin.displayName ?? admin.email, admin.email, admin.role, admin.status]),
+          result.data.map((admin) => [
+            admin.displayName ?? admin.email,
+            admin.email,
+            admin.role,
+            admin.status,
+          ]),
         );
       })
       .catch((err: Error) => {

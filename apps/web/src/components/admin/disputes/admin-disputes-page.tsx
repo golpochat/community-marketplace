@@ -18,6 +18,7 @@ import { AdminTableFooter } from '@/components/dashboard/admin-table-footer';
 import { AdminQueueDetailLayout } from '@/components/dashboard/admin-queue-detail-layout';
 import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs';
 import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
+import { TableIdentityCell } from '@/components/dashboard/table-identity-cell';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { DisputeStatusBadge } from '@/components/disputes/dispute-status-badge';
 import { DisputeTimeline } from '@/components/disputes/dispute-timeline';
@@ -226,10 +227,11 @@ export function AdminDisputesPage({ role }: { role: AdminServiceRole }) {
   }
 
   const rows = data.map((dispute: MarketplaceDispute) => [
-    <TruncatedText key={`title-${dispute.id}`} text={listingLabel(dispute)} />,
-    formatPartyName(dispute.buyer?.displayName, dispute.buyerId),
-    formatPartyName(dispute.seller?.displayName, dispute.sellerId),
-    DISPUTE_REASON_LABELS[dispute.reason],
+    <TableIdentityCell
+      key={`title-${dispute.id}`}
+      title={<TruncatedText text={listingLabel(dispute)} />}
+      meta={`${formatPartyName(dispute.buyer?.displayName, dispute.buyerId)} · ${formatPartyName(dispute.seller?.displayName, dispute.sellerId)} · ${DISPUTE_REASON_LABELS[dispute.reason]}`}
+    />,
     <DisputeStatusBadge key={`status-${dispute.id}`} status={dispute.disputeStatus} />,
     formatListedAgo(dispute.createdAt),
     <IconActionGroup key={`actions-${dispute.id}`}>
@@ -394,7 +396,7 @@ export function AdminDisputesPage({ role }: { role: AdminServiceRole }) {
         }
         queueContent={
           <DataTable
-            columns={['Listing', 'Buyer', 'Seller', 'Reason', 'Status', 'Opened', '']}
+            columns={['Dispute', 'Status', 'Opened', 'Actions']}
             rows={rows}
           />
         }

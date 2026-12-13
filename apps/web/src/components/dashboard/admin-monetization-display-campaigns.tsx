@@ -10,6 +10,7 @@ import { DISPLAY_AD_PLACEMENTS } from '@community-marketplace/types';
 import { Select } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
+import { DataTable } from '@/components/dashboard/async-resource';
 import { putBrowserUpload } from '@/lib/browser-upload';
 import { monetizationService } from '@/services/monetization.service';
 import type { AdminServiceRole } from '@/services/admin.service';
@@ -415,83 +416,69 @@ export function AdminMonetizationDisplayCampaigns({
       ) : campaigns.length === 0 ? (
         <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">No campaigns yet.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead>
-              <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                <th className="py-2 pr-3 font-medium">Advertiser</th>
-                <th className="py-2 pr-3 font-medium">Placement</th>
-                <th className="py-2 pr-3 font-medium">Status</th>
-                <th className="py-2 pr-3 font-medium">Impr / Clicks</th>
-                <th className="py-2 pr-3 font-medium">Schedule</th>
-                <th className="py-2 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {campaigns.map((campaign) => (
-                <tr
-                  key={campaign.id}
-                  className="border-b border-[hsl(var(--dashboard-sidebar-border)/0.5)]"
+        <DataTable
+          columns={['Campaign', 'Status', 'Stats', 'Actions']}
+          rows={campaigns.map((campaign) => [
+            <div key={`${campaign.id}-campaign`} className="min-w-0">
+              <p className="font-medium">{campaign.advertiserName}</p>
+              <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                {campaign.placement}
+              </p>
+            </div>,
+            STATUS_LABELS[campaign.status],
+            <div key={`${campaign.id}-stats`} className="min-w-0">
+              <p className="tabular-nums">
+                {campaign.impressionCount} / {campaign.clickCount}
+              </p>
+              <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                {new Date(campaign.startsAt).toLocaleString()} →{' '}
+                {new Date(campaign.endsAt).toLocaleString()}
+              </p>
+            </div>,
+            <div key={`${campaign.id}-actions`} className="flex flex-wrap gap-2">
+              {campaign.status !== 'ended' && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => openEdit(campaign)}
+                  className="text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
                 >
-                  <td className="py-2 pr-3">{campaign.advertiserName}</td>
-                  <td className="py-2 pr-3 text-xs">{campaign.placement}</td>
-                  <td className="py-2 pr-3">{STATUS_LABELS[campaign.status]}</td>
-                  <td className="py-2 pr-3 text-xs tabular-nums text-[hsl(var(--dashboard-sidebar-muted))]">
-                    {campaign.impressionCount} / {campaign.clickCount}
-                  </td>
-                  <td className="py-2 pr-3 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                    {new Date(campaign.startsAt).toLocaleString()} →{' '}
-                    {new Date(campaign.endsAt).toLocaleString()}
-                  </td>
-                  <td className="py-2">
-                    <div className="flex flex-wrap gap-2">
-                      {campaign.status !== 'ended' && (
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => openEdit(campaign)}
-                          className="text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
-                        >
-                          Edit
-                        </button>
-                      )}
-                      {(campaign.status === 'draft' || campaign.status === 'paused') && (
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => void handleStatus(campaign.id, 'publish')}
-                          className="text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
-                        >
-                          Publish
-                        </button>
-                      )}
-                      {(campaign.status === 'live' || campaign.status === 'scheduled') && (
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => void handleStatus(campaign.id, 'pause')}
-                          className="text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
-                        >
-                          Pause
-                        </button>
-                      )}
-                      {campaign.status !== 'ended' && (
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => void handleStatus(campaign.id, 'end')}
-                          className="text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
-                        >
-                          End
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  Edit
+                </button>
+              )}
+              {(campaign.status === 'draft' || campaign.status === 'paused') && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void handleStatus(campaign.id, 'publish')}
+                  className="text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
+                >
+                  Publish
+                </button>
+              )}
+              {(campaign.status === 'live' || campaign.status === 'scheduled') && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void handleStatus(campaign.id, 'pause')}
+                  className="text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
+                >
+                  Pause
+                </button>
+              )}
+              {campaign.status !== 'ended' && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void handleStatus(campaign.id, 'end')}
+                  className="text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
+                >
+                  End
+                </button>
+              )}
+            </div>,
+          ])}
+        />
       )}
     </DashboardCard>
   );

@@ -7,6 +7,7 @@ import { PLATFORM_PURCHASE_TYPES } from '@community-marketplace/types';
 import { Select, useAppFeedback } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
+import { DataTable } from '@/components/dashboard/async-resource';
 import { monetizationService } from '@/services/monetization.service';
 import type { AdminServiceRole } from '@/services/admin.service';
 
@@ -210,59 +211,42 @@ export function AdminMonetizationCoupons({ role }: AdminMonetizationCouponsProps
         ) : coupons.length === 0 ? (
           <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">No coupons yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                  <th className="py-2 pr-3 font-medium">Code</th>
-                  <th className="py-2 pr-3 font-medium">Discount</th>
-                  <th className="py-2 pr-3 font-medium">SKUs</th>
-                  <th className="py-2 pr-3 font-medium">Used</th>
-                  <th className="py-2 pr-3 font-medium">Status</th>
-                  <th className="py-2 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {coupons.map((coupon) => (
-                  <tr
-                    key={coupon.id}
-                    className="border-b border-[hsl(var(--dashboard-sidebar-border))]/60"
-                  >
-                    <td className="py-2 pr-3 font-medium">{coupon.code}</td>
-                    <td className="py-2 pr-3">
-                      {coupon.discountType === 'percent'
-                        ? `${coupon.discountValue}%`
-                        : `€${coupon.discountValue.toFixed(2)}`}
-                    </td>
-                    <td className="py-2 pr-3">
-                      {coupon.allowedPurchaseTypes.length === 0
-                        ? 'All SKUs'
-                        : coupon.allowedPurchaseTypes.map((t) => SKU_LABELS[t]).join(', ')}
-                    </td>
-                    <td className="py-2 pr-3">
-                      {coupon.redemptionCount}
-                      {coupon.maxRedemptions != null ? ` / ${coupon.maxRedemptions}` : ''}
-                    </td>
-                    <td className="py-2 pr-3">{coupon.active ? 'Active' : 'Inactive'}</td>
-                    <td className="py-2">
-                      {coupon.active ? (
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => void handleDeactivate(coupon.id, coupon.code)}
-                          className="text-sm text-destructive underline-offset-2 hover:underline"
-                        >
-                          Deactivate
-                        </button>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={['Coupon', 'Discount', 'Status', 'Actions']}
+            rows={coupons.map((coupon) => [
+              <div key={`${coupon.id}-coupon`} className="min-w-0">
+                <p className="font-medium">{coupon.code}</p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  {coupon.allowedPurchaseTypes.length === 0
+                    ? 'All SKUs'
+                    : coupon.allowedPurchaseTypes.map((t) => SKU_LABELS[t]).join(', ')}
+                </p>
+              </div>,
+              coupon.discountType === 'percent'
+                ? `${coupon.discountValue}%`
+                : `€${coupon.discountValue.toFixed(2)}`,
+              <div key={`${coupon.id}-status`} className="min-w-0">
+                <p>{coupon.active ? 'Active' : 'Inactive'}</p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Used {coupon.redemptionCount}
+                  {coupon.maxRedemptions != null ? ` / ${coupon.maxRedemptions}` : ''}
+                </p>
+              </div>,
+              coupon.active ? (
+                <button
+                  key={`${coupon.id}-deactivate`}
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void handleDeactivate(coupon.id, coupon.code)}
+                  className="text-sm text-destructive underline-offset-2 hover:underline"
+                >
+                  Deactivate
+                </button>
+              ) : (
+                '—'
+              ),
+            ])}
+          />
         )}
       </DashboardCard>
     </div>

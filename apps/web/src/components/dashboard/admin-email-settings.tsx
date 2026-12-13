@@ -6,6 +6,7 @@ import type { EmailPlatformSettings, EmailProviderId, EmailSystemStatus } from '
 import { cn, Select, useAppFeedback } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
+import { DataTable } from '@/components/dashboard/async-resource';
 import { emailAdminService } from '@/services/email-admin.service';
 
 function ProviderBadge({ configured }: { configured: boolean }) {
@@ -203,28 +204,18 @@ export function AdminEmailSettingsCard() {
       description="Provider API keys live in server environment variables. Sender defaults use EMAIL_FROM and EMAIL_FROM_NAME — enable an override below only when you need to change one field."
     >
       <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
-        <div className="overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
-          <table className="min-w-full text-sm">
-            <thead className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-left">
-              <tr>
-                <th className="px-4 py-2 font-medium">Provider</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 font-medium">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {status.providers.map((provider) => (
-                <tr key={provider.id} className="border-t border-[hsl(var(--dashboard-sidebar-border))]">
-                  <td className="px-4 py-3 font-medium">{provider.label}</td>
-                  <td className="px-4 py-3">
-                    <ProviderBadge configured={provider.configured} />
-                  </td>
-                  <td className="px-4 py-3 text-[hsl(var(--dashboard-sidebar-muted))]">{provider.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={['Provider', 'Status']}
+          rows={status.providers.map((provider) => [
+            <div key={`${provider.id}-provider`} className="min-w-0">
+              <p className="font-medium">{provider.label}</p>
+              <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                {provider.description}
+              </p>
+            </div>,
+            <ProviderBadge key={`${provider.id}-status`} configured={provider.configured} />,
+          ])}
+        />
 
         <div className="grid gap-4 md:grid-cols-2">
           <div>

@@ -8,6 +8,7 @@ import type {
 } from '@community-marketplace/types';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
+import { DataTable } from '@/components/dashboard/async-resource';
 import { monetizationService } from '@/services/monetization.service';
 import type { AdminServiceRole } from '@/services/admin.service';
 
@@ -149,89 +150,44 @@ export function AdminMarketingHubAnalytics({ role }: AdminMarketingHubAnalyticsP
           </dl>
 
           {hasBoostActivity ? (
-            <div className="overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
-              <table className="w-full min-w-[28rem] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                    <th className="px-3 py-2 font-medium">Boost source</th>
-                    <th className="px-3 py-2 font-medium">Count</th>
-                    <th className="px-3 py-2 font-medium">Revenue</th>
-                    <th className="px-3 py-2 font-medium">GP discount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.boostsBySource.map((row) => (
-                    <tr
-                      key={row.source}
-                      className="border-b border-[hsl(var(--dashboard-sidebar-border)/0.5)]"
-                    >
-                      <td className="px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
-                        {SOURCE_LABELS[row.source]}
-                      </td>
-                      <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">{row.count}</td>
-                      <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                        {formatEur(row.revenueEur, data.currency)}
-                      </td>
-                      <td className="px-3 py-2 text-[hsl(var(--dashboard-sidebar-muted))]">
-                        {row.withGrowthPackDiscount}
-                      </td>
-                    </tr>
-                  ))}
-                  <tr className="bg-[hsl(var(--dashboard-sidebar-active)/0.25)]">
-                    <td className="px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
-                      All boosts
-                    </td>
-                    <td className="px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
-                      {data.boostsTotal.count}
-                    </td>
-                    <td className="px-3 py-2 font-medium text-[hsl(var(--dashboard-main-fg))]">
-                      {formatEur(data.boostsTotal.revenueEur, data.currency)}
-                    </td>
-                    <td className="px-3 py-2 text-[hsl(var(--dashboard-sidebar-muted))]">
-                      {data.boostsBySource.reduce(
-                        (sum, row) => sum + row.withGrowthPackDiscount,
-                        0,
-                      )}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              columns={['Boost source', 'Count', 'Revenue', 'GP discount']}
+              rows={[
+                ...data.boostsBySource.map((row) => [
+                  SOURCE_LABELS[row.source],
+                  row.count,
+                  formatEur(row.revenueEur, data.currency),
+                  row.withGrowthPackDiscount,
+                ]),
+                [
+                  <p key="all-boosts" className="font-medium">
+                    All boosts
+                  </p>,
+                  <p key="all-count" className="font-medium">
+                    {data.boostsTotal.count}
+                  </p>,
+                  <p key="all-revenue" className="font-medium">
+                    {formatEur(data.boostsTotal.revenueEur, data.currency)}
+                  </p>,
+                  data.boostsBySource.reduce((sum, row) => sum + row.withGrowthPackDiscount, 0),
+                ],
+              ]}
+            />
           ) : (
             <details className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
               <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-[hsl(var(--dashboard-sidebar-muted))]">
                 Boost sources (no activity in range)
               </summary>
-              <div className="overflow-x-auto border-t border-[hsl(var(--dashboard-sidebar-border))]">
-                <table className="w-full min-w-[28rem] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                      <th className="px-3 py-2 font-medium">Boost source</th>
-                      <th className="px-3 py-2 font-medium">Count</th>
-                      <th className="px-3 py-2 font-medium">Revenue</th>
-                      <th className="px-3 py-2 font-medium">GP discount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.boostsBySource.map((row) => (
-                      <tr
-                        key={row.source}
-                        className="border-b border-[hsl(var(--dashboard-sidebar-border)/0.5)]"
-                      >
-                        <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                          {SOURCE_LABELS[row.source]}
-                        </td>
-                        <td className="px-3 py-2">{row.count}</td>
-                        <td className="px-3 py-2">
-                          {formatEur(row.revenueEur, data.currency)}
-                        </td>
-                        <td className="px-3 py-2 text-[hsl(var(--dashboard-sidebar-muted))]">
-                          {row.withGrowthPackDiscount}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="border-t border-[hsl(var(--dashboard-sidebar-border))]">
+                <DataTable
+                  columns={['Boost source', 'Count', 'Revenue', 'GP discount']}
+                  rows={data.boostsBySource.map((row) => [
+                    SOURCE_LABELS[row.source],
+                    row.count,
+                    formatEur(row.revenueEur, data.currency),
+                    row.withGrowthPackDiscount,
+                  ])}
+                />
               </div>
             </details>
           )}

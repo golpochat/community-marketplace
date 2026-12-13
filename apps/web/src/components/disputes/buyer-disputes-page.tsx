@@ -56,7 +56,7 @@ export function BuyerDisputesPage() {
           emptyDescription="Disputes appear here after you open one from a purchase."
         >
         <DataTable
-          columns={['Listing', 'Reason', 'Status', 'Opened', '']}
+          columns={['Listing', 'Reason', 'Status', 'Opened', 'Actions']}
           rows={rows}
         />
         {totalPages > 1 ? (

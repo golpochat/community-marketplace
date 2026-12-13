@@ -8,6 +8,7 @@ import type {
 } from '@community-marketplace/types';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
+import { DataTable } from '@/components/dashboard/async-resource';
 import { monetizationService } from '@/services/monetization.service';
 import type { AdminServiceRole } from '@/services/admin.service';
 
@@ -270,62 +271,55 @@ export function AdminMonetizationFeeOverrides({
       ) : overrides.length === 0 ? (
         <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">No active overrides.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-left text-sm">
-            <thead>
-              <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                <th className="py-2 pr-4 font-medium">Seller</th>
-                <th className="py-2 pr-4 font-medium">Email</th>
-                <th className="py-2 pr-4 font-medium">Source</th>
-                <th className="py-2 pr-4 font-medium">Override %</th>
-                <th className="py-2 pr-4 font-medium">Default %</th>
-                <th className="py-2 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overrides.map((entry) => {
-                const verifiedAuto = isVerifiedAutoFee(entry);
-                return (
-                  <tr
-                    key={entry.userId}
-                    className="border-b border-[hsl(var(--dashboard-sidebar-border)/0.5)]"
-                  >
-                    <td className="py-2 pr-4">{entry.displayName ?? '—'}</td>
-                    <td className="py-2 pr-4">{entry.email}</td>
-                    <td className="py-2 pr-4">
-                      {verifiedAuto ? (
-                        <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
-                          Verified auto
-                        </span>
-                      ) : (
-                        <span className="text-[hsl(var(--dashboard-sidebar-muted))]">Manual</span>
-                      )}
-                    </td>
-                    <td className="py-2 pr-4 font-medium">{entry.customPlatformFeePercent}%</td>
-                    <td className="py-2 pr-4 text-[hsl(var(--dashboard-sidebar-muted))]">
-                      {entry.defaultPlatformFeePercent}%
-                    </td>
-                    <td className="py-2">
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => void handleClearOverride(entry)}
-                        className="text-sm text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
-                        title={
-                          verifiedAuto
-                            ? `Clears to verified ${entry.verifiedSellerFeePercent}% for verified sellers`
-                            : 'Clear custom fee'
-                        }
-                      >
-                        Clear
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={['Seller', 'Source', 'Fee', 'Actions']}
+          rows={overrides.map((entry) => {
+            const verifiedAuto = isVerifiedAutoFee(entry);
+            return [
+              <div key={`${entry.userId}-seller`} className="min-w-0">
+                <p className="font-medium">{entry.displayName ?? '—'}</p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  {entry.email}
+                </p>
+              </div>,
+              verifiedAuto ? (
+                <span
+                  key={`${entry.userId}-source`}
+                  className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"
+                >
+                  Verified auto
+                </span>
+              ) : (
+                <span
+                  key={`${entry.userId}-source`}
+                  className="text-[hsl(var(--dashboard-sidebar-muted))]"
+                >
+                  Manual
+                </span>
+              ),
+              <div key={`${entry.userId}-fee`} className="min-w-0">
+                <p className="font-medium">{entry.customPlatformFeePercent}%</p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  Default {entry.defaultPlatformFeePercent}%
+                </p>
+              </div>,
+              <button
+                key={`${entry.userId}-clear`}
+                type="button"
+                disabled={saving}
+                onClick={() => void handleClearOverride(entry)}
+                className="text-sm text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
+                title={
+                  verifiedAuto
+                    ? `Clears to verified ${entry.verifiedSellerFeePercent}% for verified sellers`
+                    : 'Clear custom fee'
+                }
+              >
+                Clear
+              </button>,
+            ];
+          })}
+        />
       )}
     </DashboardCard>
   );

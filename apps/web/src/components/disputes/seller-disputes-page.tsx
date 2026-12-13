@@ -26,8 +26,7 @@ export function SellerDisputesPage() {
 
   const rows = data.map((dispute: MarketplaceDispute) => [
     <TruncatedText key={`title-${dispute.id}`} text={dispute.listing?.title ?? dispute.listingId} />,
-    dispute.buyer?.displayName ?? compactUuid(dispute.buyerId),
-    DISPUTE_REASON_LABELS[dispute.reason],
+    `${dispute.buyer?.displayName ?? compactUuid(dispute.buyerId)} · ${DISPUTE_REASON_LABELS[dispute.reason]}`,
     <DisputeStatusBadge key={`status-${dispute.id}`} status={dispute.disputeStatus} />,
     formatListedAgo(dispute.createdAt),
     <Link
@@ -57,7 +56,7 @@ export function SellerDisputesPage() {
           emptyDescription="Buyer disputes on your sales will appear here."
         >
         <DataTable
-          columns={['Listing', 'Buyer', 'Reason', 'Status', 'Opened', '']}
+          columns={['Listing', 'Details', 'Status', 'Opened', 'Actions']}
           rows={rows}
         />
         {totalPages > 1 ? (

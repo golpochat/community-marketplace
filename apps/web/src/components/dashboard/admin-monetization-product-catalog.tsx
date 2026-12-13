@@ -8,6 +8,7 @@ import type { MonetizationProductUpsertInput } from '@community-marketplace/vali
 import { cn } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
+import { DataTable } from '@/components/dashboard/async-resource';
 import { AdminMonetizationProductModal } from '@/components/dashboard/admin-monetization-product-modal';
 import { monetizationService } from '@/services/monetization.service';
 import type { AdminServiceRole } from '@/services/admin.service';
@@ -219,58 +220,49 @@ export function AdminMonetizationProductCatalog({
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                  <th className="py-2 pr-4 font-medium">Type</th>
-                  <th className="py-2 pr-4 font-medium">Code</th>
-                  <th className="py-2 pr-4 font-medium">Name</th>
-                  <th className="py-2 pr-4 font-medium">Price</th>
-                  <th className="py-2 pr-4 font-medium">Duration</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {products.map((product) => (
-                  <tr
-                    key={product.id}
-                    className="border-b border-[hsl(var(--dashboard-sidebar-border)/0.5)]"
-                  >
-                    <td className="py-2 pr-4">{formatProductType(product.type)}</td>
-                    <td className="py-2 pr-4 font-mono text-xs">{product.code}</td>
-                    <td className="py-2 pr-4">{product.name}</td>
-                    <td className="py-2 pr-4">
-                      {product.price.toFixed(2)} {product.currency}
-                    </td>
-                    <td className="py-2 pr-4">{formatDuration(product)}</td>
-                    <td className="py-2 pr-4">
-                      {statusUpdatingId === product.id ? (
-                        <Loader2 className="h-5 w-5 animate-spin text-[hsl(var(--dashboard-sidebar-muted))]" />
-                      ) : (
-                        <ProductStatusToggle
-                          product={product}
-                          disabled={statusUpdatingId != null}
-                          onToggle={(row, checked) => void handleToggleStatus(row, checked)}
-                        />
-                      )}
-                    </td>
-                    <td className="py-2">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(product)}
-                        aria-label={`Edit ${product.name}`}
-                        className="rounded-lg p-2 text-[hsl(var(--dashboard-sidebar-muted))] transition-colors hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)] hover:text-[hsl(var(--dashboard-main-fg))]"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={['Product', 'Price', 'Status', 'Actions']}
+            rows={products.map((product) => [
+              <div key={`${product.id}-product`} className="min-w-0">
+                <p className="font-medium">{product.name}</p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  {formatProductType(product.type)}
+                  {' · '}
+                  <span className="font-mono">{product.code}</span>
+                </p>
+              </div>,
+              <div key={`${product.id}-price`} className="min-w-0">
+                <p>
+                  {product.price.toFixed(2)} {product.currency}
+                </p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  {formatDuration(product)}
+                </p>
+              </div>,
+              statusUpdatingId === product.id ? (
+                <Loader2
+                  key={`${product.id}-status`}
+                  className="h-5 w-5 animate-spin text-[hsl(var(--dashboard-sidebar-muted))]"
+                />
+              ) : (
+                <ProductStatusToggle
+                  key={`${product.id}-status`}
+                  product={product}
+                  disabled={statusUpdatingId != null}
+                  onToggle={(row, checked) => void handleToggleStatus(row, checked)}
+                />
+              ),
+              <button
+                key={`${product.id}-edit`}
+                type="button"
+                onClick={() => openEditModal(product)}
+                aria-label={`Edit ${product.name}`}
+                className="rounded-lg p-2 text-[hsl(var(--dashboard-sidebar-muted))] transition-colors hover:bg-[hsl(var(--dashboard-sidebar-active)/0.35)] hover:text-[hsl(var(--dashboard-main-fg))]"
+              >
+                <Pencil className="h-4 w-4" />
+              </button>,
+            ])}
+          />
         )}
       </DashboardCard>
 

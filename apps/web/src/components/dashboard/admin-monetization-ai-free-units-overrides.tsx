@@ -8,6 +8,7 @@ import type {
 } from '@community-marketplace/types';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
+import { DataTable } from '@/components/dashboard/async-resource';
 import { monetizationService } from '@/services/monetization.service';
 import type { AdminServiceRole } from '@/services/admin.service';
 
@@ -229,46 +230,28 @@ export function AdminMonetizationAiFreeUnitsOverrides({
       ) : overrides.length === 0 ? (
         <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">No active overrides.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[32rem] text-left text-sm">
-            <thead>
-              <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                <th className="py-2 pr-4 font-medium">Seller</th>
-                <th className="py-2 pr-4 font-medium">Email</th>
-                <th className="py-2 pr-4 font-medium">Override</th>
-                <th className="py-2 pr-4 font-medium">Platform default</th>
-                <th className="py-2 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overrides.map((entry) => (
-                <tr
-                  key={entry.userId}
-                  className="border-b border-[hsl(var(--dashboard-sidebar-border)/0.5)]"
-                >
-                  <td className="py-2 pr-4">{entry.displayName ?? '—'}</td>
-                  <td className="py-2 pr-4">{entry.email}</td>
-                  <td className="py-2 pr-4 font-medium">
-                    {entry.customAiMarketingFreeUnitsMonthly}/mo
-                  </td>
-                  <td className="py-2 pr-4 text-[hsl(var(--dashboard-sidebar-muted))]">
-                    {entry.platformFreeUnitsMonthly}/mo
-                  </td>
-                  <td className="py-2">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => void handleClearOverride(entry)}
-                      className="text-sm text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
-                    >
-                      Clear
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={['Seller', 'Override', 'Default', 'Actions']}
+          rows={overrides.map((entry) => [
+            <div key={`${entry.userId}-seller`} className="min-w-0">
+              <p className="font-medium">{entry.displayName ?? '—'}</p>
+              <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                {entry.email}
+              </p>
+            </div>,
+            `${entry.customAiMarketingFreeUnitsMonthly}/mo`,
+            `${entry.platformFreeUnitsMonthly}/mo`,
+            <button
+              key={`${entry.userId}-clear`}
+              type="button"
+              disabled={saving}
+              onClick={() => void handleClearOverride(entry)}
+              className="text-sm text-[hsl(var(--dashboard-accent))] hover:underline disabled:opacity-50"
+            >
+              Clear
+            </button>,
+          ])}
+        />
       )}
     </DashboardCard>
   );

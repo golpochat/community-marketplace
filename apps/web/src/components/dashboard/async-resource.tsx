@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { cn } from '@community-marketplace/ui';
 import { Card, PageHeader } from '@community-marketplace/ui-dashboard';
 
@@ -16,13 +18,13 @@ interface DashboardPageShellProps {
   emptyTitle?: string;
   emptyDescription?: string;
   /** Optional CTA for full-page empty states (e.g. browse listings). */
-  emptyAction?: React.ReactNode;
+  emptyAction?: ReactNode;
   /**
    * When true, filters/tabs in children stay visible on empty results.
    * Use with inline `DashboardTableBody` empty states inside the page content.
    */
   emptyPreserveFilters?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export function DashboardPageShell({
@@ -61,7 +63,7 @@ export function DashboardPageShell({
 }
 
 interface KeyValueListProps {
-  items: Array<{ label: string; value: React.ReactNode }>;
+  items: Array<{ label: string; value: ReactNode }>;
 }
 
 export function KeyValueList({ items }: KeyValueListProps) {
@@ -79,13 +81,21 @@ export function KeyValueList({ items }: KeyValueListProps) {
 
 interface DataTableProps {
   columns: string[];
-  rows: Array<Array<React.ReactNode>>;
-  /** When false, hides horizontal scroll (use when columns fit the layout). */
+  rows: Array<Array<ReactNode>>;
+  /**
+   * Last-resort horizontal overflow. Cells wrap by default so this should
+   * rarely appear — prefer stacking columns instead of `w-max` tables.
+   */
   scrollable?: boolean;
   /** Per-column widths, e.g. `['20%', '40%', '80px']`. */
   columnWidths?: string[];
   /** Optional per-column cell classes (applied to header and body cells). */
   columnClassNames?: string[];
+}
+
+function isActionsColumn(label: string) {
+  const normalized = label.trim().toLowerCase();
+  return normalized === 'actions' || normalized === '';
 }
 
 export function DataTable({
@@ -96,60 +106,83 @@ export function DataTable({
   columnClassNames,
 }: DataTableProps) {
   return (
-    <div
-      className={cn(
-        'rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]',
-        scrollable ? 'overflow-x-auto' : 'overflow-x-hidden',
-      )}
-    >
-      <table
-        className={cn(
-          'divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm',
-          scrollable ? 'w-max min-w-full' : 'w-full table-fixed',
-        )}
-      >
-        {columnWidths && columnWidths.length > 0 ? (
-          <colgroup>
-            {columnWidths.map((width, index) => (
-              <col key={`${width}-${index}`} style={{ width }} />
-            ))}
-          </colgroup>
-        ) : null}
-        <thead className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)]">
-          <tr>
-            {columns.map((col, index) => (
-              <th
-                key={col}
-                className={cn(
-                  'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]',
-                  scrollable ? 'whitespace-nowrap' : 'overflow-hidden',
-                  columnClassNames?.[index],
-                )}
-              >
-                {col}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))] bg-card">
-          {rows.map((row, index) => (
-            <tr key={index}>
-              {row.map((cell, cellIndex) => (
-                <td
+    <div className="rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
+      <div className="divide-y divide-[hsl(var(--dashboard-sidebar-border))] md:hidden">
+        {rows.map((row, index) => (
+          <div key={index} className="space-y-3 bg-card p-4">
+            {columns.map((col, cellIndex) => {
+              const cell = row[cellIndex];
+              if (cell == null) return null;
+              if (!col) {
+                return (
+                  <div key={cellIndex} className="min-w-0">
+                    {cell}
+                  </div>
+                );
+              }
+              return (
+                <div
                   key={cellIndex}
                   className={cn(
-                    'px-4 py-3 align-top text-[hsl(var(--dashboard-main-fg))]',
-                    scrollable ? 'whitespace-nowrap' : 'overflow-hidden',
-                    columnClassNames?.[cellIndex],
+                    'min-w-0',
+                    isActionsColumn(col) ? 'pt-1' : 'grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1',
                   )}
                 >
-                  {cell}
-                </td>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]">
+                    {col}
+                  </div>
+                  <div className="min-w-0 text-sm text-[hsl(var(--dashboard-main-fg))]">{cell}</div>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      <div className={cn('hidden md:block', scrollable ? 'overflow-x-auto' : 'overflow-x-hidden')}>
+        <table className="w-full table-fixed divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
+          {columnWidths && columnWidths.length > 0 ? (
+            <colgroup>
+              {columnWidths.map((width, index) => (
+                <col key={`${width}-${index}`} style={{ width }} />
+              ))}
+            </colgroup>
+          ) : null}
+          <thead className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)]">
+            <tr>
+              {columns.map((col, index) => (
+                <th
+                  key={`${col}-${index}`}
+                  className={cn(
+                    'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]',
+                    columnClassNames?.[index],
+                  )}
+                >
+                  {col}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))] bg-card">
+            {rows.map((row, index) => (
+              <tr key={index}>
+                {row.map((cell, cellIndex) => (
+                  <td
+                    key={cellIndex}
+                    className={cn(
+                      'px-4 py-3 align-top text-[hsl(var(--dashboard-main-fg))]',
+                      isActionsColumn(columns[cellIndex] ?? '') ? 'overflow-visible' : 'overflow-hidden',
+                      columnClassNames?.[cellIndex],
+                    )}
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

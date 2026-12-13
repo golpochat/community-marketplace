@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ShareAnalyticsSummary } from '@community-marketplace/types';
 import { Card, TruncatedText } from '@community-marketplace/ui-dashboard';
 
-import { DashboardPageShell } from '@/components/dashboard/async-resource';
+import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
 import { shareService } from '@/services/share.service';
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -103,29 +103,16 @@ export function SellerShareAnalyticsPage() {
           {data.topListings.length > 0 && (
             <Card>
               <h2 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Top-performing listings</h2>
-              <div className="mt-4 overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                      <th className="pb-2 pr-4 font-medium">Listing</th>
-                      <th className="pb-2 pr-4 font-medium">Shares</th>
-                      <th className="pb-2 pr-4 font-medium">Clicks</th>
-                      <th className="pb-2 font-medium">CTR</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.topListings.map((row) => (
-                      <tr key={row.listingId} className="border-b border-[hsl(var(--dashboard-sidebar-border))]">
-                        <td className="py-2 pr-4 text-[hsl(var(--dashboard-main-fg))]">
-                          <TruncatedText text={row.title} />
-                        </td>
-                        <td className="py-2 pr-4">{row.shareCount}</td>
-                        <td className="py-2 pr-4">{row.clickCount}</td>
-                        <td className="py-2">{row.clickThroughRate}%</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="mt-4">
+                <DataTable
+                  columns={['Listing', 'Shares', 'Clicks', 'CTR']}
+                  rows={data.topListings.map((row) => [
+                    <TruncatedText key={`${row.listingId}-title`} text={row.title} />,
+                    row.shareCount,
+                    row.clickCount,
+                    `${row.clickThroughRate}%`,
+                  ])}
+                />
               </div>
             </Card>
           )}

@@ -42,39 +42,17 @@ type FraudDialogAction =
   | { kind: 'escalate-signal'; userId: string; listingId?: string }
   | null;
 
-const FRAUD_USER_COLUMNS = ['Seller', 'Email', 'Status', 'Risk', 'Signals', 'Latest', ''] as const;
-const FRAUD_USER_COLUMN_WIDTHS = ['18%', '26%', '12%', '16%', '8%', '14%', '48px'];
-const FRAUD_USER_COLUMN_CLASSES = [
-  'min-w-0',
-  'min-w-0',
-  'min-w-0',
-  'min-w-0 whitespace-nowrap',
-  'min-w-0',
-  'min-w-0',
-  'px-2',
-] as const;
+const FRAUD_USER_COLUMNS = ['Seller', 'Risk', 'Latest', 'Actions'] as const;
+const FRAUD_USER_COLUMN_WIDTHS = ['40%', '22%', '22%', '16%'];
+const FRAUD_USER_COLUMN_CLASSES = ['min-w-0', 'min-w-0', 'min-w-0', 'min-w-0'] as const;
 
-const FRAUD_LISTING_COLUMNS = ['Listing', 'Seller', 'Status', 'Risk', 'Signals', ''] as const;
-const FRAUD_LISTING_COLUMN_WIDTHS = ['30%', '22%', '12%', '18%', '10%', '48px'];
-const FRAUD_LISTING_COLUMN_CLASSES = [
-  'min-w-0',
-  'min-w-0',
-  'min-w-0',
-  'min-w-0 whitespace-nowrap',
-  'min-w-0',
-  'px-2',
-] as const;
+const FRAUD_LISTING_COLUMNS = ['Listing', 'Risk', 'Actions'] as const;
+const FRAUD_LISTING_COLUMN_WIDTHS = ['50%', '30%', '20%'];
+const FRAUD_LISTING_COLUMN_CLASSES = ['min-w-0', 'min-w-0', 'min-w-0'] as const;
 
-const FRAUD_SIGNAL_COLUMNS = ['Type', 'Subject', 'Risk', 'Detected', 'State', ''] as const;
-const FRAUD_SIGNAL_COLUMN_WIDTHS = ['16%', '28%', '14%', '14%', '12%', '48px'];
-const FRAUD_SIGNAL_COLUMN_CLASSES = [
-  'min-w-0',
-  'min-w-0',
-  'min-w-0 whitespace-nowrap',
-  'min-w-0',
-  'min-w-0 whitespace-nowrap',
-  'px-2',
-] as const;
+const FRAUD_SIGNAL_COLUMNS = ['Signal', 'Risk', 'State', 'Actions'] as const;
+const FRAUD_SIGNAL_COLUMN_WIDTHS = ['40%', '20%', '20%', '20%'];
+const FRAUD_SIGNAL_COLUMN_CLASSES = ['min-w-0', 'min-w-0', 'min-w-0', 'min-w-0'] as const;
 
 function QueueCellText({ text }: { text: string }) {
   return (
@@ -367,14 +345,17 @@ export function AdminFraudPage({ role }: { role: AdminServiceRole }) {
   }
 
   const userRows = usersQuery.data.map((user: HighRiskUserSummary) => [
-    <QueueCellText
-      key={`seller-${user.userId}`}
-      text={user.displayName ?? user.email ?? compactUuid(user.userId)}
-    />,
-    <QueueCellText key={`email-${user.userId}`} text={user.email ?? '—'} />,
-    <QueueCellText key={`status-${user.userId}`} text={user.sellerStatus ?? '—'} />,
+    <div key={`seller-${user.userId}`} className="min-w-0">
+      <QueueCellText text={user.displayName ?? user.email ?? compactUuid(user.userId)} />
+      <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+        {user.email ?? '—'}
+        {' · '}
+        {user.sellerStatus ?? '—'}
+        {' · '}
+        {user.signalCount} signals
+      </p>
+    </div>,
     <RiskBadge key={`risk-${user.userId}`} score={user.riskScore} />,
-    user.signalCount,
     <QueueCellText
       key={`latest-${user.userId}`}
       text={user.latestSignalAt ? formatListedAgo(user.latestSignalAt) : '—'}
@@ -385,14 +366,17 @@ export function AdminFraudPage({ role }: { role: AdminServiceRole }) {
   ]);
 
   const listingRows = listingsQuery.data.map((listing: HighRiskListingSummary) => [
-    <TruncatedText key={`title-${listing.listingId}`} text={listing.title} className="max-w-full" />,
-    <QueueCellText
-      key={`seller-${listing.listingId}`}
-      text={listing.sellerName ?? compactUuid(listing.sellerId)}
-    />,
-    <QueueCellText key={`status-${listing.listingId}`} text={listing.status} />,
+    <div key={`title-${listing.listingId}`} className="min-w-0">
+      <TruncatedText text={listing.title} className="max-w-full" />
+      <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+        {listing.sellerName ?? compactUuid(listing.sellerId)}
+        {' · '}
+        {listing.status}
+        {' · '}
+        {listing.signalCount} signals
+      </p>
+    </div>,
     <RiskBadge key={`risk-${listing.listingId}`} score={listing.riskScore} />,
-    listing.signalCount,
     <IconActionGroup key={`actions-${listing.listingId}`}>
       <IconActionButton
         icon="eye"
@@ -403,22 +387,18 @@ export function AdminFraudPage({ role }: { role: AdminServiceRole }) {
   ]);
 
   const signalRows = signalsQuery.data.map((signal: FraudSignalListItem) => [
-    <QueueCellText key={`type-${signal.id}`} text={FRAUD_SIGNAL_LABELS[signal.signalType]} />,
     <div key={`subject-${signal.id}`} className="min-w-0 overflow-hidden">
-      <p className="truncate font-medium text-[hsl(var(--dashboard-main-fg))]" title={formatSubjectLabel(signal)}>
-        {formatSubjectLabel(signal)}
+      <p className="truncate font-medium text-[hsl(var(--dashboard-main-fg))]" title={FRAUD_SIGNAL_LABELS[signal.signalType]}>
+        {FRAUD_SIGNAL_LABELS[signal.signalType]}
       </p>
-      {signal.listingTitle ? (
-        <p
-          className="truncate text-xs text-[hsl(var(--dashboard-sidebar-muted))]"
-          title={signal.listingTitle}
-        >
-          {signal.listingTitle}
-        </p>
-      ) : null}
+      <p className="truncate text-xs text-[hsl(var(--dashboard-sidebar-muted))]" title={formatSubjectLabel(signal)}>
+        {formatSubjectLabel(signal)}
+        {signal.listingTitle ? ` · ${signal.listingTitle}` : ''}
+        {' · '}
+        {formatListedAgo(signal.createdAt)}
+      </p>
     </div>,
     <RiskBadge key={`risk-${signal.id}`} score={signal.riskScore} />,
-    <QueueCellText key={`detected-${signal.id}`} text={formatListedAgo(signal.createdAt)} />,
     <SignalStatusBadge key={`state-${signal.id}`} status={fraudSignalStatus(signal)} />,
     <IconActionGroup key={`actions-${signal.id}`}>
       <IconActionButton icon="eye" label="Review" onClick={() => setSelectedSignalId(signal.id)} />

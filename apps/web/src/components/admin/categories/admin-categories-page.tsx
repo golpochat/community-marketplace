@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { Category } from '@community-marketplace/types';
 
-import { DashboardPageShell } from '@/components/dashboard/async-resource';
+import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
 import { useAdminServiceRole } from '@/hooks/use-admin-service-role';
 import { adminService } from '@/services/admin.service';
 
@@ -90,56 +90,38 @@ export function AdminCategoriesPage() {
       ) : rows.length === 0 ? (
         <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">No categories found.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-xs uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="px-4 py-3 font-semibold">Slug</th>
-                <th className="px-4 py-3 font-semibold">Flags</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))]">
-              {rows.map((row) => {
-                const busy = savingId === row.id;
-                return (
-                  <tr key={row.id}>
-                    <td className="px-4 py-3 font-medium text-[hsl(var(--dashboard-main-fg))]">
-                      {row.name}
-                    </td>
-                    <td className="px-4 py-3 text-[hsl(var(--dashboard-sidebar-muted))]">
-                      {row.slug}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-4">
-                        <FlagToggle
-                          label="Requires review"
-                          checked={row.requiresReview}
-                          disabled={busy}
-                          onChange={(next) =>
-                            void patchFlags(row.id, { requiresReview: next })
-                          }
-                        />
-                        <FlagToggle
-                          label="Hidden"
-                          checked={row.isHidden}
-                          disabled={busy}
-                          onChange={(next) => void patchFlags(row.id, { isHidden: next })}
-                        />
-                        <FlagToggle
-                          label="Active"
-                          checked={row.isActive}
-                          disabled={busy}
-                          onChange={(next) => void patchFlags(row.id, { isActive: next })}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={['Category', 'Flags']}
+          rows={rows.map((row) => {
+            const busy = savingId === row.id;
+            return [
+              <div key={`${row.id}-name`} className="min-w-0">
+                <p className="font-medium text-[hsl(var(--dashboard-main-fg))]">{row.name}</p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">{row.slug}</p>
+              </div>,
+              <div key={`${row.id}-flags`} className="flex flex-wrap gap-4">
+                <FlagToggle
+                  label="Requires review"
+                  checked={row.requiresReview}
+                  disabled={busy}
+                  onChange={(next) => void patchFlags(row.id, { requiresReview: next })}
+                />
+                <FlagToggle
+                  label="Hidden"
+                  checked={row.isHidden}
+                  disabled={busy}
+                  onChange={(next) => void patchFlags(row.id, { isHidden: next })}
+                />
+                <FlagToggle
+                  label="Active"
+                  checked={row.isActive}
+                  disabled={busy}
+                  onChange={(next) => void patchFlags(row.id, { isActive: next })}
+                />
+              </div>,
+            ];
+          })}
+        />
       )}
     </DashboardPageShell>
   );

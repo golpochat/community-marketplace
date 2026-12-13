@@ -37,16 +37,15 @@ const USER_MANAGEMENT_TABS = [
   { id: 'invitations', label: 'Invitations' },
 ] as const;
 
-const USER_MANAGEMENT_ADMIN_COLUMNS = ['Name', 'Email', 'Role', 'Status', 'Actions'] as const;
+const USER_MANAGEMENT_ADMIN_COLUMNS = ['Admin', 'Role', 'Status', 'Actions'] as const;
 
-const USER_MANAGEMENT_ADMIN_COLUMN_WIDTHS = ['22%', '34%', '20%', '68px', '108px'];
+const USER_MANAGEMENT_ADMIN_COLUMN_WIDTHS = ['36%', '20%', '16%', '28%'];
 
 const USER_MANAGEMENT_ADMIN_COLUMN_CLASSES = [
   'min-w-0',
   'min-w-0',
   'min-w-0',
-  'px-2',
-  'px-2',
+  'min-w-0',
 ] as const;
 
 const USER_MANAGEMENT_PATH = '/super-admin/user-management';
@@ -222,12 +221,14 @@ export function SuperAdminUserManagementPage() {
     const roleLabel = formatRoleLabel(admin.role);
 
     return [
-      <span key={`name-${admin.id}`} className="block truncate" title={name}>
-        {name}
-      </span>,
-      <span key={`email-${admin.id}`} className="block truncate" title={admin.email}>
-        {admin.email}
-      </span>,
+      <div key={`name-${admin.id}`} className="min-w-0">
+        <span className="block truncate font-medium" title={name}>
+          {name}
+        </span>
+        <span className="mt-0.5 block truncate text-xs text-[hsl(var(--dashboard-sidebar-muted))]" title={admin.email}>
+          {admin.email}
+        </span>
+      </div>,
       <span key={`role-${admin.id}`} className="block truncate" title={roleLabel}>
         {roleLabel}
       </span>,

@@ -73,6 +73,7 @@ export type { TooltipProps, TooltipSide } from './ui/Tooltip';
 
 export { IconActionButton, IconActionGroup } from './ui/IconActionButton';
 export type { IconActionButtonProps } from './ui/IconActionButton';
+export { shortActionCaption } from './ui/short-action-caption';
 
 export { TruncatedText, TABLE_TITLE_MAX_LENGTH } from './ui/TruncatedText';
 export type { TruncatedTextProps } from './ui/TruncatedText';

@@ -7,6 +7,7 @@ import { PLATFORM_PURCHASE_TYPES } from '@community-marketplace/types';
 import { Button, Select, useAppFeedback } from '@community-marketplace/ui';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
 
+import { DataTable } from '@/components/dashboard/async-resource';
 import { ReasonPromptDialog } from '@/components/shared/reason-prompt-dialog';
 import { SKU_REFUND_REASON_PRESETS } from '@/lib/admin-reason-presets';
 import { monetizationService } from '@/services/monetization.service';
@@ -162,51 +163,36 @@ export function AdminMonetizationPurchases({ role }: AdminMonetizationPurchasesP
         ) : rows.length === 0 ? (
           <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">No purchases found.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-left text-sm">
-              <thead>
-                <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                  <th className="py-2 pr-3 font-medium">When</th>
-                  <th className="py-2 pr-3 font-medium">SKU</th>
-                  <th className="py-2 pr-3 font-medium">User</th>
-                  <th className="py-2 pr-3 font-medium">Amount</th>
-                  <th className="py-2 pr-3 font-medium">Status</th>
-                  <th className="py-2 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b border-[hsl(var(--dashboard-sidebar-border))]/60"
-                  >
-                    <td className="py-2 pr-3 whitespace-nowrap">
-                      {new Date(row.createdAt).toLocaleString('en-IE')}
-                    </td>
-                    <td className="py-2 pr-3">{SKU_LABELS[row.type] ?? row.type}</td>
-                    <td className="py-2 pr-3">{row.userEmail ?? row.userId.slice(0, 8)}</td>
-                    <td className="py-2 pr-3">{formatMoney(row.amount, row.currency)}</td>
-                    <td className="py-2 pr-3">{row.status}</td>
-                    <td className="py-2">
-                      {row.status === 'succeeded' ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={refundingId === row.id}
-                          onClick={() => setRefundTarget(row)}
-                        >
-                          {refundingId === row.id ? 'Refunding…' : 'Refund'}
-                        </Button>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={['Purchase', 'Status', 'Actions']}
+            rows={rows.map((row) => [
+              <div key={`${row.id}-sku`} className="min-w-0">
+                <p className="font-medium">{SKU_LABELS[row.type] ?? row.type}</p>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  {formatMoney(row.amount, row.currency)}
+                  {' · '}
+                  {row.userEmail ?? row.userId.slice(0, 8)}
+                  {' · '}
+                  {new Date(row.createdAt).toLocaleString('en-IE')}
+                </p>
+              </div>,
+              row.status,
+              row.status === 'succeeded' ? (
+                <Button
+                  key={`${row.id}-refund`}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={refundingId === row.id}
+                  onClick={() => setRefundTarget(row)}
+                >
+                  {refundingId === row.id ? 'Refunding…' : 'Refund'}
+                </Button>
+              ) : (
+                '—'
+              ),
+            ])}
+          />
         )}
 
         {totalPages > 1 ? (

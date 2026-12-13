@@ -123,10 +123,15 @@ export function AdminMessageModerationPage({
   const rows = flags.map((flag) => {
     const isActing = actingId === flag.id;
     return [
-      compactUuid(flag.id),
-      flag.reason,
-      flag.messageContent.slice(0, 60) + (flag.messageContent.length > 60 ? '…' : ''),
-      flag.listingTitle,
+      <div key={`${flag.id}-msg`} className="min-w-0">
+        <p className="font-medium text-[hsl(var(--dashboard-main-fg))]">{flag.listingTitle}</p>
+        <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+          {flag.reason}
+          {' · '}
+          {flag.messageContent.slice(0, 60)}
+          {flag.messageContent.length > 60 ? '…' : ''}
+        </p>
+      </div>,
       flag.reporterDisplayName ?? (flag.reporterId ? compactUuid(flag.reporterId) : '—'),
       <div key={flag.id} className="flex flex-wrap gap-2">
         <IconActionGroup>
@@ -194,7 +199,7 @@ export function AdminMessageModerationPage({
             emptyDescription="Open message reports will appear here when users flag a conversation."
           >
             <DataTable
-              columns={['ID', 'Reason', 'Message', 'Listing', 'Reporter', 'Actions']}
+              columns={['Report', 'Reporter', 'Actions']}
               rows={rows}
             />
             <AdminTableFooter

@@ -1,8 +1,12 @@
+'use client';
+
 import Link from 'next/link';
+import { createContext, useContext, type ReactNode } from 'react';
 
 import { cn } from '@community-marketplace/ui';
 
 import { Icon, type DashboardIconName } from './Icon';
+import { shortActionCaption } from './short-action-caption';
 import { Tooltip } from './Tooltip';
 
 export interface IconActionButtonProps {
@@ -28,6 +32,8 @@ const VARIANT_CLASSES = {
     'border-transparent text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40',
 } as const;
 
+const IconActionCaptionContext = createContext(true);
+
 export function IconActionButton({
   icon,
   label,
@@ -39,11 +45,13 @@ export function IconActionButton({
   type = 'button',
   className,
 }: IconActionButtonProps) {
-  const withCaption = Boolean(caption);
+  const groupCaptions = useContext(IconActionCaptionContext);
+  const shownCaption = caption ?? (groupCaptions ? shortActionCaption(label) : undefined);
+  const withCaption = Boolean(shownCaption);
   const buttonClassName = cn(
     'inline-flex items-center justify-center rounded-md transition-colors',
     withCaption
-      ? 'h-auto min-h-11 w-full min-w-[4.5rem] flex-col gap-0.5 px-1 py-1.5'
+      ? 'h-auto min-h-11 w-full min-w-[4.25rem] max-w-[5.5rem] flex-col gap-0.5 px-1 py-1.5'
       : 'h-11 w-11',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANT_CLASSES[variant],
@@ -53,9 +61,9 @@ export function IconActionButton({
   const inner = (
     <>
       <Icon name={icon} size={16} />
-      {caption ? (
+      {shownCaption ? (
         <span className="max-w-full truncate text-center text-[10px] font-medium leading-tight text-current">
-          {caption}
+          {shownCaption}
         </span>
       ) : null}
     </>
@@ -83,6 +91,19 @@ export function IconActionButton({
   return <Tooltip label={label}>{content}</Tooltip>;
 }
 
-export function IconActionGroup({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('flex flex-wrap items-center gap-1', className)}>{children}</div>;
+export function IconActionGroup({
+  children,
+  className,
+  captions = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** When false, icons stay 44×44 with hover tooltips only. Default: captions under icons. */
+  captions?: boolean;
+}) {
+  return (
+    <IconActionCaptionContext.Provider value={captions}>
+      <div className={cn('flex flex-wrap items-end gap-1', className)}>{children}</div>
+    </IconActionCaptionContext.Provider>
+  );
 }

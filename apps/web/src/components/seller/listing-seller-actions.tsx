@@ -4,7 +4,11 @@ import Link from 'next/link';
 
 import type { Listing, ListingPackageType, ListingStatus } from '@community-marketplace/types';
 import { cn, DropdownMenuItem, DropdownMenuPortal } from '@community-marketplace/ui';
-import { IconActionButton, type DashboardIconName } from '@community-marketplace/ui-dashboard';
+import {
+  IconActionButton,
+  shortActionCaption,
+  type DashboardIconName,
+} from '@community-marketplace/ui-dashboard';
 
 interface ListingSellerActionsProps {
   listing: Listing;
@@ -80,31 +84,6 @@ function iconColumnClass(columns: number): string {
   if (columns === 2) return 'grid-cols-2';
   if (columns === 3) return 'grid-cols-3';
   return 'grid-cols-4';
-}
-
-/** Short visible caption for touch — full phrase stays on aria-label / title. */
-function shortActionCaption(label: string): string {
-  const known: Record<string, string> = {
-    'Edit listing': 'Edit',
-    'View listing': 'View',
-    Edit: 'Edit',
-    View: 'View',
-    'Submit for review': 'Submit',
-    'Cancel review': 'Cancel',
-    'Boost listing': 'Boost',
-    'Feature listing': 'Feature',
-    'Pause listing': 'Pause',
-    'Resume listing': 'Resume',
-    'Mark as sold': 'Sold',
-    'End listing': 'End',
-    'Renew listing': 'Renew',
-    'Duplicate listing': 'Copy',
-    'Mark as available again': 'Available',
-    'Delete listing': 'Delete',
-    'Resubmit for review': 'Resubmit',
-    'Withdraw listing': 'Withdraw',
-  };
-  return known[label] ?? label;
 }
 
 const rowButtonClass =

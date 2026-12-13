@@ -14,7 +14,7 @@ import type {
 import { SELLER_LEAD_SOURCES, SELLER_LEAD_STATUSES } from '@community-marketplace/types';
 import { Button, Input, Select, useAppFeedback, cn } from '@community-marketplace/ui';
 
-import { DashboardPageShell } from '@/components/dashboard/async-resource';
+import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
 import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs';
 import { useAdminServiceRole } from '@/hooks/use-admin-service-role';
 import { parseOutreachCsv } from '@/lib/outreach-csv';
@@ -565,50 +565,34 @@ function TemplatesPanel({
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-xs uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]">
-            <tr>
-              <th className="px-4 py-3 font-semibold">Name</th>
-              <th className="px-4 py-3 font-semibold">Subject</th>
-              <th className="px-4 py-3 font-semibold">Type</th>
-              <th className="px-4 py-3 font-semibold">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {templates.map((template) => (
-              <tr
-                key={template.id}
-                className="border-t border-[hsl(var(--dashboard-sidebar-border))]"
+      <DataTable
+        columns={['Template', 'Type', 'Actions']}
+        rows={templates.map((template) => [
+          <div key={`${template.id}-template`} className="min-w-0">
+            <p className="font-medium">{template.name}</p>
+            <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+              {template.subject}
+            </p>
+          </div>,
+          template.isSystem ? 'System' : 'Custom',
+          <div key={`${template.id}-actions`} className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => startEdit(template)}>
+              Edit
+            </Button>
+            {!template.isSystem ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={busy}
+                onClick={() => void remove(template.id)}
               >
-                <td className="px-4 py-3 font-medium">{template.name}</td>
-                <td className="px-4 py-3 text-[hsl(var(--dashboard-sidebar-muted))]">
-                  {template.subject}
-                </td>
-                <td className="px-4 py-3">{template.isSystem ? 'System' : 'Custom'}</td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="secondary" size="sm" onClick={() => startEdit(template)}>
-                      Edit
-                    </Button>
-                    {!template.isSystem ? (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        disabled={busy}
-                        onClick={() => void remove(template.id)}
-                      >
-                        Delete
-                      </Button>
-                    ) : null}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                Delete
+              </Button>
+            ) : null}
+          </div>,
+        ])}
+      />
 
       {editingId ? (
         <div className="space-y-3 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] p-4">
@@ -706,57 +690,39 @@ function HistoryPanel() {
       ) : items.length === 0 ? (
         <p className="text-sm text-[hsl(var(--dashboard-sidebar-muted))]">No outreach sends yet.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-xs uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]">
-              <tr>
-                <th className="px-4 py-3 font-semibold">When</th>
-                <th className="px-4 py-3 font-semibold">To</th>
-                <th className="px-4 py-3 font-semibold">Business</th>
-                <th className="px-4 py-3 font-semibold">Subject</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Sender</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border-t border-[hsl(var(--dashboard-sidebar-border))]"
-                >
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    {new Date(row.createdAt).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div>{row.toEmail}</div>
-                    {row.toFirstName ? (
-                      <div className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                        {row.toFirstName}
-                      </div>
-                    ) : null}
-                  </td>
-                  <td className="px-4 py-3">{row.toBusinessName ?? '—'}</td>
-                  <td className="px-4 py-3 max-w-[220px] truncate">{row.subject}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={cn(
-                        'inline-flex rounded px-2 py-0.5 text-xs font-medium',
-                        row.status === 'sent' && 'bg-green-100 text-green-800',
-                        row.status === 'failed' && 'bg-red-100 text-red-800',
-                        row.status === 'queued' && 'bg-amber-100 text-amber-800',
-                      )}
-                    >
-                      {row.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-[hsl(var(--dashboard-sidebar-muted))]">
-                    {row.sentByEmail ?? '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={['To', 'Message', 'Status', 'Business']}
+          rows={items.map((row) => [
+            <div key={`${row.id}-to`} className="min-w-0">
+              <p>{row.toEmail}</p>
+              {row.toFirstName ? (
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  {row.toFirstName}
+                </p>
+              ) : null}
+            </div>,
+            <div key={`${row.id}-message`} className="min-w-0">
+              <p>{row.subject}</p>
+              <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                {new Date(row.createdAt).toLocaleString()}
+                {' · '}
+                {row.sentByEmail ?? '—'}
+              </p>
+            </div>,
+            <span
+              key={`${row.id}-status`}
+              className={cn(
+                'inline-flex rounded px-2 py-0.5 text-xs font-medium',
+                row.status === 'sent' && 'bg-green-100 text-green-800',
+                row.status === 'failed' && 'bg-red-100 text-red-800',
+                row.status === 'queued' && 'bg-amber-100 text-amber-800',
+              )}
+            >
+              {row.status}
+            </span>,
+            row.toBusinessName ?? '—',
+          ])}
+        />
       )}
 
       {totalPages > 1 ? (
@@ -929,62 +895,42 @@ function LeadsPanel({
           No leads yet. Add one or import a CSV from your Dublin hunt.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[hsl(var(--dashboard-sidebar-border))]">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-xs uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Business</th>
-                <th className="px-4 py-3 font-semibold">Contact</th>
-                <th className="px-4 py-3 font-semibold">Area</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Follow-up</th>
-                <th className="px-4 py-3 font-semibold">Sends</th>
-                <th className="px-4 py-3 font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((lead) => (
-                <tr
-                  key={lead.id}
-                  className="border-t border-[hsl(var(--dashboard-sidebar-border))]"
-                >
-                  <td className="px-4 py-3">
-                    <div className="font-medium">{lead.businessName}</div>
-                    <div className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                      {SOURCE_LABELS[lead.source]}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div>{lead.email}</div>
-                    {lead.contactName ? (
-                      <div className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-                        {lead.contactName}
-                      </div>
-                    ) : null}
-                  </td>
-                  <td className="px-4 py-3">{lead.area ?? '—'}</td>
-                  <td className="px-4 py-3">{STATUS_LABELS[lead.status]}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    {lead.nextFollowUpAt
-                      ? new Date(lead.nextFollowUpAt).toLocaleDateString()
-                      : '—'}
-                  </td>
-                  <td className="px-4 py-3">{lead.sendCount ?? 0}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-2">
-                      <Button type="button" size="sm" variant="secondary" onClick={() => setSelected(lead)}>
-                        Open
-                      </Button>
-                      <Button type="button" size="sm" onClick={() => onEmailLead(lead)}>
-                        Email
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={['Lead', 'Status', 'Follow-up', 'Actions']}
+          rows={items.map((lead) => [
+            <div key={`${lead.id}-lead`} className="min-w-0">
+              <p className="font-medium">{lead.businessName}</p>
+              <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                {SOURCE_LABELS[lead.source]}
+                {' · '}
+                {lead.email}
+                {lead.contactName ? ` · ${lead.contactName}` : ''}
+              </p>
+            </div>,
+            <div key={`${lead.id}-status`} className="min-w-0">
+              <p>{STATUS_LABELS[lead.status]}</p>
+              <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                {lead.area ?? '—'}
+              </p>
+            </div>,
+            <div key={`${lead.id}-followup`} className="min-w-0">
+              <p>
+                {lead.nextFollowUpAt ? new Date(lead.nextFollowUpAt).toLocaleDateString() : '—'}
+              </p>
+              <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                {lead.sendCount ?? 0} sends
+              </p>
+            </div>,
+            <div key={`${lead.id}-actions`} className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant="secondary" onClick={() => setSelected(lead)}>
+                Open
+              </Button>
+              <Button type="button" size="sm" onClick={() => onEmailLead(lead)}>
+                Email
+              </Button>
+            </div>,
+          ])}
+        />
       )}
 
       {totalPages > 1 ? (

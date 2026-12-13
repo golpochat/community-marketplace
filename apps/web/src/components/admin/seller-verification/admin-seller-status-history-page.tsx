@@ -7,7 +7,7 @@ import { Card } from '@community-marketplace/ui-dashboard';
 
 import { SellerStatusBadge } from '@/components/admin/seller-verification/seller-status-badge';
 import { AdminTableFooter } from '@/components/dashboard/admin-table-footer';
-import { DashboardPageShell } from '@/components/dashboard/async-resource';
+import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
 import { DashboardFilteredEmptyState } from '@/components/dashboard/dashboard-filtered-empty-state';
 import { usePaginatedQuery } from '@/hooks/use-paginated-query';
 import { ADMIN_SELLER_VERIFICATION_VIEW_LABELS } from '@/lib/admin-seller-verification-routes';
@@ -103,36 +103,23 @@ export function AdminSellerStatusHistoryPage({ role }: { role: AdminServiceRole 
             onClearFilters={clearSearch}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))]">
-                  <th className="px-3 py-2 font-medium">Old status</th>
-                  <th className="px-3 py-2 font-medium">New status</th>
-                  <th className="px-3 py-2 font-medium">Changed by</th>
-                  <th className="px-3 py-2 font-medium">Reason</th>
-                  <th className="px-3 py-2 font-medium">Changed at</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((row) => (
-                  <tr key={row.id} className="border-b border-[hsl(var(--dashboard-sidebar-border))]">
-                    <td className="px-3 py-2">
-                      <SellerStatusBadge status={row.oldStatus} />
-                    </td>
-                    <td className="px-3 py-2">
-                      <SellerStatusBadge status={row.newStatus} />
-                    </td>
-                    <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">
-                      {row.changedByName ?? (row.changedBy ? compactUuid(row.changedBy) : 'System')}
-                    </td>
-                    <td className="px-3 py-2 text-[hsl(var(--dashboard-main-fg))]">{row.reason ?? '—'}</td>
-                    <td className="px-3 py-2 text-[hsl(var(--dashboard-sidebar-muted))]">{formatDateTime(row.createdAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={['Change', 'Changed by', 'Reason']}
+            rows={data.map((row) => [
+              <div key={`${row.id}-change`} className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SellerStatusBadge status={row.oldStatus} />
+                  <span className="text-xs text-[hsl(var(--dashboard-sidebar-muted))]">→</span>
+                  <SellerStatusBadge status={row.newStatus} />
+                </div>
+                <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+                  {formatDateTime(row.createdAt)}
+                </p>
+              </div>,
+              row.changedByName ?? (row.changedBy ? compactUuid(row.changedBy) : 'System'),
+              row.reason ?? '—',
+            ])}
+          />
         )}
 
         {searchUserId && data.length > 0 ? (

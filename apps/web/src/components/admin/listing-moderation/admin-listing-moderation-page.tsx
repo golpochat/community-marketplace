@@ -134,54 +134,59 @@ export function AdminListingModerationPage({ role }: { role: AdminServiceRole })
       '—';
 
     return [
-      <ListingThumb key={`thumb-${listing.id}`} listing={listing} />,
-      <TruncatedText key={`title-${listing.id}`} text={listing.title} />,
-      listing.seller?.displayName ?? compactUuid(listing.sellerId),
-      formatCurrency(listing.price, listing.currency),
+      <div key={`listing-${listing.id}`} className="flex min-w-0 items-start gap-3">
+        <ListingThumb listing={listing} />
+        <div className="min-w-0">
+          <TruncatedText text={listing.title} />
+          <p className="mt-0.5 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
+            {listing.seller?.displayName ?? compactUuid(listing.sellerId)}
+            {' · '}
+            {formatCurrency(listing.price, listing.currency)}
+          </p>
+        </div>
+      </div>,
       <ListingStatusBadge key={`status-${listing.id}`} status={listing.status} />,
       <TruncatedText key={`reason-${listing.id}`} text={reason} />,
-      <div key={`actions-${listing.id}`} className="flex flex-wrap gap-2">
-        <IconActionGroup>
-          <IconActionButton
-            icon="eye"
-            label="View"
-            onClick={() => setReviewListingId(listing.id)}
-          />
-          {(queue === 'pending' || queue === 'flagged') && (
-            <>
-              <IconActionButton
-                icon="check"
-                label={isActing ? 'Working…' : 'Approve'}
-                variant="accent"
-                disabled={isActing}
-                onClick={() => void handleApprove(listing.id)}
-              />
-              <IconActionButton
-                icon="alert-triangle"
-                label="Investigate"
-                disabled={isActing}
-                onClick={() => setListingPrompt({ listingId: listing.id, kind: 'investigate' })}
-              />
-              <IconActionButton
-                icon="x"
-                label="Reject"
-                variant="danger"
-                disabled={isActing}
-                onClick={() => setListingPrompt({ listingId: listing.id, kind: 'reject' })}
-              />
-            </>
-          )}
-          {queue !== 'removed' && (
+      <IconActionGroup key={`actions-${listing.id}`}>
+        <IconActionButton
+          icon="eye"
+          label="View"
+          onClick={() => setReviewListingId(listing.id)}
+        />
+        {(queue === 'pending' || queue === 'flagged') && (
+          <>
             <IconActionButton
-              icon="trash"
-              label="Remove"
+              icon="check"
+              label={isActing ? 'Working…' : 'Approve'}
+              variant="accent"
+              disabled={isActing}
+              onClick={() => void handleApprove(listing.id)}
+            />
+            <IconActionButton
+              icon="alert-triangle"
+              label="Investigate"
+              disabled={isActing}
+              onClick={() => setListingPrompt({ listingId: listing.id, kind: 'investigate' })}
+            />
+            <IconActionButton
+              icon="x"
+              label="Reject"
               variant="danger"
               disabled={isActing}
-              onClick={() => setListingPrompt({ listingId: listing.id, kind: 'remove' })}
+              onClick={() => setListingPrompt({ listingId: listing.id, kind: 'reject' })}
             />
-          )}
-        </IconActionGroup>
-      </div>,
+          </>
+        )}
+        {queue !== 'removed' && (
+          <IconActionButton
+            icon="trash"
+            label="Remove"
+            variant="danger"
+            disabled={isActing}
+            onClick={() => setListingPrompt({ listingId: listing.id, kind: 'remove' })}
+          />
+        )}
+      </IconActionGroup>,
     ];
   });
 
@@ -211,8 +216,9 @@ export function AdminListingModerationPage({ role }: { role: AdminServiceRole })
             emptyDescription="Switch to another queue tab above to continue reviewing."
           >
             <DataTable
-              columns={['', 'Title', 'Seller', 'Price', 'Status', 'Reason', 'Actions']}
+              columns={['Listing', 'Status', 'Reason', 'Actions']}
               rows={rows}
+              columnWidths={['36%', '16%', '24%', '24%']}
             />
             <AdminTableFooter
               page={page}

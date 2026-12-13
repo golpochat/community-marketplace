@@ -988,11 +988,10 @@ export function SellerListingsPage() {
                     <table className="w-full table-fixed divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
                       <thead>
                         <tr className="bg-[hsl(var(--dashboard-sidebar-active)/0.35)] text-left text-[hsl(var(--dashboard-main-fg))]">
-                          <th className="w-16 px-3 py-2 font-medium">Photo</th>
                           <th className="px-3 py-2 font-medium">Listing</th>
                           <th className="w-28 px-3 py-2 font-medium">Price</th>
                           <th className="w-36 px-3 py-2 font-medium">Status</th>
-                          <th className="w-40 px-3 py-2 font-medium">Actions</th>
+                          <th className="w-48 px-3 py-2 font-medium">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))]">
@@ -1002,34 +1001,36 @@ export function SellerListingsPage() {
                             className={listingNeedsAttentionRowClass(listing.status)}
                           >
                             <td className="px-3 py-2 align-top">
-                              <Link
-                                href={buildListingPath(listing)}
-                                className="inline-flex"
-                                aria-label={`View listing: ${listing.title}`}
-                              >
-                                <SellerListingThumb listing={listing} />
-                              </Link>
-                            </td>
-                            <td className="px-3 py-2 align-top">
-                              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                              <div className="flex min-w-0 items-start gap-3">
                                 <Link
                                   href={buildListingPath(listing)}
-                                  className="min-w-0 font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
+                                  className="inline-flex shrink-0"
+                                  aria-label={`View listing: ${listing.title}`}
                                 >
-                                  <TruncatedText
-                                    text={listing.title}
-                                    maxLength={80}
-                                    className="max-w-full"
-                                  />
+                                  <SellerListingThumb listing={listing} />
                                 </Link>
-                                <FeaturedBadge
-                                  featuredUntil={listing.featuredUntil}
-                                  isFeatured={listing.isFeatured}
-                                />
-                                <BoostedBadge boostedUntil={listing.boostedUntil} />
-                              </div>
-                              <div className="mt-1">
-                                <SellerListingMetaLine listing={listing} />
+                                <div className="min-w-0">
+                                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Link
+                                      href={buildListingPath(listing)}
+                                      className="min-w-0 font-medium text-[hsl(var(--dashboard-accent))] underline-offset-2 hover:underline"
+                                    >
+                                      <TruncatedText
+                                        text={listing.title}
+                                        maxLength={80}
+                                        className="max-w-full"
+                                      />
+                                    </Link>
+                                    <FeaturedBadge
+                                      featuredUntil={listing.featuredUntil}
+                                      isFeatured={listing.isFeatured}
+                                    />
+                                    <BoostedBadge boostedUntil={listing.boostedUntil} />
+                                  </div>
+                                  <div className="mt-1">
+                                    <SellerListingMetaLine listing={listing} />
+                                  </div>
+                                </div>
                               </div>
                             </td>
                             <td className="px-3 py-2 align-top">
