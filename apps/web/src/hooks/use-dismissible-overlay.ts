@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 
+import { subscribeOverlayEscape } from '@community-marketplace/ui';
+
 interface UseDismissibleOverlayOptions {
   open: boolean;
   onClose: () => void;
@@ -31,15 +33,10 @@ export function useDismissibleOverlay({
   useEffect(() => {
     if (!open || !enabled) return;
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
+    return subscribeOverlayEscape(() => {
       blurActiveElement();
       onClose();
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    });
   }, [open, enabled, onClose]);
 
   useEffect(() => {

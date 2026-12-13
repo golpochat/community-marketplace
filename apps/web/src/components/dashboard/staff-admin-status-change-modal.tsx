@@ -50,7 +50,7 @@ export function StaffAdminStatusChangeModal({
   const statusLabel = nextStatus === 'active' ? 'Activate' : 'Deactivate';
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+    <DismissibleOverlay open={open} onClose={onClose} elevated>
       <div className={dashboardModalPanelClass()}>
         <h3
           id="staff-status-change-title"

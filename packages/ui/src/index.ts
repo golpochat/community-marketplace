@@ -3,7 +3,10 @@ export {
   MODAL_SCRIM_CLASS,
   MODAL_PANEL_CLASS,
   DASHBOARD_MODAL_PANEL_CLASS,
+  MODAL_LAYER_CLASS,
+  MODAL_LAYER_ELEVATED_CLASS,
 } from './lib/modal-chrome';
+export { subscribeOverlayEscape } from './lib/overlay-stack';
 export { BRAND_ICON_MARK, BRAND_ICON_MARK_SUBTLE, resolveImageSrc } from './lib/brand-media';
 
 export { BrandAvatar } from './components/brand-avatar';

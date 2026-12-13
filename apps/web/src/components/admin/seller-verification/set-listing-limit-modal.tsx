@@ -28,7 +28,7 @@ export function SetListingLimitModal({
   if (!open) return null;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]">
+    <DismissibleOverlay open={open} onClose={onClose} elevated>
       <div className={dashboardModalPanelClass('max-w-md')}>
         <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Set Listing Limit – {sellerName}</h3>
         <p className="mt-1 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">Current limit: {currentLimit}</p>

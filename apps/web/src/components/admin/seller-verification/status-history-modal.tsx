@@ -61,7 +61,7 @@ export function StatusHistoryModal({
   if (!open) return null;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]">
+    <DismissibleOverlay open={open} onClose={onClose} elevated>
       <div
         className={dashboardModalPanelClass(
           'flex max-h-[85vh] max-w-3xl flex-col overflow-hidden p-0',

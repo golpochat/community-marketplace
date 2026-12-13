@@ -1,8 +1,15 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 
-import { MODAL_PANEL_CLASS, MODAL_SCRIM_CLASS } from '../lib/modal-chrome';
+import {
+  MODAL_LAYER_CLASS,
+  MODAL_LAYER_ELEVATED_CLASS,
+  MODAL_PANEL_CLASS,
+  MODAL_SCRIM_CLASS,
+} from '../lib/modal-chrome';
+import { subscribeOverlayEscape } from '../lib/overlay-stack';
 import { cn } from '../lib/utils';
 import { Button } from './button';
 
@@ -22,7 +29,7 @@ interface DialogProps {
   confirmDisabled?: boolean;
   /** Replaces the default cancel/confirm footer when provided. */
   footer?: React.ReactNode;
-  /** Renders above standard modals (nested confirmations). */
+  /** Renders above standard modals (nested confirmations). Default true. */
   elevated?: boolean;
 }
 
@@ -40,51 +47,46 @@ export function Dialog({
   confirmLoading = false,
   confirmDisabled = false,
   footer,
-  elevated = false,
+  elevated = true,
 }: DialogProps) {
   const titleId = React.useId();
-  const layerClass = elevated ? 'z-[80]' : 'z-[60]';
+  const layerClass = elevated ? MODAL_LAYER_ELEVATED_CLASS : MODAL_LAYER_CLASS;
+
+  const close = React.useCallback(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
+    onOpenChange(false);
+  }, [onOpenChange]);
 
   React.useEffect(() => {
     if (!open) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      const active = document.activeElement;
-      if (active instanceof HTMLElement) active.blur();
-      onOpenChange(false);
-    };
-
-    document.addEventListener('keydown', onKeyDown);
+    const unsubscribe = subscribeOverlayEscape(close);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
     return () => {
-      document.removeEventListener('keydown', onKeyDown);
+      unsubscribe();
       document.body.style.overflow = previousOverflow;
     };
-  }, [open, onOpenChange]);
+  }, [open, close]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div className={cn('fixed inset-0 flex items-center justify-center p-4', layerClass)}>
       <button
         type="button"
         className={cn('absolute inset-0 transition-opacity duration-200', MODAL_SCRIM_CLASS)}
         aria-label="Close dialog"
-        onClick={() => {
-          const active = document.activeElement;
-          if (active instanceof HTMLElement) active.blur();
-          onOpenChange(false);
-        }}
+        onClick={close}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={cn(MODAL_PANEL_CLASS, 'animate-in fade-in zoom-in-95 duration-200')}
+        className={cn(
+          MODAL_PANEL_CLASS,
+          'mx-auto animate-in fade-in zoom-in-95 duration-200',
+        )}
         onMouseDown={(event) => {
           const target = event.target as HTMLElement | null;
           if (!target) return;
@@ -105,7 +107,7 @@ export function Dialog({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={close}
               disabled={confirmLoading}
             >
               {cancelLabel}
@@ -126,6 +128,7 @@ export function Dialog({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

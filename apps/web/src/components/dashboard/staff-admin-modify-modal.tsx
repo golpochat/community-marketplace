@@ -66,7 +66,7 @@ export function StaffAdminModifyModal({
   const label = admin.displayName?.trim() || admin.email;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+    <DismissibleOverlay open={open} onClose={onClose} elevated>
       <div
         className={dashboardModalPanelClass(
           'flex max-h-[90vh] flex-col overflow-hidden p-0',

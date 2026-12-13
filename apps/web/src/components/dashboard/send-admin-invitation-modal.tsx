@@ -74,7 +74,7 @@ export function SendAdminInvitationModal({ open, onClose, onSent }: SendAdminInv
   const selectedRole = roles.find((role) => role.id === roleId);
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+    <DismissibleOverlay open={open} onClose={onClose} elevated>
       <div className={dashboardModalPanelClass('max-w-md p-0')}>
         <div className="flex items-center justify-between border-b border-[hsl(var(--dashboard-sidebar-border))] px-6 py-4">
           <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Send invitation</h3>

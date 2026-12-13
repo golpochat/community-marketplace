@@ -41,7 +41,7 @@ export function ReasonPromptDialog({
   loading = false,
   required = true,
   defaultValue = '',
-  elevated = false,
+  elevated = true,
   presets,
   detailLabel = 'More detail for the seller',
   detailPlaceholder = 'Optional — add specifics the seller should fix…',

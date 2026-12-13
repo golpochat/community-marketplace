@@ -22,7 +22,7 @@ export function ConfirmDialog({
   confirmLabel = 'Confirm',
   tone = 'primary',
   loading = false,
-  elevated = false,
+  elevated = true,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {

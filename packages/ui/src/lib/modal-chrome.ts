@@ -2,6 +2,10 @@
 
 export const MODAL_SCRIM_CLASS = 'bg-black/50 backdrop-blur-[2px]';
 
+/** Base overlay (first modal). Nested confirms/pickers use the elevated layer. */
+export const MODAL_LAYER_CLASS = 'z-[60]';
+export const MODAL_LAYER_ELEVATED_CLASS = 'z-[80]';
+
 /** Default centred dialog panel (public + shared Dialog). */
 export const MODAL_PANEL_CLASS =
   'relative z-10 w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-lg';

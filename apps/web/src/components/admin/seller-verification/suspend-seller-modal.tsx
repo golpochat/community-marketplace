@@ -41,7 +41,7 @@ export function SuspendSellerModal({
   const reason = [reasonType, reasonDetail.trim()].filter(Boolean).join(': ');
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[60]">
+    <DismissibleOverlay open={open} onClose={onClose} elevated>
       <div className={dashboardModalPanelClass()}>
         <h3 className="text-lg font-semibold text-[hsl(var(--dashboard-main-fg))]">Suspend Seller – {sellerName}</h3>
         <div className="mt-4 space-y-4">

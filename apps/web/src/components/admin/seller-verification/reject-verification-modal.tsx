@@ -55,7 +55,7 @@ export function RejectVerificationModal({
     <DismissibleOverlay
       open={open}
       onClose={onClose}
-      className="z-[80]"
+      elevated
       panelClassName="max-w-lg"
     >
       <div

@@ -3,7 +3,12 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { cn, MODAL_SCRIM_CLASS } from '@community-marketplace/ui';
+import {
+  cn,
+  MODAL_LAYER_CLASS,
+  MODAL_LAYER_ELEVATED_CLASS,
+  MODAL_SCRIM_CLASS,
+} from '@community-marketplace/ui';
 
 import {
   dismissOverlayFocus,
@@ -20,6 +25,8 @@ interface DismissibleOverlayProps {
   /** Defaults to shared modal scrim (`bg-black/50`). */
   scrimClassName?: string;
   panelClassName?: string;
+  /** Sit above an already-open modal (confirms, nested pickers). */
+  elevated?: boolean;
   /** Accessible name for the backdrop close control. */
   closeLabel?: string;
 }
@@ -63,6 +70,7 @@ export function DismissibleOverlay({
   className,
   scrimClassName = MODAL_SCRIM_CLASS,
   panelClassName,
+  elevated = false,
   closeLabel = 'Close dialog',
 }: DismissibleOverlayProps) {
   useDismissibleOverlay({ open, onClose, enabled: dismissible });
@@ -94,7 +102,8 @@ export function DismissibleOverlay({
     <div
       className={cn(
         'fixed inset-0 flex items-center justify-center p-4',
-        className ?? 'z-[60]',
+        className,
+        elevated ? MODAL_LAYER_ELEVATED_CLASS : MODAL_LAYER_CLASS,
       )}
       style={DASHBOARD_VAR_FALLBACKS}
       {...dashboardAttrs}
@@ -107,7 +116,7 @@ export function DismissibleOverlay({
         disabled={!dismissible}
       />
       <div
-        className={cn('relative z-10 w-full', panelClassName)}
+        className={cn('relative z-10 mx-auto flex w-full justify-center', panelClassName)}
         onMouseDown={onPanelPointerDown}
         onTouchStart={onPanelPointerDown}
       >

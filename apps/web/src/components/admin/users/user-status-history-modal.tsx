@@ -71,7 +71,7 @@ export function UserStatusHistoryModal({
   if (!open) return null;
 
   return (
-    <DismissibleOverlay open={open} onClose={onClose} className="z-[70]">
+    <DismissibleOverlay open={open} onClose={onClose} elevated>
       <div
         className={dashboardModalPanelClass(
           'flex max-h-[90vh] flex-col overflow-hidden p-0',
