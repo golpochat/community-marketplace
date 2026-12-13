@@ -781,6 +781,19 @@ export class ListingsCrudService {
       );
     }
 
+    const sourceVehicle = parseVehicleAttributes(source.attributes);
+    const sourceStillListed = [
+      "active",
+      "paused",
+      "reserved",
+      "pending_review",
+    ].includes(source.status);
+    if (sourceVehicle && sourceStillListed) {
+      throw new BadRequestException(
+        "This vehicle is already listed. Open it from My listings to edit. Duplicate is for a different car after this one is sold or ended.",
+      );
+    }
+
     await this.sellerListingGate.assertCanCreateListing(sellerId);
 
     const storeId =

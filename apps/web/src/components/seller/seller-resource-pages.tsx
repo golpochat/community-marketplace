@@ -2750,7 +2750,11 @@ export function SellerEditListingPage({
             </p>
             {moderationNotes && (
               <div className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                <p className="font-medium">Latest request</p>
+                <p className="font-medium">
+                  {/^fraud risk score/i.test(moderationNotes)
+                    ? 'Why this is held'
+                    : 'Latest request'}
+                </p>
                 <p className="mt-1 whitespace-pre-wrap">{moderationNotes}</p>
               </div>
             )}

@@ -203,6 +203,21 @@ export function decideVehicleRegistration(input: {
   });
   if (!lookalike) return { flag: false };
 
+  const alreadyListed = new Set([
+    'active',
+    'paused',
+    'reserved',
+    'pending_review',
+    'flagged',
+    'under_investigation',
+  ]);
+  if (alreadyListed.has(lookalike.status)) {
+    return {
+      flag: false,
+      blockMessage: `You already have this vehicle listed as "${lookalike.title}". Open that listing from My listings — do not create a second copy.`,
+    };
+  }
+
   return {
     flag: true,
     reviewReason: `This matches your listing "${lookalike.title}" and has no registration number. Add the number from the plate so we can tell the cars apart.`,

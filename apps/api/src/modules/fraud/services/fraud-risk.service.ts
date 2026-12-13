@@ -42,9 +42,19 @@ export class FraudRiskService {
     });
     if (!listing) return;
 
-    const terminal: ListingStatus[] = ['sold', 'ended', 'removed'];
-    if (terminal.includes(listing.status as ListingStatus)) return;
-    if (listing.status === 'flagged') return;
+    // Never yank a live/closed listing back into review — admin approve must stick,
+    // and a duplicate draft must not recycle the published original.
+    const skipAutoFlag: ListingStatus[] = [
+      'active',
+      'paused',
+      'reserved',
+      'sold',
+      'ended',
+      'removed',
+      'expired',
+      'flagged',
+    ];
+    if (skipAutoFlag.includes(listing.status as ListingStatus)) return;
 
     const fromStatus = listing.status as ListingStatus;
 

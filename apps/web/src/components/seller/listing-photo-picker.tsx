@@ -69,9 +69,24 @@ export function ListingPhotoPicker({
   const dragDepth = useRef(0);
   const [dragOver, setDragOver] = useState(false);
   const [showCamera, setShowCamera] = useState(false);
+  const [pasteHint, setPasteHint] = useState<string | null>(null);
+  const [pasteBusy, setPasteBusy] = useState(false);
 
   onFilesRef.current = onFiles;
   blockedRef.current = disabled || atCapacity;
+
+  function addPastedFiles(files: File[]) {
+    if (files.length === 0 || blockedRef.current) return;
+    onFilesRef.current(files);
+    setPasteHint(
+      files.length === 1
+        ? 'Pasted 1 photo. You can paste again to add more.'
+        : `Pasted ${files.length} photos. You can paste again to add more.`,
+    );
+  }
+
+  const addPastedFilesRef = useRef(addPastedFiles);
+  addPastedFilesRef.current = addPastedFiles;
 
   useEffect(() => {
     // capture= only opens the real camera on phones/tablets. On desktop it usually
@@ -87,7 +102,7 @@ export function ListingPhotoPicker({
       const files = clipboardImageFiles(event.clipboardData);
       if (files.length === 0 || blockedRef.current) return;
       event.preventDefault();
-      onFilesRef.current(files);
+      addPastedFilesRef.current(files);
     }
 
     function blockBrowserFileOpen(event: DragEvent) {
@@ -112,6 +127,43 @@ export function ListingPhotoPicker({
     onFilesRef.current(files);
   }
 
+  async function pasteFromClipboard() {
+    if (blockedRef.current) return;
+    setPasteBusy(true);
+    setPasteHint(null);
+    try {
+      if (navigator.clipboard && 'read' in navigator.clipboard) {
+        const items = await navigator.clipboard.read();
+        const files: File[] = [];
+        for (const item of items) {
+          const type = item.types.find((value) => value.startsWith('image/'));
+          if (!type) continue;
+          const blob = await item.getType(type);
+          const ext = type.split('/')[1] || 'png';
+          files.push(
+            new File([blob], `pasted-image.${ext}`, {
+              type,
+              lastModified: Date.now(),
+            }),
+          );
+        }
+        if (files.length > 0) {
+          addPastedFiles(files);
+          return;
+        }
+      }
+      setPasteHint(
+        'Copy a photo first, click this box, then press Ctrl+V (or ⌘V on a Mac).',
+      );
+    } catch {
+      setPasteHint(
+        'Copy a photo first, click this box, then press Ctrl+V (or ⌘V on a Mac).',
+      );
+    } finally {
+      setPasteBusy(false);
+    }
+  }
+
   const blocked = disabled || atCapacity;
 
   return (
@@ -123,7 +175,7 @@ export function ListingPhotoPicker({
           const files = clipboardImageFiles(event.clipboardData);
           if (files.length === 0) return;
           event.preventDefault();
-          onFilesRef.current(files);
+          addPastedFiles(files);
         }}
         onDragEnter={(event) => {
           if (!event.dataTransfer?.types.includes('Files')) return;
@@ -151,12 +203,12 @@ export function ListingPhotoPicker({
         )}
       >
         <p className="text-sm font-medium text-[hsl(var(--dashboard-main-fg))]">
-          {atCapacity ? 'Photo limit reached' : 'Drop photos here'}
+          {atCapacity ? 'Photo limit reached' : 'Add photos'}
         </p>
         <p className="mt-1 text-sm text-[hsl(var(--dashboard-sidebar-muted))]">
           {atCapacity
             ? 'Remove a photo below to add another.'
-            : 'Paste a copied image here (Ctrl+V / ⌘V), or use the buttons below.'}
+            : 'Choose files, drag them onto this box, or paste a copied image (Ctrl+V / ⌘V).'}
         </p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Button
@@ -166,6 +218,15 @@ export function ListingPhotoPicker({
             onClick={() => fileRef.current?.click()}
           >
             Choose photos
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11"
+            disabled={blocked || pasteBusy}
+            onClick={() => void pasteFromClipboard()}
+          >
+            {pasteBusy ? 'Pasting…' : 'Paste photo'}
           </Button>
           {showCamera ? (
             <Button
@@ -179,13 +240,17 @@ export function ListingPhotoPicker({
             </Button>
           ) : null}
         </div>
-        {showCamera && !atCapacity ? (
+        {pasteHint ? (
+          <p className="mt-3 text-sm text-[hsl(var(--dashboard-main-fg))]" role="status">
+            {pasteHint}
+          </p>
+        ) : showCamera && !atCapacity ? (
           <p className="mt-3 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            Take a photo opens the camera on this device. Each tap adds one picture.
+            Take a photo opens the camera on this device. Each tap adds one picture. Paste works after you copy an image.
           </p>
         ) : !atCapacity ? (
           <p className="mt-3 text-xs text-[hsl(var(--dashboard-sidebar-muted))]">
-            On a computer, use Choose photos, drag and drop, or paste (Ctrl+V / ⌘V).
+            Copy an image, click this box, then press Ctrl+V (Windows) or ⌘V (Mac) — or use Paste photo.
           </p>
         ) : null}
       </div>

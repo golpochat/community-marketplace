@@ -39,11 +39,13 @@ export function getListingAdminFeedback(listing: Listing): ListingAdminFeedback 
       listing.status === 'under_investigation') &&
     listing.moderationNotes?.trim()
   ) {
+    const message = listing.moderationNotes.trim();
+    const automatedHold = /^fraud risk score/i.test(message);
     return {
       kind: 'changes',
-      title: 'Changes requested',
-      chipLabel: 'Changes needed',
-      message: listing.moderationNotes.trim(),
+      title: automatedHold ? 'Held for admin review' : 'Changes requested',
+      chipLabel: automatedHold ? 'In review' : 'Changes needed',
+      message,
     };
   }
   return null;
