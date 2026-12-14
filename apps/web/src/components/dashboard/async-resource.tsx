@@ -140,7 +140,12 @@ export function DataTable({
       </div>
 
       <div className={cn('hidden md:block', scrollable ? 'overflow-x-auto' : 'overflow-x-hidden')}>
-        <table className="w-full table-fixed divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm">
+        <table
+          className={cn(
+            'w-full divide-y divide-[hsl(var(--dashboard-sidebar-border))] text-sm',
+            columnWidths && columnWidths.length > 0 ? 'table-fixed' : 'table-auto',
+          )}
+        >
           {columnWidths && columnWidths.length > 0 ? (
             <colgroup>
               {columnWidths.map((width, index) => (
@@ -155,6 +160,7 @@ export function DataTable({
                   key={`${col}-${index}`}
                   className={cn(
                     'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]',
+                    isActionsColumn(col) && 'w-px whitespace-nowrap',
                     columnClassNames?.[index],
                   )}
                 >
@@ -166,18 +172,23 @@ export function DataTable({
           <tbody className="divide-y divide-[hsl(var(--dashboard-sidebar-border))] bg-card">
             {rows.map((row, index) => (
               <tr key={index}>
-                {row.map((cell, cellIndex) => (
-                  <td
-                    key={cellIndex}
-                    className={cn(
-                      'px-4 py-3 align-top text-[hsl(var(--dashboard-main-fg))]',
-                      isActionsColumn(columns[cellIndex] ?? '') ? 'overflow-visible' : 'overflow-hidden',
-                      columnClassNames?.[cellIndex],
-                    )}
-                  >
-                    {cell}
-                  </td>
-                ))}
+                {row.map((cell, cellIndex) => {
+                  const actionsCol = isActionsColumn(columns[cellIndex] ?? '');
+                  return (
+                    <td
+                      key={cellIndex}
+                      className={cn(
+                        'px-4 py-3 align-top text-[hsl(var(--dashboard-main-fg))]',
+                        actionsCol
+                          ? 'w-px whitespace-nowrap overflow-visible'
+                          : 'overflow-hidden',
+                        columnClassNames?.[cellIndex],
+                      )}
+                    >
+                      {cell}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

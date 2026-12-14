@@ -216,57 +216,55 @@ export function AdminUsersPage({ role }: { role: AdminServiceRole }) {
         meta={user.email}
       />,
       user.status,
-      <div key={user.id} className="flex flex-wrap gap-2">
-        <IconActionGroup>
+      <IconActionGroup key={user.id}>
+        <IconActionButton
+          icon="scroll"
+          label="Status history"
+          disabled={isActing}
+          onClick={() => setHistoryTarget(user)}
+        />
+        {isSuspended ? (
           <IconActionButton
-            icon="scroll"
-            label="Status history"
-            disabled={isActing}
-            onClick={() => setHistoryTarget(user)}
+            icon="circle-check"
+            label={isActing ? 'Working…' : 'Reinstate user'}
+            variant="accent"
+            disabled={isProtectedRole || isActing}
+            onClick={() => setReinstateTarget(user)}
           />
-          {isSuspended ? (
+        ) : null}
+        {isInactive ? (
+          <IconActionButton
+            icon="circle-check"
+            label={isActing ? 'Working…' : 'Activate user'}
+            variant="accent"
+            disabled={isProtectedRole || isActing}
+            onClick={() => setActivateTarget(user)}
+          />
+        ) : null}
+        {isActive ? (
+          <>
             <IconActionButton
-              icon="circle-check"
-              label={isActing ? 'Working…' : 'Reinstate user'}
-              variant="accent"
+              icon="archive"
+              label={isActing ? 'Working…' : 'Deactivate user'}
               disabled={isProtectedRole || isActing}
-              onClick={() => setReinstateTarget(user)}
+              onClick={() => setModerationTarget({ user, action: 'deactivate' })}
             />
-          ) : null}
-          {isInactive ? (
             <IconActionButton
-              icon="circle-check"
-              label={isActing ? 'Working…' : 'Activate user'}
-              variant="accent"
+              icon="user-minus"
+              label={isActing ? 'Working…' : 'Suspend user'}
               disabled={isProtectedRole || isActing}
-              onClick={() => setActivateTarget(user)}
+              onClick={() => setModerationTarget({ user, action: 'suspend' })}
             />
-          ) : null}
-          {isActive ? (
-            <>
-              <IconActionButton
-                icon="archive"
-                label={isActing ? 'Working…' : 'Deactivate user'}
-                disabled={isProtectedRole || isActing}
-                onClick={() => setModerationTarget({ user, action: 'deactivate' })}
-              />
-              <IconActionButton
-                icon="user-minus"
-                label={isActing ? 'Working…' : 'Suspend user'}
-                disabled={isProtectedRole || isActing}
-                onClick={() => setModerationTarget({ user, action: 'suspend' })}
-              />
-              <IconActionButton
-                icon="ban"
-                label="Ban user"
-                variant="danger"
-                disabled={isProtectedRole || isActing}
-                onClick={() => setModerationTarget({ user, action: 'ban' })}
-              />
-            </>
-          ) : null}
-        </IconActionGroup>
-      </div>,
+            <IconActionButton
+              icon="ban"
+              label="Ban user"
+              variant="danger"
+              disabled={isProtectedRole || isActing}
+              onClick={() => setModerationTarget({ user, action: 'ban' })}
+            />
+          </>
+        ) : null}
+      </IconActionGroup>,
     ];
   });
 
@@ -1089,32 +1087,30 @@ export function AdminModerationPage({ role }: { role: AdminServiceRole }) {
         meta={`${compactUuid(report.id)} · ${moderationReportTarget(report)}`}
       />,
       capitalize(report.status.replace(/_/g, ' ')),
-      <div key={report.id} className="flex flex-wrap gap-2">
-        <IconActionGroup>
+      <IconActionGroup key={report.id}>
+        <IconActionButton
+          icon="alert-triangle"
+          label={isActing ? 'Working…' : 'Warn user'}
+          disabled={!canAct || isActing}
+          onClick={() => setModerationPrompt({ report, actionType: 'warn' })}
+        />
+        {report.listingId && (
           <IconActionButton
-            icon="alert-triangle"
-            label={isActing ? 'Working…' : 'Warn user'}
-            disabled={!canAct || isActing}
-            onClick={() => setModerationPrompt({ report, actionType: 'warn' })}
-          />
-          {report.listingId && (
-            <IconActionButton
-              icon="trash"
-              label="Remove listing"
-              variant="danger"
-              disabled={!canAct || isActing}
-              onClick={() => setModerationPrompt({ report, actionType: 'delete_listing' })}
-            />
-          )}
-          <IconActionButton
-            icon="user-minus"
-            label="Suspend user"
+            icon="trash"
+            label="Remove listing"
             variant="danger"
             disabled={!canAct || isActing}
-            onClick={() => setModerationPrompt({ report, actionType: 'suspend' })}
+            onClick={() => setModerationPrompt({ report, actionType: 'delete_listing' })}
           />
-        </IconActionGroup>
-      </div>,
+        )}
+        <IconActionButton
+          icon="user-minus"
+          label="Suspend user"
+          variant="danger"
+          disabled={!canAct || isActing}
+          onClick={() => setModerationPrompt({ report, actionType: 'suspend' })}
+        />
+      </IconActionGroup>,
     ];
   });
 

@@ -49,9 +49,9 @@ export function IconActionButton({
   const shownCaption = caption ?? (groupCaptions ? shortActionCaption(label) : undefined);
   const withCaption = Boolean(shownCaption);
   const buttonClassName = cn(
-    'inline-flex items-center justify-center rounded-md transition-colors',
+    'inline-flex shrink-0 items-center justify-center rounded-md transition-colors',
     withCaption
-      ? 'h-auto min-h-11 w-full min-w-[4.25rem] max-w-[5.5rem] flex-col gap-0.5 px-1 py-1.5'
+      ? 'h-auto min-h-11 min-w-[4.25rem] max-w-[5.5rem] flex-col gap-0.5 px-1 py-1.5'
       : 'h-11 w-11',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANT_CLASSES[variant],
@@ -103,7 +103,15 @@ export function IconActionGroup({
 }) {
   return (
     <IconActionCaptionContext.Provider value={captions}>
-      <div className={cn('flex flex-wrap items-end gap-1', className)}>{children}</div>
+      <div
+        className={cn(
+          // Wrap only when the row is truly narrow (phones / card layout).
+          'flex flex-wrap items-end gap-1 md:flex-nowrap',
+          className,
+        )}
+      >
+        {children}
+      </div>
     </IconActionCaptionContext.Provider>
   );
 }
