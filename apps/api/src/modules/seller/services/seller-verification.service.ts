@@ -327,9 +327,15 @@ export class SellerVerificationService implements OnModuleInit {
         }
       : {};
 
-    if (view === 'suspended' || view === 'under_review') {
+    if (view === 'suspended' || view === 'under_review' || view === 'approved') {
       const sellerStatus: SellerStatus =
-        view === 'suspended' ? 'suspended' : 'under_review';
+        view === 'suspended'
+          ? 'suspended'
+          : view === 'under_review'
+            ? 'under_review'
+            : 'verified';
+      const dateField =
+        view === 'approved' ? 'verificationCompletedAt' : 'verificationRequestedAt';
       const where: Prisma.UserWhereInput = {
         AND: [
           excludeErasedUsers(),
@@ -339,7 +345,7 @@ export class SellerVerificationService implements OnModuleInit {
             ...searchFilter,
             ...(fromDate || toDate
               ? {
-                  verificationRequestedAt: {
+                  [dateField]: {
                     ...(fromDate ? { gte: new Date(fromDate) } : {}),
                     ...(toDate ? { lte: new Date(toDate) } : {}),
                   },
@@ -352,7 +358,7 @@ export class SellerVerificationService implements OnModuleInit {
       const [users, total] = await Promise.all([
         this.prisma.user.findMany({
           where,
-          orderBy: { verificationRequestedAt: 'desc' },
+          orderBy: { [dateField]: 'desc' },
           skip,
           take: limit,
           include: {
@@ -376,11 +382,7 @@ export class SellerVerificationService implements OnModuleInit {
     }
 
     const requestStatus: VerificationStatus =
-      view === 'approved'
-        ? 'approved'
-        : view === 'rejected'
-          ? 'rejected'
-          : 'pending';
+      view === 'rejected' ? 'rejected' : 'pending';
 
     const where: Prisma.SellerVerificationRequestWhereInput = {
       status: requestStatus,
@@ -674,13 +676,14 @@ export class SellerVerificationService implements OnModuleInit {
         now,
       );
 
-      const olderApproved = await tx.sellerVerificationRequest.findMany({
-        where: {
-          userId: request.userId,
-          status: 'approved',
-          id: { not: parsed.requestId },
-        },
-      });
+      const olderApproved = await this.supersedeOlderApprovedRequests(
+        tx,
+        request.userId,
+        parsed.requestId,
+        reviewerId,
+        'Superseded by approved verification',
+        now,
+      );
 
       await this.statusHistory.logChange(
         {
@@ -953,6 +956,21 @@ export class SellerVerificationService implements OnModuleInit {
           where: {
             userId: parsed.userId,
             status: 'pending',
+          },
+          data: {
+            status: 'rejected',
+            reviewedById: actorId,
+            reviewedAt: now,
+            rejectionReason: 'Superseded by force re-verification',
+          },
+        });
+      }
+
+      if (approvedRows.length > 0) {
+        await tx.sellerVerificationRequest.updateMany({
+          where: {
+            userId: parsed.userId,
+            status: 'approved',
           },
           data: {
             status: 'rejected',
@@ -1251,6 +1269,39 @@ export class SellerVerificationService implements OnModuleInit {
     return siblings;
   }
 
+  private async supersedeOlderApprovedRequests(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    keepRequestId: string,
+    reviewerId: string | null,
+    reason: string,
+    reviewedAt: Date,
+  ): Promise<SellerVerificationRequest[]> {
+    const older = await tx.sellerVerificationRequest.findMany({
+      where: {
+        userId,
+        status: 'approved',
+        id: { not: keepRequestId },
+      },
+    });
+    if (older.length === 0) return [];
+
+    await tx.sellerVerificationRequest.updateMany({
+      where: {
+        userId,
+        status: 'approved',
+        id: { not: keepRequestId },
+      },
+      data: {
+        status: 'rejected',
+        reviewedById: reviewerId,
+        reviewedAt,
+        rejectionReason: reason,
+      },
+    });
+    return older;
+  }
+
   private collectDocumentKeys(row: VerificationDocumentRow): string[] {
     return [row.idDocumentPath, row.selfiePath, row.addressDocumentPath].filter(
       (value): value is string => Boolean(value?.trim()),
@@ -1334,6 +1385,22 @@ export class SellerVerificationService implements OnModuleInit {
         latestApprovedByUser.set(row.userId, row.id);
         keepIds.add(row.id);
       }
+    }
+
+    const extraApprovedIds = keepRows
+      .filter(
+        (row) =>
+          row.status === 'approved' && latestApprovedByUser.get(row.userId) !== row.id,
+      )
+      .map((row) => row.id);
+    if (extraApprovedIds.length > 0) {
+      await this.prisma.sellerVerificationRequest.updateMany({
+        where: { id: { in: extraApprovedIds }, status: 'approved' },
+        data: {
+          status: 'rejected',
+          rejectionReason: 'Superseded: extra approved request',
+        },
+      });
     }
 
     const expiredWhere: Prisma.SellerVerificationRequestWhereInput =
