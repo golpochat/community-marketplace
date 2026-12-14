@@ -103,13 +103,7 @@ export function IconActionGroup({
 }) {
   return (
     <IconActionCaptionContext.Provider value={captions}>
-      <div
-        className={cn(
-          // Wrap only when the row is truly narrow (phones / card layout).
-          'flex flex-wrap items-end gap-1 md:flex-nowrap',
-          className,
-        )}
-      >
+      <div className={cn('flex flex-wrap items-end justify-end gap-1', className)}>
         {children}
       </div>
     </IconActionCaptionContext.Provider>

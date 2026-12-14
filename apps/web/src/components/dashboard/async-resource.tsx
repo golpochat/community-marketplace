@@ -83,8 +83,8 @@ interface DataTableProps {
   columns: string[];
   rows: Array<Array<ReactNode>>;
   /**
-   * Last-resort horizontal overflow. Cells wrap by default so this should
-   * rarely appear — prefer stacking columns instead of `w-max` tables.
+   * Horizontal overflow. Off by default so action rows wrap inside the cell
+   * instead of forcing a scrollbar on wide desktops.
    */
   scrollable?: boolean;
   /** Per-column widths, e.g. `['20%', '40%', '80px']`. */
@@ -101,7 +101,7 @@ function isActionsColumn(label: string) {
 export function DataTable({
   columns,
   rows,
-  scrollable = true,
+  scrollable = false,
   columnWidths,
   columnClassNames,
 }: DataTableProps) {
@@ -160,7 +160,7 @@ export function DataTable({
                   key={`${col}-${index}`}
                   className={cn(
                     'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]',
-                    isActionsColumn(col) && 'w-px whitespace-nowrap',
+                    isActionsColumn(col) && 'w-px',
                     columnClassNames?.[index],
                   )}
                 >
@@ -179,9 +179,7 @@ export function DataTable({
                       key={cellIndex}
                       className={cn(
                         'px-4 py-3 align-top text-[hsl(var(--dashboard-main-fg))]',
-                        actionsCol
-                          ? 'w-px whitespace-nowrap overflow-visible'
-                          : 'overflow-hidden',
+                        actionsCol ? 'w-px overflow-visible' : 'overflow-hidden',
                         columnClassNames?.[cellIndex],
                       )}
                     >
