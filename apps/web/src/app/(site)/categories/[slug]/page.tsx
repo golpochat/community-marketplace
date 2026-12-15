@@ -13,6 +13,7 @@ import {
   buildCategoryMetadata,
   filtersToParamsKey,
 } from '@/lib/seo/browse-metadata';
+import { emptyBrowseRobots } from '@/lib/seo/empty-browse-robots';
 import {
   LISTING_LOCATIONS,
   buildListingLocationPath,
@@ -38,7 +39,15 @@ export async function generateMetadata({
   if (!category) {
     return { title: 'Category not found' };
   }
-  return buildCategoryMetadata(category, query);
+  const filters = {
+    ...parseBrowseFiltersFromRecord(query, 12, [category]),
+    categoryId: category.id,
+  };
+  const { meta } = await fetchBrowsePage(filters);
+  return {
+    ...buildCategoryMetadata(category, query),
+    ...emptyBrowseRobots(meta.total),
+  };
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {

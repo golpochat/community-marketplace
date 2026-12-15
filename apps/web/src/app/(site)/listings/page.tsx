@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import {
@@ -11,6 +11,11 @@ import { ListingCardSkeleton } from '@/components/shared/skeleton';
 import { ContentHubLinks } from '@/components/seo/content-hub-links';
 import { PaginationRelLinks } from '@/components/seo/pagination-rel-links';
 import { buildBrowseMetadata, buildBrowsePaginationPaths, filtersToParamsKey } from '@/lib/seo/browse-metadata';
+import { NOINDEX_ROBOTS } from '@/lib/seo/constants';
+import {
+  emptyBrowseRobots,
+  isSeoSearchPlaceholder,
+} from '@/lib/seo/empty-browse-robots';
 import { fetchBrowsePage, fetchCategories } from '@/lib/server-browse';
 import { BROWSE_RESULTS_GRID_CLASS } from '@/lib/listing-browse-layout';
 import { SITE_PAGE_CLASS } from '@/lib/page-layout';
@@ -19,14 +24,33 @@ interface ListingsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
+function readQueryParam(
+  params: Record<string, string | string[] | undefined>,
+  key: string,
+): string | undefined {
+  const value = params[key];
+  return typeof value === 'string' ? value : undefined;
+}
+
 export async function generateMetadata({ searchParams }: ListingsPageProps): Promise<Metadata> {
   const params = await searchParams;
+  if (isSeoSearchPlaceholder(readQueryParam(params, 'q'))) {
+    return { robots: NOINDEX_ROBOTS };
+  }
   const categories = await fetchCategories();
-  return buildBrowseMetadata(params, categories);
+  const filters = parseBrowseFiltersFromRecord(params, 12, categories);
+  const { meta } = await fetchBrowsePage(filters);
+  return {
+    ...buildBrowseMetadata(params, categories),
+    ...emptyBrowseRobots(meta.total),
+  };
 }
 
 export default async function ListingsPage({ searchParams }: ListingsPageProps) {
   const params = await searchParams;
+  if (isSeoSearchPlaceholder(readQueryParam(params, 'q'))) {
+    notFound();
+  }
   const categories = await fetchCategories();
   const filters = parseBrowseFiltersFromRecord(params, 12, categories);
 
