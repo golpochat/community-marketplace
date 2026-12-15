@@ -103,7 +103,13 @@ export function IconActionGroup({
 }) {
   return (
     <IconActionCaptionContext.Provider value={captions}>
-      <div className={cn('flex flex-wrap items-end justify-end gap-1', className)}>
+      <div
+        className={cn(
+          // One horizontal row in table cells; wrap only on narrow card layouts.
+          'inline-flex max-w-full flex-wrap items-end gap-1 md:flex-nowrap',
+          className,
+        )}
+      >
         {children}
       </div>
     </IconActionCaptionContext.Provider>

@@ -83,8 +83,8 @@ interface DataTableProps {
   columns: string[];
   rows: Array<Array<ReactNode>>;
   /**
-   * Horizontal overflow. Off by default so action rows wrap inside the cell
-   * instead of forcing a scrollbar on wide desktops.
+   * Last-resort horizontal overflow when a row cannot shrink further.
+   * Actions stay on one desktop row; other columns truncate instead.
    */
   scrollable?: boolean;
   /** Per-column widths, e.g. `['20%', '40%', '80px']`. */
@@ -101,7 +101,7 @@ function isActionsColumn(label: string) {
 export function DataTable({
   columns,
   rows,
-  scrollable = false,
+  scrollable = true,
   columnWidths,
   columnClassNames,
 }: DataTableProps) {
@@ -160,7 +160,8 @@ export function DataTable({
                   key={`${col}-${index}`}
                   className={cn(
                     'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]',
-                    isActionsColumn(col) && 'w-px',
+                    // 1% + nowrap = size to the action row; other columns take the rest.
+                    isActionsColumn(col) && 'w-px whitespace-nowrap',
                     columnClassNames?.[index],
                   )}
                 >
@@ -179,7 +180,9 @@ export function DataTable({
                       key={cellIndex}
                       className={cn(
                         'px-4 py-3 align-top text-[hsl(var(--dashboard-main-fg))]',
-                        actionsCol ? 'w-px overflow-visible' : 'overflow-hidden',
+                        actionsCol
+                          ? 'w-px whitespace-nowrap overflow-visible'
+                          : 'min-w-0 overflow-hidden',
                         columnClassNames?.[cellIndex],
                       )}
                     >
