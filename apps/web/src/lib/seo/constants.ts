@@ -27,7 +27,11 @@ export const STATIC_SITEMAP_PATHS = [
   '/local',
 ] as const;
 
-/** Paths disallowed in robots.txt — mirrors noindex route groups. */
+/**
+ * Paths disallowed in robots.txt — mirrors noindex route groups.
+ * `/api` stays blocked; `/api/og/` is allowed separately so crawlers can
+ * fetch listing/store Open Graph images (longest-match Allow wins).
+ */
 export const ROBOTS_DISALLOW_PATHS = [
   '/admin',
   '/super-admin',
@@ -41,3 +45,6 @@ export const ROBOTS_DISALLOW_PATHS = [
   '/unauthorized',
   '/~offline',
 ] as const;
+
+/** Public OG image routes — must stay crawlable despite `/api` disallow. */
+export const ROBOTS_ALLOW_PATHS = ['/api/og/'] as const;
