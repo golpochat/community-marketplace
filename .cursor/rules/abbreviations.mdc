@@ -1,0 +1,14 @@
+---
+description: Keep docs/abbreviations.md updated when a new abbreviation appears
+alwaysApply: true
+---
+
+# Abbreviation glossary
+
+`docs/abbreviations.md` is the living list of short forms used in this repo.
+
+When you introduce or find an abbreviation that is not already in that table:
+
+- Add one alphabetical row: abbreviation, then a single short description.
+- Use the meaning it has in this project when that differs from the generic expansion.
+- Do not add HTTP methods, role names, country codes, or diagram node ids.
