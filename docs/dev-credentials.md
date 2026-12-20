@@ -164,8 +164,10 @@ Configured in `apps/api/.env`:
 | `RBAC_SEED_RESET_PASSWORD` | `false` | Set `true` to re-hash passwords on next seed |
 | `RBAC_SEED_ENABLED` | `true` | Disable seeding when `false` |
 | `RBAC_SEED_FORCE` | `false` | Allow seed in production when `true` (recovery only) |
-| `OTP_PILOT_MODE` | `true` (typical local) | API: log OTP codes instead of live SMS |
-| `NEXT_PUBLIC_OTP_PILOT_MODE` | `true` (typical local) | Web: OTP pilot banner (build-time) |
+| `OTP_PILOT_MODE` | `true` (typical local) | API: log OTP codes instead of live SMS. Set `false` to send via Sendmode |
+| `NEXT_PUBLIC_OTP_PILOT_MODE` | `true` (typical local) | Web: OTP pilot banner. Set `false` with the API flag for a local live SMS test |
+| `SENDMODE_API_KEY` | empty in `.env.example` | Sendmode access key; keep out of git |
+| `SENDMODE_SENDER_ID` | `SellNearby` | Approved Irish SMS sender name |
 | `ADS_SYSTEM_ENABLED` / `NEXT_PUBLIC_ADS_*` | `false` | Ads master switch (+ preview mode) |
 | `AI_MARKETING_ENABLED` | `true` (example) | AI Marketing Hub master switch |
 

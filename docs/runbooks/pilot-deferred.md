@@ -4,7 +4,7 @@
 > Add a row when we deliberately defer something. Move it to **Done** (or delete) when shipped.  
 > Keep rows short. Link to the unlock condition, not a full design doc.
 
-**Last updated:** 2026-12-10 (Irish reg vehicle autofill deferred)
+**Last updated:** 2026-12-20 (Sendmode wired; SMS still in pilot until handset test)
 
 ## How to use
 
@@ -21,8 +21,8 @@
 
 | Item | Why | Unlock when | Owner note |
 |------|-----|-------------|------------|
-| **Real SMS (Sendmode)** | ComReg SIDO / Sender ID not approved; no IE alpha From | SIDO approved + Sendmode PA + test SMS OK | Wire phone path in `OtpService`; set `OTP_PILOT_MODE=false` + `NEXT_PUBLIC_OTP_PILOT_MODE=false`; rebuild web. Email OTPs already send via Brevo. |
-| **ComReg SIDO + SellNearby Sender ID** | Needs Revenue self-employed/VAT or CRO proof; EDS/welfare/utility rejected | Tax/CRO docs ready → SIDO form → registry | Ops; then notify Sendmode |
+| **Real SMS (Sendmode)** | Phone OTP is wired to Sendmode; live send is still off until a real handset test | Handset SMS OK, then flip pilot flags | Set `OTP_PILOT_MODE=false` + `NEXT_PUBLIC_OTP_PILOT_MODE=false`; rebuild web. Email OTPs already send via Brevo. |
+| **ComReg SIDO + SellNearby Sender ID** | Registry approval is in place for `SellNearby`; live SMS still waits on the handset test | Handset test complete | Sender ID `SellNearby` is the Sendmode default |
 | **Twilio SMS / UK From** | Abandoned for IE alpha KYC / ComReg path | Prefer Sendmode after SIDO | Do not re-enable Twilio UK From for IE |
 | **Seller verification Phone OTP step** | No live SMS; fake “code sent” UX | Same as real SMS | Hidden while `OTP_PILOT_MODE` / `NEXT_PUBLIC_OTP_PILOT_MODE`; submit skips `phoneVerified` in pilot |
 | **Phone-first registration (default)** | Email-first is the pilot default | Optional forever; SMS live for secondary path | Phone path kept at `/auth/register?method=phone` |
@@ -46,18 +46,18 @@
 | `OTP_PILOT_MODE` | `true` | API: **SMS only** — log phone OTP, no SMS; verification submit allows unverified phone. Email-channel OTPs always attempt Brevo delivery. |
 | `NEXT_PUBLIC_OTP_PILOT_MODE` | `true` | Web: SMS pilot banner; hide verification Phone step (build-time). Email-change UI does not use this banner. |
 
-When Sendmode is live, flip both to `false` and rebuild **web** (and restart **api**).
+When the handset test passes, flip both to `false` and rebuild **web** (and restart **api**). Production Compose must include `SENDMODE_API_KEY` and `SENDMODE_SENDER_ID`.
 
 ---
 
 ## Resume checklist (SMS)
 
-1. Confirm tax/CRO docs; complete ComReg SIDO as Partnership/Sole Trader if no CRO.
-2. Register Sender ID **SellNearby** in the registry.
-3. Email Sendmode: SIDO approved → request PA link + SMS test.
-4. Implement Sendmode in `OtpService`; disable pilot mode; rebuild web.
+1. ~~Confirm tax/CRO docs; complete ComReg SIDO as Partnership/Sole Trader if no CRO.~~ Done — Sender ID `SellNearby` approved.
+2. ~~Register Sender ID **SellNearby** in the registry.~~ Done.
+3. ~~Sendmode sender name + API key.~~ Done locally; production key still goes in VPS `.env.prod`.
+4. ~~Implement Sendmode in `OtpService`.~~ Done. Keep pilot mode on until the handset test.
 5. Smoke: register phone path + seller verification Phone step on a real handset.
-6. Mark SMS / ComReg / verification Phone rows done in this file.
+6. After a successful test, set both OTP pilot flags to `false`, rebuild web, and mark SMS / verification Phone rows done.
 
 ---
 

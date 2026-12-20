@@ -458,7 +458,7 @@ OTP codes are printed in the **API console** when you request one — there is n
 
 ### OTP on production VPS (pilot)
 
-SMS is **not** sent until a provider (e.g. Twilio) is integrated. During pilot:
+SMS is wired to Sendmode, but production stays in pilot until a real handset test. During pilot:
 
 1. The register page shows a **Pilot mode** banner when `NEXT_PUBLIC_OTP_PILOT_MODE=true` (baked into the web image at build; API uses `OTP_PILOT_MODE`).
 2. Codes appear in API container logs:
@@ -468,7 +468,7 @@ cd /opt/sellnearby/infra/docker
 docker compose -f docker-compose.prod.yml --env-file .env.prod logs api --tail=200 | grep "dev code"
 ```
 
-3. After wiring real SMS, set `OTP_PILOT_MODE=false` in `.env.prod`, rebuild and recreate `web`.
+3. After a successful handset test, set `SENDMODE_API_KEY` in `.env.prod`, set `OTP_PILOT_MODE=false`, recreate `api`, then rebuild and recreate `web`.
 
 See [pilot-vps-day-by-day.md](./runbooks/pilot-vps-day-by-day.md#b2-registration--phone-otp-pilot-mode).
 

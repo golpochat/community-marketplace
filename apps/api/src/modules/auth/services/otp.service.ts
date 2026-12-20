@@ -19,6 +19,7 @@ import { PrismaService } from '../../../database/prisma.service';
 import { isOtpPilotMode } from '../utils/otp-pilot-mode';
 import { generateOtpCode, hashToken } from '../utils/token-hash';
 import { OtpEmailService } from './otp-email.service';
+import { SendmodeSmsService } from './sendmode-sms.service';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const MAX_SENDS_PER_WINDOW = 5;
@@ -30,6 +31,7 @@ export class OtpService {
     private readonly prisma: PrismaService,
     private readonly logger: LoggerLib,
     private readonly otpEmail: OtpEmailService,
+    private readonly sendmodeSms: SendmodeSmsService,
   ) {}
 
   async sendOtp(
@@ -160,32 +162,35 @@ export class OtpService {
     );
   }
 
-  private deliverPhoneOtp(input: {
+  private async deliverPhoneOtp(input: {
     phone: string;
     code: string;
     purpose: OtpPurposeType;
     ipAddress?: string;
-  }): OtpSentResponse {
-    // SMS remains deferred while OTP_PILOT_MODE is on (Sendmode / ComReg).
-    this.logger.log(
-      'OtpService',
-      `OTP sent to phone ${input.phone} (dev code: ${input.code}) [ip=${input.ipAddress ?? 'unknown'}]`,
-    );
-
+  }): Promise<OtpSentResponse> {
     const response: OtpSentResponse = {
       channel: 'phone',
       recipient: input.phone,
       purpose: input.purpose,
       expiresInSeconds: Math.floor(OTP_TTL_MS / 1000),
-      message: isOtpPilotMode()
-        ? 'Verification code ready (pilot mode — no phone message sent)'
-        : 'OTP sent to your phone',
+      message: 'OTP sent to your phone',
     };
 
     if (isOtpPilotMode()) {
+      this.logger.log(
+        'OtpService',
+        `OTP sent to phone ${input.phone} (dev code: ${input.code}) [ip=${input.ipAddress ?? 'unknown'}]`,
+      );
+      response.message = 'Verification code ready (pilot mode — no phone message sent)';
       response.devCode = input.code;
+      return response;
     }
 
+    await this.sendmodeSms.sendOtpSms({ phone: input.phone, code: input.code });
+    this.logger.log(
+      'OtpService',
+      `OTP SMS sent to phone ${input.phone} [ip=${input.ipAddress ?? 'unknown'}]`,
+    );
     return response;
   }
 

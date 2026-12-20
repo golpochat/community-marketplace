@@ -17,6 +17,7 @@ import { PasswordResetService } from './services/password-reset.service';
 import { JwtAuthService } from './services/jwt-auth.service';
 import { OtpEmailService } from './services/otp-email.service';
 import { OtpService } from './services/otp.service';
+import { SendmodeSmsService } from './services/sendmode-sms.service';
 import { PhoneVerificationService } from './services/phone-verification.service';
 import { SessionService } from './services/session.service';
 
@@ -33,6 +34,7 @@ import { SessionService } from './services/session.service';
   providers: [
     AuthService,
     OtpEmailService,
+    SendmodeSmsService,
     OtpService,
     JwtAuthService,
     EmailActivationService,

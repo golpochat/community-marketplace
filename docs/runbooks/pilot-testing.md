@@ -37,7 +37,7 @@ Use this document as the **manual QA script**. Use the day-by-day runbook for **
 | Hosting | Docker infra + local API/web | Optional | OVH VPS + Docker Compose |
 | Money | Stripe **test** keys + `stripe listen` | Stripe **test** | Stripe **live** (real cards) |
 | Email | Often console / Brevo sandbox | Real transactional | Brevo + verified domain |
-| Phone OTP | `OTP_PILOT_MODE=true` → codes in API logs | Same until SMS wired | Same until SMS wired |
+| Phone OTP | `OTP_PILOT_MODE=true` → codes in API logs | Same until live SMS flags are flipped | Same until live SMS flags are flipped |
 | Media | Local disk or R2 | R2 staging bucket | R2 prod (`R2_PUBLIC_URL`) |
 | Seed users | `pnpm seed:rbac` OK | Prefer real invites | **Do not** leave `RBAC_SEED_ENABLED=true` |
 | Smoke script | `.\scripts\smoke-pilot.ps1` | `-BaseUrl https://api.staging…` | `-BaseUrl https://api.sellnearby.ie` |
@@ -48,7 +48,7 @@ Use this document as the **manual QA script**. Use the day-by-day runbook for **
 | Option | Choices | Pilot recommendation |
 |--------|---------|----------------------|
 | Deploy path | Compose VPS · K8s · PaaS | **Compose on OVH** (current) |
-| OTP | Pilot log codes · Real SMS (Twilio etc.) | **Pilot mode OK** for internal; wire SMS before wide invite |
+| OTP | Pilot log codes · Real SMS (Sendmode) | **Pilot mode OK** for internal; flip live SMS flags after a handset test before wide invite |
 | Stripe | Test · Live | **Test** until Connect + webhook proven; then **live** + tiny real purchase |
 | Email | Brevo · SendGrid · none | **Brevo** (current runbook) |
 | Images | Local uploads · R2 public · R2 custom domain | **R2** with public URL before image-heavy sellers |
@@ -149,7 +149,7 @@ Run in this order so later cases have data:
 
 | Situation | What to do |
 |-----------|------------|
-| No SMS provider yet | Keep `OTP_PILOT_MODE=true` + `NEXT_PUBLIC_OTP_PILOT_MODE=true`; document log retrieval for testers |
+| SMS still in pilot | Keep `OTP_PILOT_MODE=true` + `NEXT_PUBLIC_OTP_PILOT_MODE=true`; document log retrieval for testers until a real handset test |
 | External users without log access | Wire SMS or share a support process to paste codes (not ideal) |
 | Email not arriving | Check Brevo domain DNS, spam, `EMAIL_FROM`, API logs |
 

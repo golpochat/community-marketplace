@@ -75,6 +75,7 @@ App images are `*:unpinned` in git. CI runs `infra/k8s/scripts/pin-and-apply.sh`
 | `displayAdsEnabled` / `boostsEnabled` / `featuredEnabled` / `aiMarketingEnabled` | `platform_settings` publish toggles |
 | `AI_MARKETING_ENABLED` | AI Marketing Hub |
 | `OTP_PILOT_MODE` / `NEXT_PUBLIC_OTP_PILOT_MODE` | SMS pilot only — log phone OTP / show SMS banner; email OTPs still send via Brevo |
+| `SENDMODE_API_KEY` / `SENDMODE_SENDER_ID` | Sendmode phone OTP; sender ID defaults to `SellNearby`. Live send requires `OTP_PILOT_MODE=false` |
 
 ## CI/CD
 

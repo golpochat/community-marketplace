@@ -23,8 +23,9 @@
 
 | Flag | Notes |
 |------|-------|
-| `OTP_PILOT_MODE` | API — log OTP codes instead of live SMS |
-| `NEXT_PUBLIC_OTP_PILOT_MODE` | Web — pilot banner (rebuild web when changing) |
+| `OTP_PILOT_MODE` | API — log OTP codes instead of live SMS. Set `false` to send via Sendmode |
+| `NEXT_PUBLIC_OTP_PILOT_MODE` | Web — pilot banner. Set `false` with the API flag for a local live SMS test |
+| `SENDMODE_API_KEY` / `SENDMODE_SENDER_ID` | Sendmode phone OTP; sender ID defaults to `SellNearby` |
 | `ADS_SYSTEM_ENABLED` / `NEXT_PUBLIC_ADS_*` | Ads master + preview |
 | `AI_MARKETING_ENABLED` | AI Marketing Hub |
 

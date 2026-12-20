@@ -78,7 +78,7 @@ cd /opt/sellnearby
 
 ### B2. Registration & phone OTP (pilot mode)
 
-**SMS is not wired yet.** The register page shows an amber **Pilot mode** banner. Codes are written to API logs — not sent by text.
+**SMS stays in pilot until a real handset test.** Phone OTP is wired to Sendmode, but the register page still shows an amber **Pilot mode** banner while `OTP_PILOT_MODE=true`. Codes are written to API logs — not sent by text.
 
 **Ensure `OTP_PILOT_MODE=true` in `.env.prod`** (default in `.env.prod.example`) and **rebuild web** after changing it:
 
@@ -101,7 +101,7 @@ Example log line: `OTP sent to phone +353871234567 (dev code: 123456)`
 - [ ] Complete registration using a code from API logs
 - [ ] Activation email arrives (Brevo) and link works
 
-**Before inviting external users:** wire a real SMS provider (e.g. Twilio) in `OtpService`, set `OTP_PILOT_MODE=false`, rebuild web, and smoke-test registration on a real handset.
+**Before inviting external users:** add `SENDMODE_API_KEY` to `.env.prod`, smoke-test Sendmode on a real handset, set `OTP_PILOT_MODE=false`, recreate `api`, and rebuild web.
 
 
 
