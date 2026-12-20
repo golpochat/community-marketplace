@@ -1,11 +1,9 @@
 import { normalizeIrishPhoneToE164 } from '@community-marketplace/validation';
 
-const SENDMODE_SEND_URL = 'https://rest.sendmode.com/v2/send';
+const SENDMODE_SEND_URL = 'https://sms-rest.sendmode.dev/3.0/send';
 
-export function toSendmodeRecipient(phone: string): string | null {
-  const e164 = normalizeIrishPhoneToE164(phone);
-  if (!e164) return null;
-  return `0${e164.slice(4)}`;
+export function toSendmodeMobileNumber(phone: string): string | null {
+  return normalizeIrishPhoneToE164(phone);
 }
 
 export function buildOtpSmsText(code: string): string {
@@ -16,13 +14,13 @@ export function buildSendmodeOtpPayload(input: {
   phone: string;
   code: string;
   senderId: string;
-}): { messagetext: string; senderid: string; recipients: string[] } | null {
-  const recipient = toSendmodeRecipient(input.phone);
-  if (!recipient) return null;
+}): { sender_id: string; message: string; mobile_number: string } | null {
+  const mobileNumber = toSendmodeMobileNumber(input.phone);
+  if (!mobileNumber) return null;
   return {
-    messagetext: buildOtpSmsText(input.code),
-    senderid: input.senderId,
-    recipients: [recipient],
+    sender_id: input.senderId,
+    message: buildOtpSmsText(input.code),
+    mobile_number: mobileNumber,
   };
 }
 
@@ -38,8 +36,7 @@ export function isSendmodeConfigured(): boolean {
 
 export function isSendmodeAccepted(input: {
   ok: boolean;
-  parsed: { status?: string; statusCode?: number } | null;
+  parsed: { is_successful?: boolean } | null;
 }): boolean {
-  if (!input.ok || !input.parsed) return false;
-  return input.parsed.status === 'OK' || input.parsed.statusCode === 0;
+  return input.ok && input.parsed?.is_successful === true;
 }

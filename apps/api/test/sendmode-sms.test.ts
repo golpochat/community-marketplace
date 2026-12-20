@@ -5,7 +5,7 @@ import {
   buildOtpSmsText,
   buildSendmodeOtpPayload,
   isSendmodeAccepted,
-  toSendmodeRecipient,
+  toSendmodeMobileNumber,
 } from '../src/modules/auth/utils/sendmode-sms.util';
 
 const originalPilotMode = process.env.OTP_PILOT_MODE;
@@ -26,13 +26,13 @@ afterEach(() => {
 });
 
 describe('Sendmode OTP helpers', () => {
-  it('converts Irish E.164 and national numbers to Sendmode recipients', () => {
-    expect(toSendmodeRecipient('+353871234567')).toBe('0871234567');
-    expect(toSendmodeRecipient('087 123 4567')).toBe('0871234567');
-    expect(toSendmodeRecipient('12345')).toBeNull();
+  it('converts Irish E.164 and national numbers to Sendmode mobile numbers', () => {
+    expect(toSendmodeMobileNumber('+353871234567')).toBe('+353871234567');
+    expect(toSendmodeMobileNumber('087 123 4567')).toBe('+353871234567');
+    expect(toSendmodeMobileNumber('12345')).toBeNull();
   });
 
-  it('builds the Sendmode OTP payload from a stored E.164 phone', () => {
+  it('builds the Sendmode v3 OTP payload from a stored E.164 phone', () => {
     expect(
       buildSendmodeOtpPayload({
         phone: '+353851112233',
@@ -40,16 +40,16 @@ describe('Sendmode OTP helpers', () => {
         senderId: 'SellNearby',
       }),
     ).toEqual({
-      messagetext: buildOtpSmsText('123456'),
-      senderid: 'SellNearby',
-      recipients: ['0851112233'],
+      sender_id: 'SellNearby',
+      message: buildOtpSmsText('123456'),
+      mobile_number: '+353851112233',
     });
   });
 
-  it('accepts only successful Sendmode responses', () => {
-    expect(isSendmodeAccepted({ ok: true, parsed: { status: 'OK', statusCode: 0 } })).toBe(true);
-    expect(isSendmodeAccepted({ ok: true, parsed: { status: 'FAILED' } })).toBe(false);
-    expect(isSendmodeAccepted({ ok: false, parsed: { status: 'OK' } })).toBe(false);
+  it('accepts only successful Sendmode v3 responses', () => {
+    expect(isSendmodeAccepted({ ok: true, parsed: { is_successful: true } })).toBe(true);
+    expect(isSendmodeAccepted({ ok: true, parsed: { is_successful: false } })).toBe(false);
+    expect(isSendmodeAccepted({ ok: false, parsed: { is_successful: true } })).toBe(false);
     expect(isSendmodeAccepted({ ok: true, parsed: null })).toBe(false);
   });
 });
