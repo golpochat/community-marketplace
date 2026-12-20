@@ -99,6 +99,15 @@ async function fetchAllPublicStores(): Promise<StoreSitemapRow[]> {
   return stores;
 }
 
+/** Empty category pages are noindex, so they must stay out of the sitemap. */
+export function categoriesWithActiveListings<T extends { id: string }>(
+  categories: T[],
+  listings: Array<{ categoryId: string }>,
+): T[] {
+  const categoryIds = new Set(listings.map((listing) => listing.categoryId));
+  return categories.filter((category) => categoryIds.has(category.id));
+}
+
 function toSitemapEntry(
   path: string,
   lastModified?: Date,
@@ -163,7 +172,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     );
   }
 
-  for (const category of categories) {
+  for (const category of categoriesWithActiveListings(categories, listings)) {
     entries.push(
       toSitemapEntry(
         `/categories/${category.slug}`,
