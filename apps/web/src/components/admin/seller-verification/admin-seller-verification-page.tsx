@@ -194,34 +194,32 @@ export function AdminSellerVerificationPage({
                   </div>
                 )
               : '—',
-        <div key={`${rowKey}-actions`} className="flex flex-wrap gap-2">
-          <IconActionGroup>
+        <IconActionGroup key={`${rowKey}-actions`}>
+          <IconActionButton
+            icon="eye"
+            label={
+              canReview &&
+              item.requestId &&
+              item.requestStatus === 'pending' &&
+              item.sellerStatus !== 'verified'
+                ? 'Review documents'
+                : 'View'
+            }
+            onClick={() => {
+              setReviewRequestId(item.requestId);
+              setReviewUserId(item.userId);
+              setReviewSellerName(item.sellerName);
+              setRejectIsFastTrack(Boolean(item.priority));
+            }}
+          />
+          {canForceReverify && activeView === 'rejected' ? (
             <IconActionButton
-              icon="eye"
-              label={
-                canReview &&
-                item.requestId &&
-                item.requestStatus === 'pending' &&
-                item.sellerStatus !== 'verified'
-                  ? 'Review documents'
-                  : 'View'
-              }
-              onClick={() => {
-                setReviewRequestId(item.requestId);
-                setReviewUserId(item.userId);
-                setReviewSellerName(item.sellerName);
-                setRejectIsFastTrack(Boolean(item.priority));
-              }}
+              icon="pencil"
+              label="Force re-verification"
+              onClick={() => void handleReverifyStable(item)}
             />
-            {canForceReverify && activeView === 'rejected' ? (
-              <IconActionButton
-                icon="pencil"
-                label="Force re-verification"
-                onClick={() => void handleReverifyStable(item)}
-              />
-            ) : null}
-          </IconActionGroup>
-        </div>,
+          ) : null}
+        </IconActionGroup>,
       ];
     });
   }, [data, activeView, canReview, canForceReverify, handleReverifyStable]);

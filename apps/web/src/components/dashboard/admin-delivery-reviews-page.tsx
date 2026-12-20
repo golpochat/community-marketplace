@@ -116,7 +116,7 @@ export function AdminDeliveryReviewsPage({ role }: AdminDeliveryReviewsPageProps
                   className="mt-2 w-full rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm"
                 />
               </div>
-              <IconActionGroup className="shrink-0 flex-col sm:flex-row lg:flex-col">
+              <IconActionGroup className="shrink-0">
                 <IconActionButton
                   icon="check"
                   label="Approve delivery changes"

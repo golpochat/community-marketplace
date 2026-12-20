@@ -16,7 +16,7 @@ const FORMAT_CONFIG: Record<
 };
 
 const BUTTON_CLASSES =
-  'inline-flex h-8 w-8 items-center justify-center rounded-md border border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))] transition-colors hover:bg-[hsl(var(--dashboard-sidebar-active)/0.5)] hover:text-[hsl(var(--dashboard-main-fg))] disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-11 w-11 items-center justify-center rounded-md border border-[hsl(var(--dashboard-sidebar-border))] text-[hsl(var(--dashboard-sidebar-muted))] transition-colors hover:bg-[hsl(var(--dashboard-sidebar-active)/0.5)] hover:text-[hsl(var(--dashboard-main-fg))] disabled:cursor-not-allowed disabled:opacity-50';
 
 interface StatementExportButtonsProps {
   onDownload: (format: StatementExportFormat) => Promise<void>;

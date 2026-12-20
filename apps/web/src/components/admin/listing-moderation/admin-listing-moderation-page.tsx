@@ -218,7 +218,7 @@ export function AdminListingModerationPage({ role }: { role: AdminServiceRole })
             <DataTable
               columns={['Listing', 'Status', 'Reason', 'Actions']}
               rows={rows}
-              columnWidths={['36%', '16%', '24%', '24%']}
+              columnWidths={['36%', '16%', '24%', '17.5rem']}
             />
             <AdminTableFooter
               page={page}

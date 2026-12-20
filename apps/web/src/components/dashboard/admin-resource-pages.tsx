@@ -830,29 +830,27 @@ export function AdminPaymentsPage({ role }: { role: AdminServiceRole }) {
             />,
             <TruncatedText key={`${refund.id}-reason`} text={refund.reason ?? '—'} />,
             capitalize(refund.status.replace(/_/g, ' ')),
-            <div key={refund.id} className="flex flex-wrap gap-2">
-              <IconActionGroup>
-                <IconActionButton
-                  icon="eye"
-                  label="View refund details"
-                  onClick={() => setRefundDetail(refund)}
-                />
-                <IconActionButton
-                  icon="check"
-                  label={isActing ? 'Working…' : 'Approve refund'}
-                  variant="accent"
-                  disabled={isActing}
-                  onClick={() => void handleRefundAction(refund, true)}
-                />
-                <IconActionButton
-                  icon="x"
-                  label="Reject refund"
-                  variant="danger"
-                  disabled={isActing}
-                  onClick={() => setRejectRefundTarget(refund)}
-                />
-              </IconActionGroup>
-            </div>,
+            <IconActionGroup key={refund.id}>
+              <IconActionButton
+                icon="eye"
+                label="View refund details"
+                onClick={() => setRefundDetail(refund)}
+              />
+              <IconActionButton
+                icon="check"
+                label={isActing ? 'Working…' : 'Approve refund'}
+                variant="accent"
+                disabled={isActing}
+                onClick={() => void handleRefundAction(refund, true)}
+              />
+              <IconActionButton
+                icon="x"
+                label="Reject refund"
+                variant="danger"
+                disabled={isActing}
+                onClick={() => setRejectRefundTarget(refund)}
+              />
+            </IconActionGroup>,
           ];
         })
       : [];

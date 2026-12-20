@@ -101,7 +101,7 @@ function isActionsColumn(label: string) {
 export function DataTable({
   columns,
   rows,
-  scrollable = true,
+  scrollable = false,
   columnWidths,
   columnClassNames,
 }: DataTableProps) {
@@ -149,7 +149,13 @@ export function DataTable({
           {columnWidths && columnWidths.length > 0 ? (
             <colgroup>
               {columnWidths.map((width, index) => (
-                <col key={`${width}-${index}`} style={{ width }} />
+                <col
+                  key={`${width}-${index}`}
+                  style={{
+                    // Reserve enough room for a full desktop action row (5 icon buttons).
+                    width: isActionsColumn(columns[index] ?? '') ? '17.5rem' : width,
+                  }}
+                />
               ))}
             </colgroup>
           ) : null}
@@ -160,9 +166,9 @@ export function DataTable({
                   key={`${col}-${index}`}
                   className={cn(
                     'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[hsl(var(--dashboard-sidebar-muted))]',
-                    // 1% + nowrap = size to the action row; other columns take the rest.
-                    isActionsColumn(col) && 'w-px whitespace-nowrap',
                     columnClassNames?.[index],
+                    // Size to the action row after page-level classes so actions cannot be squeezed.
+                    isActionsColumn(col) && 'w-px min-w-max whitespace-nowrap',
                   )}
                 >
                   {col}
@@ -180,10 +186,9 @@ export function DataTable({
                       key={cellIndex}
                       className={cn(
                         'px-4 py-3 align-top text-[hsl(var(--dashboard-main-fg))]',
-                        actionsCol
-                          ? 'w-px whitespace-nowrap overflow-visible'
-                          : 'min-w-0 overflow-hidden',
+                        !actionsCol && 'min-w-0 overflow-hidden',
                         columnClassNames?.[cellIndex],
+                        actionsCol && 'w-px min-w-max whitespace-nowrap overflow-visible',
                       )}
                     >
                       {cell}

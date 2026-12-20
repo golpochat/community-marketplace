@@ -43,15 +43,15 @@ type FraudDialogAction =
   | null;
 
 const FRAUD_USER_COLUMNS = ['Seller', 'Risk', 'Latest', 'Actions'] as const;
-const FRAUD_USER_COLUMN_WIDTHS = ['40%', '22%', '22%', '16%'];
+const FRAUD_USER_COLUMN_WIDTHS = ['40%', '22%', '22%', '17.5rem'];
 const FRAUD_USER_COLUMN_CLASSES = ['min-w-0', 'min-w-0', 'min-w-0', 'min-w-0'] as const;
 
 const FRAUD_LISTING_COLUMNS = ['Listing', 'Risk', 'Actions'] as const;
-const FRAUD_LISTING_COLUMN_WIDTHS = ['50%', '30%', '20%'];
+const FRAUD_LISTING_COLUMN_WIDTHS = ['50%', '30%', '17.5rem'];
 const FRAUD_LISTING_COLUMN_CLASSES = ['min-w-0', 'min-w-0', 'min-w-0'] as const;
 
 const FRAUD_SIGNAL_COLUMNS = ['Signal', 'Risk', 'State', 'Actions'] as const;
-const FRAUD_SIGNAL_COLUMN_WIDTHS = ['40%', '20%', '20%', '20%'];
+const FRAUD_SIGNAL_COLUMN_WIDTHS = ['40%', '20%', '20%', '17.5rem'];
 const FRAUD_SIGNAL_COLUMN_CLASSES = ['min-w-0', 'min-w-0', 'min-w-0', 'min-w-0'] as const;
 
 function QueueCellText({ text }: { text: string }) {

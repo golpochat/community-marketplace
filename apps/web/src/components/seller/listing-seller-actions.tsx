@@ -308,13 +308,6 @@ export function ListingSellerActions({
               href={item.href}
               disabled={item.disabled}
               variant={spec.variant ?? 'default'}
-              className={
-                spec.variant === 'accent'
-                  ? 'border border-[hsl(var(--dashboard-accent))]'
-                  : spec.variant === 'danger'
-                    ? 'border border-red-200'
-                    : undefined
-              }
               onClick={item.onSelect}
             />
           );

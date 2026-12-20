@@ -39,7 +39,7 @@ const USER_MANAGEMENT_TABS = [
 
 const USER_MANAGEMENT_ADMIN_COLUMNS = ['Admin', 'Role', 'Status', 'Actions'] as const;
 
-const USER_MANAGEMENT_ADMIN_COLUMN_WIDTHS = ['36%', '20%', '16%', '28%'];
+const USER_MANAGEMENT_ADMIN_COLUMN_WIDTHS = ['36%', '20%', '16%', '17.5rem'];
 
 const USER_MANAGEMENT_ADMIN_COLUMN_CLASSES = [
   'min-w-0',

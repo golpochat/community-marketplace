@@ -133,45 +133,43 @@ export function AdminMessageModerationPage({
         </p>
       </div>,
       flag.reporterDisplayName ?? (flag.reporterId ? compactUuid(flag.reporterId) : '—'),
-      <div key={flag.id} className="flex flex-wrap gap-2">
-        <IconActionGroup>
-          <IconActionButton
-            icon="eye"
-            label="View conversation"
-            disabled={isActing}
-            onClick={() => void handleViewThread(flag)}
-          />
-          {canModerate && (
-            <>
-              <IconActionButton
-                icon="check"
-                label="Mark resolved"
-                disabled={isActing}
-                onClick={() =>
-                  setMessagePrompt({ flag, kind: 'resolve', status: 'resolved' })
-                }
-              />
-              <IconActionButton
-                icon="x"
-                label="Dismiss"
-                disabled={isActing}
-                onClick={() =>
-                  setMessagePrompt({ flag, kind: 'resolve', status: 'dismissed' })
-                }
-              />
-            </>
-          )}
-          {canSuspendSeller && (
+      <IconActionGroup key={flag.id}>
+        <IconActionButton
+          icon="eye"
+          label="View conversation"
+          disabled={isActing}
+          onClick={() => void handleViewThread(flag)}
+        />
+        {canModerate && (
+          <>
             <IconActionButton
-              icon="user-minus"
-              label="Suspend seller"
-              variant="danger"
+              icon="check"
+              label="Mark resolved"
               disabled={isActing}
-              onClick={() => setMessagePrompt({ flag, kind: 'suspend' })}
+              onClick={() =>
+                setMessagePrompt({ flag, kind: 'resolve', status: 'resolved' })
+              }
             />
-          )}
-        </IconActionGroup>
-      </div>,
+            <IconActionButton
+              icon="x"
+              label="Dismiss"
+              disabled={isActing}
+              onClick={() =>
+                setMessagePrompt({ flag, kind: 'resolve', status: 'dismissed' })
+              }
+            />
+          </>
+        )}
+        {canSuspendSeller && (
+          <IconActionButton
+            icon="user-minus"
+            label="Suspend seller"
+            variant="danger"
+            disabled={isActing}
+            onClick={() => setMessagePrompt({ flag, kind: 'suspend' })}
+          />
+        )}
+      </IconActionGroup>,
     ];
   });
 
