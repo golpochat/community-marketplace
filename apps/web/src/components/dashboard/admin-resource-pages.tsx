@@ -50,6 +50,7 @@ import {
   formatNotificationTypeLabel,
   NotificationDeliveryStatusBadge,
 } from '@/components/notifications/notification-delivery-labels';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { usePaginatedQuery } from '@/hooks/use-paginated-query';
 import { formatAdminRecordRef } from '@/lib/admin-record-ref';
 import {
@@ -84,6 +85,7 @@ export function AdminUsersPage({ role }: { role: AdminServiceRole }) {
   const [activateTarget, setActivateTarget] = useState<UserProfile | null>(null);
   const [historyTarget, setHistoryTarget] = useState<UserProfile | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery);
   const [statusFilter, setStatusFilter] = useState<UserStatusFilter>('');
   const [pageSize, setPageSize] = useState(10);
 
@@ -92,10 +94,10 @@ export function AdminUsersPage({ role }: { role: AdminServiceRole }) {
       adminService.listUsers(role, {
         page,
         limit,
-        ...(searchQuery.trim() ? { search: searchQuery.trim() } : {}),
+        ...(debouncedSearchQuery.trim() ? { search: debouncedSearchQuery.trim() } : {}),
         ...(statusFilter ? { status: statusFilter } : {}),
       }),
-    [role, searchQuery, statusFilter],
+    [role, debouncedSearchQuery, statusFilter],
   );
 
   const {
@@ -286,7 +288,6 @@ export function AdminUsersPage({ role }: { role: AdminServiceRole }) {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                setPage(1);
               }}
               placeholder="Search name or email"
               className="min-w-[220px] flex-1 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
@@ -417,8 +418,10 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
   >(null);
   const [statusFilter, setStatusFilter] = useState<ListingStatus | ''>('');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [sellerFilter, setSellerFilter] = useState('');
+  const debouncedSellerFilter = useDebouncedValue(sellerFilter);
   const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
@@ -431,11 +434,11 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
         page,
         limit,
         ...(statusFilter ? { status: statusFilter } : {}),
-        ...(searchQuery.trim() ? { search: searchQuery.trim() } : {}),
+        ...(debouncedSearchQuery.trim() ? { search: debouncedSearchQuery.trim() } : {}),
         ...(categoryFilter ? { categoryId: categoryFilter } : {}),
-        ...(sellerFilter.trim() ? { sellerId: sellerFilter.trim() } : {}),
+        ...(debouncedSellerFilter.trim() ? { sellerId: debouncedSellerFilter.trim() } : {}),
       }),
-    [role, statusFilter, searchQuery, categoryFilter, sellerFilter],
+    [role, statusFilter, debouncedSearchQuery, categoryFilter, debouncedSellerFilter],
   );
 
   const { page, setPage, data, meta, loading, error, totalPages, reload } = usePaginatedQuery({
@@ -668,7 +671,6 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
-              setPage(1);
             }}
             placeholder="Search title, description, seller…"
             className="min-w-[220px] flex-1 rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"
@@ -696,7 +698,6 @@ export function AdminListingsPage({ role }: { role: AdminServiceRole }) {
             value={sellerFilter}
             onChange={(e) => {
               setSellerFilter(e.target.value);
-              setPage(1);
             }}
             placeholder="Seller user ID"
             className="min-w-[180px] rounded-lg border border-[hsl(var(--dashboard-sidebar-border))] px-3 py-2 text-sm text-[hsl(var(--dashboard-main-fg))]"

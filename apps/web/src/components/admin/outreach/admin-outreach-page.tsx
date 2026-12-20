@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
   OutreachBulkSendResult,
@@ -17,6 +17,7 @@ import { Button, Input, Select, useAppFeedback, cn } from '@community-marketplac
 import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
 import { DashboardSectionTabs } from '@/components/dashboard/dashboard-section-tabs';
 import { useAdminServiceRole } from '@/hooks/use-admin-service-role';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { parseOutreachCsv } from '@/lib/outreach-csv';
 import { parseSellerLeadCsv } from '@/lib/seller-lead-csv';
 import { outreachAdminService } from '@/services/outreach-admin.service';
@@ -771,6 +772,8 @@ function LeadsPanel({
   const [areaFilter, setAreaFilter] = useState('');
   const [followUpDue, setFollowUpDue] = useState(false);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
+  const debouncedAreaFilter = useDebouncedValue(areaFilter);
   const [statusCounts, setStatusCounts] = useState<Record<SellerLeadStatus, number> | null>(null);
   const [followUpsDueCount, setFollowUpsDueCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -778,19 +781,22 @@ function LeadsPanel({
   const [selected, setSelected] = useState<SellerLead | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const hasLoadedOnceRef = useRef(false);
   const limit = 20;
 
   const load = useCallback(async () => {
-    setLoading(true);
+    if (!hasLoadedOnceRef.current) {
+      setLoading(true);
+    }
     setError(null);
     try {
       const data = await outreachAdminService.listLeads(role, {
         page,
         limit,
         status: statusFilter || undefined,
-        area: areaFilter.trim() || undefined,
+        area: debouncedAreaFilter.trim() || undefined,
         followUpDue: followUpDue || undefined,
-        q: search.trim() || undefined,
+        q: debouncedSearch.trim() || undefined,
       });
       setItems(data.items);
       setTotal(data.total);
@@ -799,13 +805,18 @@ function LeadsPanel({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load leads');
     } finally {
+      hasLoadedOnceRef.current = true;
       setLoading(false);
     }
-  }, [role, page, statusFilter, areaFilter, followUpDue, search]);
+  }, [role, page, statusFilter, debouncedAreaFilter, followUpDue, debouncedSearch]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, debouncedAreaFilter]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -856,7 +867,6 @@ function LeadsPanel({
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
-              setPage(1);
             }}
             placeholder="Email, business, area…"
           />
@@ -867,7 +877,6 @@ function LeadsPanel({
             value={areaFilter}
             onChange={(e) => {
               setAreaFilter(e.target.value);
-              setPage(1);
             }}
             placeholder="Sandyford"
           />

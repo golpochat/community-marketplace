@@ -7,6 +7,7 @@ import type { Category, ListingCondition, ListingSearchFilters } from '@communit
 import { cn } from '@community-marketplace/ui';
 import { Search } from 'lucide-react';
 
+import { SEARCH_DEBOUNCE_MS } from '@/hooks/use-debounced-value';
 import {
   applyDeliveryFilter,
   applySellerTypeFilter,
@@ -106,7 +107,7 @@ export function BrowseQueryField({
     if (next === current) return;
     const timer = window.setTimeout(() => {
       onChangeRef.current(next);
-    }, 350);
+    }, SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [text, value]);
 

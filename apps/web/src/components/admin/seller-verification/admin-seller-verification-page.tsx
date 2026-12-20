@@ -30,6 +30,7 @@ import { SuspendSellerModal } from '@/components/admin/seller-verification/suspe
 import { VerificationReviewModal } from '@/components/admin/seller-verification/verification-review-modal';
 import { AdminTableFooter } from '@/components/dashboard/admin-table-footer';
 import { DashboardPageShell, DataTable } from '@/components/dashboard/async-resource';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { usePaginatedQuery } from '@/hooks/use-paginated-query';
 import { usePermissions } from '@/hooks/use-permissions';
 import {
@@ -72,6 +73,7 @@ export function AdminSellerVerificationPage({
 
   const activeView = view;
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [pageSize, setPageSize] = useState(20);
@@ -108,12 +110,12 @@ export function AdminSellerVerificationPage({
         page,
         limit,
         view: activeView,
-        search: search.trim() || undefined,
+        search: debouncedSearch.trim() || undefined,
         fromDate: fromDate || undefined,
         toDate: toDate || undefined,
         ...(activeView === 'pending' && trackFilter !== 'all' ? { track: trackFilter } : {}),
       }),
-    [role, activeView, search, fromDate, toDate, trackFilter],
+    [role, activeView, debouncedSearch, fromDate, toDate, trackFilter],
   );
 
   const { page, setPage, data, meta, loading, error, totalPages, reload } =

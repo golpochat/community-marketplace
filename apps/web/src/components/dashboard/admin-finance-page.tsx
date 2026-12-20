@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { formatCurrency, formatDate } from '@community-marketplace/utils';
 import { DashboardCard } from '@community-marketplace/ui-dashboard';
@@ -21,6 +21,7 @@ import {
   type StatementExportFormat,
 } from '@/services/monetization.service';
 import { type AdminServiceRole } from '@/services/admin.service';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
 interface FinanceRecord {
   type: 'buyer_purchase' | 'seller_sale' | 'platform_service' | 'marketplace_fee';
@@ -152,6 +153,7 @@ export function AdminFinancePage({ role }: AdminFinancePageProps) {
   const [dateFrom, setDateFrom] = useState(monthStartIso);
   const [dateTo, setDateTo] = useState(todayIso);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search);
   const [categories, setCategories] = useState<FinanceRecordCategory[]>(defaultRevenueFinanceCategories);
   const [records, setRecords] = useState<FinanceRecord[]>([]);
   const [platformRevenue, setPlatformRevenue] = useState(0);
@@ -161,6 +163,7 @@ export function AdminFinancePage({ role }: AdminFinancePageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<StatementExportFormat | null>(null);
+  const hasLoadedOnceRef = useRef(false);
 
   const effectiveCategories = useMemo(
     () => effectiveFinanceCategories(categories),
@@ -171,7 +174,7 @@ export function AdminFinancePage({ role }: AdminFinancePageProps) {
     dateFrom,
     dateTo,
     categories: effectiveCategories,
-    search,
+    search: debouncedSearch,
   };
 
   const loadRecords = useCallback(async () => {
@@ -182,15 +185,16 @@ export function AdminFinancePage({ role }: AdminFinancePageProps) {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!hasLoadedOnceRef.current) {
+      setLoading(true);
+    }
     setError(null);
-    setHubAnalytics(null);
     try {
       const financePromise = monetizationService.getFinanceReportSummary(role, {
         dateFrom,
         dateTo,
         categories: effectiveCategories,
-        search,
+        search: debouncedSearch,
       });
       const hubPromise =
         role === 'SUPER_ADMIN'
@@ -226,9 +230,10 @@ export function AdminFinancePage({ role }: AdminFinancePageProps) {
       setHubAnalytics(null);
       setError(err instanceof Error ? err.message : 'Failed to load records');
     } finally {
+      hasLoadedOnceRef.current = true;
       setLoading(false);
     }
-  }, [role, dateFrom, dateTo, effectiveCategories, search]);
+  }, [role, dateFrom, dateTo, effectiveCategories, debouncedSearch]);
 
   useEffect(() => {
     void loadRecords();
