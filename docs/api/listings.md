@@ -151,7 +151,7 @@ POST /api/seller/listings/:id/images/confirm
 
 | Param | Type | Description |
 |-------|------|-------------|
-| `q` | string | Keyword search |
+| `q` | string | Keyword search across title, description, and category (for example `clothes` matches Clothing) |
 | `categoryId` | UUID | Category filter |
 | `minPrice` / `maxPrice` | number | Price range |
 | `condition` | enum | Condition filter |
@@ -160,7 +160,7 @@ POST /api/seller/listings/:id/images/confirm
 | `sort` | enum | `newest`, `price_low_to_high`, `price_high_to_low`, `nearest` |
 | `page` / `limit` | number | Pagination |
 
-Uses **Meilisearch** when available; falls back to PostgreSQL. Banned listings and suspended/banned sellers are excluded.
+Uses **Meilisearch** when available; falls back to PostgreSQL. Category-name queries, including aliases such as `clothes`, use the database path so listings in that category are returned even when the title does not contain the query. Banned listings and suspended/banned sellers are excluded.
 
 ---
 

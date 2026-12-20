@@ -41,7 +41,7 @@ GET /api/listings/search?q=camera&categoryId=uuid&minPrice=10&maxPrice=500&condi
 - **Offset:** `page` + `limit`
 - **Cursor:** `cursor` (listing `createdAt` epoch ms from prior response `meta.nextCursor`)
 
-Banned listings and suspended sellers are excluded from public search.
+Keyword search matches listing title, description, and category. Common aliases such as `clothes` also match the Clothing category. Banned listings and suspended sellers are excluded from public search.
 
 Role-scoped mirrors:
 - `GET /api/buyer/search/listings`

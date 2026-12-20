@@ -18,6 +18,10 @@ import {
   hasExtendedSearchFilters,
   paginateItems,
 } from './listing-search-filters.util';
+import {
+  categoryMatchesSearchTerms,
+  expandListingSearchTerms,
+} from '../utils/listing-search-query.util';
 import { ListingVisibilityService } from './listing-visibility.service';
 import { SellerTrustService } from './seller-trust.service';
 
@@ -52,6 +56,9 @@ export class ListingSearchService {
 
   async search(input: unknown) {
     const filters = listingSearchQuerySchema.parse(input);
+    const categoryIdsForQuery = filters.q?.trim()
+      ? await this.resolveCategoryIdsForQuery(filters.q)
+      : [];
     const needsExtendedProcessing =
       hasExtendedSearchFilters(filters) ||
       Boolean(filters.area?.trim()) ||
@@ -60,10 +67,11 @@ export class ListingSearchService {
       filters.sort === 'mileage_high_to_low' ||
       filters.sort === 'year_newest' ||
       filters.sort === 'year_oldest' ||
-      filters.sort === 'highest_rating';
+      filters.sort === 'highest_rating' ||
+      categoryIdsForQuery.length > 0;
 
     if (needsExtendedProcessing) {
-      return this.searchDatabase(filters);
+      return this.searchDatabase(filters, categoryIdsForQuery);
     }
 
     const offset = filters.cursor
@@ -137,12 +145,34 @@ export class ListingSearchService {
       };
     }
 
-    return this.searchDatabase(filters);
+    return this.searchDatabase(filters, categoryIdsForQuery);
+  }
+
+  private async resolveCategoryIdsForQuery(query: string): Promise<string[]> {
+    const terms = expandListingSearchTerms(query);
+    if (terms.length === 0) return [];
+
+    const categories = await this.prisma.category.findMany({
+      where: { isActive: true, isHidden: false },
+      select: { id: true, name: true, slug: true },
+    });
+
+    return categories
+      .filter((category) => categoryMatchesSearchTerms(category, terms))
+      .map((category) => category.id);
   }
 
   private async searchDatabase(
     filters: ReturnType<typeof listingSearchQuerySchema.parse>,
+    categoryIdsForQuery: string[] = [],
   ) {
+    const matchedCategoryIds =
+      categoryIdsForQuery.length > 0
+        ? categoryIdsForQuery
+        : filters.q?.trim()
+          ? await this.resolveCategoryIdsForQuery(filters.q)
+          : [];
+
     const where: Prisma.ListingWhereInput = {
       ...this.visibility.visibleListingWhere(),
       ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
@@ -205,6 +235,9 @@ export class ListingSearchService {
             OR: [
               { title: { contains: filters.q, mode: 'insensitive' } },
               { description: { contains: filters.q, mode: 'insensitive' } },
+              ...(matchedCategoryIds.length > 0
+                ? [{ categoryId: { in: matchedCategoryIds } }]
+                : []),
             ],
           }
         : {}),

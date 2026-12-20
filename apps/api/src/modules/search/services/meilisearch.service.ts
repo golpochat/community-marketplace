@@ -4,6 +4,7 @@ import { MeiliSearch, type Index } from 'meilisearch';
 import type { ListingSortOption, SearchIndexMeta, SearchIndexName } from '@community-marketplace/types';
 
 import { LoggerLib } from '../../../libs/logger.lib';
+import { LISTING_CATEGORY_SEARCH_SYNONYMS } from '../../listings/utils/listing-search-query.util';
 
 export interface ListingSearchOptions {
   limit?: number;
@@ -326,6 +327,7 @@ export class MeilisearchService implements OnModuleInit, OnModuleDestroy {
         '_geo',
       ],
       sortableAttributes: ['price', 'createdAt', 'favoriteCount', 'boostedUntil', 'isBoosted'],
+      synonyms: LISTING_CATEGORY_SEARCH_SYNONYMS,
     });
 
     await this.client.index('users').updateSettings({
@@ -336,6 +338,7 @@ export class MeilisearchService implements OnModuleInit, OnModuleDestroy {
     await this.client.index('categories').updateSettings({
       searchableAttributes: ['name', 'slug'],
       filterableAttributes: ['isActive', 'isHidden', 'parentId'],
+      synonyms: LISTING_CATEGORY_SEARCH_SYNONYMS,
     });
 
     await this.client.index('chat_threads').updateSettings({
