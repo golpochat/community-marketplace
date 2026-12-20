@@ -2,8 +2,9 @@
 
 import { useMemo } from 'react';
 
-import { Label, Select } from '@community-marketplace/ui';
+import { Label } from '@community-marketplace/ui';
 
+import { FilterableSelect } from '@/components/shared/filterable-select';
 import {
   IRELAND_COUNTIES,
   findIrelandCounty,
@@ -44,21 +45,19 @@ export function IrelandCountySelect({
         {label}
         {required ? ' *' : ''}
       </Label>
-      <Select
+      <FilterableSelect
         id={id}
         value={matched}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={onChange}
         disabled={disabled}
         required={required}
-        className="mt-1 w-full"
-      >
-        <option value="">{emptyLabel}</option>
-        {IRELAND_COUNTIES.map((county) => (
-          <option key={county.name} value={county.name}>
-            {county.name}
-          </option>
-        ))}
-      </Select>
+        placeholder={emptyLabel}
+        className="mt-1"
+        options={IRELAND_COUNTIES.map((county) => ({
+          value: county.name,
+          label: county.name,
+        }))}
+      />
       {hint ? <p className={HINT_CLASS}>{hint}</p> : null}
     </div>
   );
@@ -131,44 +130,38 @@ export function IrelandCountyPlaceFields({
           County
           {required ? ' *' : ''}
         </Label>
-        <Select
+        <FilterableSelect
           id={countyId}
           value={countyName}
-          onChange={(event) => handleCountyChange(event.target.value)}
+          onChange={handleCountyChange}
           disabled={disabled}
           required={required}
-          className="mt-1 w-full"
-        >
-          <option value="">Select county…</option>
-          {IRELAND_COUNTIES.map((entry) => (
-            <option key={entry.name} value={entry.name}>
-              {entry.name}
-            </option>
-          ))}
-        </Select>
+          placeholder="Select county…"
+          className="mt-1"
+          options={IRELAND_COUNTIES.map((entry) => ({
+            value: entry.name,
+            label: entry.name,
+          }))}
+        />
       </div>
       <div>
         <Label htmlFor={placeId}>
           Town / area
           {required ? ' *' : ''}
         </Label>
-        <Select
+        <FilterableSelect
           id={placeId}
           value={placeName}
-          onChange={(event) => handlePlaceChange(event.target.value)}
+          onChange={handlePlaceChange}
           disabled={disabled || !county}
           required={required}
-          className="mt-1 w-full"
-        >
-          <option value="">
-            {county ? 'Select town or area…' : 'Select a county first…'}
-          </option>
-          {county?.places.map((place) => (
-            <option key={place.name} value={place.name}>
-              {place.name}
-            </option>
-          ))}
-        </Select>
+          placeholder={county ? 'Select town or area…' : 'Select a county first…'}
+          className="mt-1"
+          options={(county?.places ?? []).map((place) => ({
+            value: place.name,
+            label: place.name,
+          }))}
+        />
         {hint ? <p className={HINT_CLASS}>{hint}</p> : null}
       </div>
     </div>

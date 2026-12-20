@@ -3,9 +3,10 @@
 import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 
-import { Button, Select } from '@community-marketplace/ui';
+import { Button } from '@community-marketplace/ui';
 
 import { DismissibleOverlay } from '@/components/shared/dismissible-overlay';
+import { FilterableSelect } from '@/components/shared/filterable-select';
 import { IRELAND_COUNTIES, type IrelandPlace } from '@/lib/ireland-locations';
 
 interface LocationPickerModalProps {
@@ -71,44 +72,40 @@ export function LocationPickerModal({
             <label htmlFor="county-select" className="text-sm font-medium text-foreground">
               County
             </label>
-            <Select
+            <FilterableSelect
               id="county-select"
               value={countyName}
-              onChange={(e) => {
-                setCountyName(e.target.value);
+              onChange={(nextCounty) => {
+                setCountyName(nextCounty);
                 setPlaceName('');
               }}
-              className="mt-1 w-full"
+              options={IRELAND_COUNTIES.map((entry) => ({
+                value: entry.name,
+                label: entry.name,
+              }))}
+              placeholder="Select county…"
+              className="mt-1"
               aria-label="County"
-            >
-              <option value="">Select county…</option>
-              {IRELAND_COUNTIES.map((entry) => (
-                <option key={entry.name} value={entry.name}>
-                  {entry.name}
-                </option>
-              ))}
-            </Select>
+            />
           </div>
 
           <div>
             <label htmlFor="place-select" className="text-sm font-medium text-foreground">
               Town / suburb
             </label>
-            <Select
+            <FilterableSelect
               id="place-select"
               value={placeName}
               disabled={!county}
-              onChange={(e) => setPlaceName(e.target.value)}
-              className="mt-1 w-full"
+              onChange={setPlaceName}
+              options={(county?.places ?? []).map((entry) => ({
+                value: entry.name,
+                label: entry.name,
+              }))}
+              placeholder="Select town…"
+              className="mt-1"
               aria-label="Town or suburb"
-            >
-              <option value="">Select town…</option>
-              {county?.places.map((entry) => (
-                <option key={entry.name} value={entry.name}>
-                  {entry.name}
-                </option>
-              ))}
-            </Select>
+            />
           </div>
         </div>
 
